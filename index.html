@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CIPHER // v4.0</title>
+<style>
+:root{
+  --g:#00ff41;--g2:#00cc33;--g3:#008822;--g4:#003311;
+  --bg:#050505;--bg2:#0a0a0a;--bg3:#111;--bg4:#1a1a1a;
+  --line:#1f1f1f;--muted:#4a4a4a;--red:#ff3333;--amber:#ffaa00;
+  --accent:var(--g);--theme-bg:var(--bg);
+  --font:'Courier New',Courier,monospace;
+}
+
+/* THEMES */
+body.theme-red{--g:#ff3333;--g2:#cc0000;--g3:#880000;--g4:#330000;--accent:#ff3333;}
+body.theme-blue{--g:#00aaff;--g2:#0077cc;--g3:#004488;--g4:#001133;--accent:#00aaff;}
+body.theme-purple{--g:#cc44ff;--g2:#9900cc;--g3:#660088;--g4:#220033;--accent:#cc44ff;}
+body.theme-amber{--g:#ffaa00;--g2:#cc8800;--g3:#885500;--g4:#332200;--accent:#ffaa00;}
+body.theme-cyan{--g:#00ffee;--g2:#00ccbb;--g3:#008877;--g4:#002222;--accent:#00ffee;}
+body.font-serif{--font:Georgia,serif;}
+body.font-mono{--font:'Courier New',Courier,monospace;}
+body.font-pixel{--font:'VT323',monospace;}
+body.font-round{--font:'Trebuchet MS',sans-serif;}
+
+/* GLITCH EFFECT */
+body.fx-glitch .logo{animation:glitch 0.3s infinite;}
+@keyframes glitch{
+  0%{text-shadow:2px 0 var(--red),-2px 0 #0ff;}
+  25%{text-shadow:-2px 0 var(--red),2px 0 #0ff;transform:translate(2px);}
+  50%{text-shadow:2px 0 var(--red),-2px 0 #0ff;transform:translate(-2px);}
+  75%{text-shadow:-1px 0 var(--red),1px 0 #0ff;}
+  100%{text-shadow:2px 0 var(--red),-2px 0 #0ff;}
+}
+body.fx-scan::before{
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,65,.05) 2px,rgba(0,255,65,.05) 4px);
+  animation:scan 8s linear infinite;
+}
+@keyframes scan{0%{background-position:0 0;}100%{background-position:0 200px;}}
+body.fx-pulse .logo{animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;text-shadow:0 0 8px var(--g);}50%{opacity:.6;text-shadow:0 0 20px var(--g),0 0 40px var(--g);}}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{
+  background:var(--bg);color:var(--g);
+  font-family:var(--font);
+  min-height:100vh;overflow-x:hidden;
+  transition:background .3s,color .3s;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.12) 2px,rgba(0,0,0,0.12) 4px);
+}
+
+/* HEADER */
+.hdr{
+  border-bottom:1px solid var(--g3);padding:12px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--bg2);position:relative;overflow:hidden;
+  user-select:none;
+}
+.hdr::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--g),transparent);
+  animation:sweep 3s linear infinite;
+}
+@keyframes sweep{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.logo{
+  font-size:18px;font-weight:bold;letter-spacing:4px;
+  text-shadow:0 0 8px var(--g);cursor:pointer;
+  transition:all .1s;position:relative;
+}
+.logo em{color:var(--muted);font-style:normal;font-size:11px;letter-spacing:2px;}
+.logo.bounce{animation:logobounce .4s ease;}
+@keyframes logobounce{0%{transform:scale(1)}25%{transform:scale(1.15) rotate(-2deg)}50%{transform:scale(.9) rotate(2deg)}75%{transform:scale(1.08)}100%{transform:scale(1)}}
+.logo.flash{animation:logoflash .15s 3;}
+@keyframes logoflash{0%,100%{opacity:1}50%{opacity:0;text-shadow:0 0 30px var(--g),0 0 60px var(--g);}}
+
+/* EASTER COUNTER INDICATOR */
+.eco{
+  position:absolute;top:4px;right:4px;
+  font-size:8px;color:var(--g3);letter-spacing:1px;
+  opacity:0;transition:opacity .3s;
+}
+.eco.vis{opacity:1;}
+
+.dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--g);box-shadow:0 0 7px var(--g);
+  animation:blink 1.4s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.15}}
+
+/* TABS */
+.tabs{
+  display:flex;border-bottom:1px solid var(--g3);
+  background:var(--bg2);
+}
+.tab{
+  flex:1;padding:10px 8px;text-align:center;
+  font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  cursor:pointer;border:none;background:transparent;
+  color:var(--muted);font-family:var(--font);
+  border-bottom:2px solid transparent;transition:all .2s;
+  position:relative;
+}
+.tab.act{color:var(--g);border-bottom-color:var(--g);}
+.tab-badge{
+  display:inline-block;font-size:8px;padding:1px 4px;
+  background:var(--g3);color:var(--bg);margin-left:4px;
+  vertical-align:middle;
+}
+.tab-badge.messenger{background:var(--amber);color:#000;}
+
+/* WRAP */
+.wrap{padding:14px 16px;max-width:820px;margin:0 auto;}
+.sec{margin-bottom:14px;}
+.panel{display:none;}
+.panel.act{display:block;}
+
+.lbl{
+  font-size:10px;letter-spacing:3px;color:var(--muted);
+  text-transform:uppercase;margin-bottom:6px;
+  display:flex;align-items:center;gap:8px;
+}
+.lbl::after{content:'';flex:1;height:1px;background:var(--line);}
+
+/* INFO BOX */
+.infobox{
+  border:1px solid var(--line);padding:10px 12px;
+  font-size:10px;line-height:1.7;color:var(--muted);
+  background:var(--bg2);margin-bottom:14px;
+}
+.infobox b{color:var(--g);}
+.infobox.messenger-info{border-color:var(--amber);color:#aa7700;}
+.infobox.messenger-info b{color:var(--amber);}
+
+/* TEXTAREA */
+textarea{
+  width:100%;background:var(--bg2);color:var(--g);
+  border:1px solid var(--muted);padding:12px;
+  font-size:16px;font-family:var(--font);
+  resize:none;display:block;-webkit-appearance:none;appearance:none;
+  outline:none;border-radius:0;line-height:1.5;
+  -webkit-text-fill-color:var(--g);transition:border-color 0.15s;
+}
+textarea::placeholder{-webkit-text-fill-color:var(--muted);color:var(--muted);}
+textarea:focus{border-color:var(--g);}
+.inp-ta{height:118px;}
+.out-ta{
+  height:138px;font-size:13px;word-break:break-all;
+  overflow-y:auto;-webkit-user-select:text;user-select:text;
+  -webkit-text-fill-color:var(--muted);color:var(--muted);
+  line-height:2.2;
+}
+.out-ta.has{border-color:var(--g3);-webkit-text-fill-color:var(--g);color:var(--g);}
+.msg-out{line-height:1.6;font-size:14px;word-break:break-all;}
+
+/* CORNER DECO */
+.cbox{position:relative;}
+.cbox::before,.cbox::after,.cbox .ci::before,.cbox .ci::after{
+  content:'';position:absolute;width:8px;height:8px;
+  border-color:var(--g3);border-style:solid;
+}
+.cbox::before{top:-1px;left:-1px;border-width:1px 0 0 1px;}
+.cbox::after{top:-1px;right:-1px;border-width:1px 1px 0 0;}
+.cbox .ci::before{bottom:-1px;left:-1px;border-width:0 0 1px 1px;}
+.cbox .ci::after{bottom:-1px;right:-1px;border-width:0 1px 1px 0;}
+
+/* SLIDER */
+.sl-block{background:var(--bg3);border:1px solid var(--line);padding:12px;}
+.sl-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.sl-name{font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;}
+.sl-num{font-size:20px;font-weight:bold;color:var(--g);text-shadow:0 0 6px rgba(0,255,65,.5);}
+.bar{height:2px;background:var(--muted);margin-bottom:8px;position:relative;}
+.bar-fill{position:absolute;left:0;top:0;bottom:0;background:var(--g);transition:width .1s;}
+input[type=range]{
+  width:100%;-webkit-appearance:none;appearance:none;
+  height:30px;background:transparent;cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--muted);}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+  background:var(--g);margin-top:-9px;box-shadow:0 0 7px rgba(0,255,65,.6);
+}
+.sl-warn{font-size:10px;color:var(--amber);letter-spacing:1px;margin-top:6px;}
+.sl-warn.red{color:var(--red);}
+
+/* BUTTONS */
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.btn{
+  display:block;width:100%;height:52px;line-height:52px;
+  text-align:center;padding:0;font-size:12px;font-weight:bold;
+  letter-spacing:3px;text-transform:uppercase;
+  font-family:var(--font);
+  cursor:pointer;border:none;border-radius:0;
+  -webkit-appearance:none;appearance:none;touch-action:manipulation;
+}
+.btn-enc{background:var(--g);color:#000;-webkit-text-fill-color:#000;border-left:3px solid #fff;}
+.btn-enc:active{background:var(--g2);}
+.btn-dec{background:var(--bg3);color:var(--g);-webkit-text-fill-color:var(--g);border:1px solid var(--g3);}
+.btn-dec:active{background:var(--g4);}
+.btn-copy{
+  background:var(--bg4);color:var(--muted);-webkit-text-fill-color:var(--muted);
+  border:1px solid var(--muted);font-size:11px;letter-spacing:2px;
+}
+.btn-copy.rdy{border-color:var(--g3);color:var(--g);-webkit-text-fill-color:var(--g);}
+.btn-copy:active{background:var(--g4);}
+
+/* TOAST */
+.toast{
+  display:none;padding:10px 12px;font-size:10px;
+  letter-spacing:2px;text-align:center;margin-top:10px;border:1px solid;
+}
+.toast.ok{color:var(--g);border-color:var(--g3);background:var(--g4);}
+.toast.err{color:var(--red);border-color:var(--red);background:#1a0000;}
+.toast.warn{color:var(--amber);border-color:var(--amber);background:#1a1000;}
+
+/* FOOTER */
+.foot{
+  margin-top:20px;padding-top:10px;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;
+  font-size:9px;letter-spacing:2px;color:var(--muted);
+}
+.foot span{color:var(--g3);}
+
+/* ══════════════════════════════════════════════
+   SECRET MENU OVERLAY
+══════════════════════════════════════════════ */
+.secret-overlay{
+  display:none;position:fixed;inset:0;z-index:10000;
+  background:rgba(0,0,0,.92);backdrop-filter:blur(4px);
+  align-items:center;justify-content:center;
+}
+.secret-overlay.vis{display:flex;}
+.secret-panel{
+  background:var(--bg2);border:1px solid var(--g);
+  padding:20px;max-width:340px;width:calc(100% - 32px);
+  position:relative;max-height:90vh;overflow-y:auto;
+}
+.secret-panel::before{
+  content:'[СЕКРЕТНОЕ МЕНЮ]';display:block;
+  font-size:10px;letter-spacing:3px;color:var(--g3);margin-bottom:16px;
+  text-align:center;border-bottom:1px solid var(--g3);padding-bottom:10px;
+}
+.secret-close{
+  position:absolute;top:10px;right:10px;
+  background:none;border:1px solid var(--muted);
+  color:var(--muted);font-family:var(--font);
+  font-size:11px;padding:4px 8px;cursor:pointer;letter-spacing:1px;
+}
+.secret-section{margin-bottom:16px;}
+.secret-section-title{
+  font-size:9px;letter-spacing:3px;color:var(--muted);
+  text-transform:uppercase;margin-bottom:8px;
+  padding-bottom:4px;border-bottom:1px solid var(--line);
+}
+.color-row{display:flex;gap:8px;flex-wrap:wrap;}
+.color-btn{
+  width:32px;height:32px;border:2px solid transparent;
+  cursor:pointer;border-radius:0;
+  transition:transform .15s,border-color .15s;
+}
+.color-btn:hover,.color-btn.act{border-color:#fff;transform:scale(1.1);}
+.effect-row{display:flex;flex-direction:column;gap:6px;}
+.toggle-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:6px 8px;border:1px solid var(--line);cursor:pointer;
+  font-size:10px;letter-spacing:2px;
+}
+.toggle-row:hover{border-color:var(--g3);}
+.toggle-row .tog{
+  width:28px;height:14px;border:1px solid var(--muted);
+  position:relative;transition:background .2s;
+}
+.toggle-row .tog::after{
+  content:'';position:absolute;top:1px;left:1px;
+  width:10px;height:10px;background:var(--muted);
+  transition:transform .2s,background .2s;
+}
+.toggle-row.on .tog{border-color:var(--g);}
+.toggle-row.on .tog::after{transform:translateX(14px);background:var(--g);}
+.font-row{display:flex;gap:6px;flex-wrap:wrap;}
+.font-btn{
+  padding:6px 10px;border:1px solid var(--muted);
+  background:transparent;color:var(--muted);
+  font-size:11px;cursor:pointer;letter-spacing:1px;
+  font-family:var(--font);
+}
+.font-btn:hover,.font-btn.act{border-color:var(--g);color:var(--g);}
+.snake-btn{
+  width:100%;padding:12px;background:var(--g4);
+  border:1px solid var(--g3);color:var(--g);
+  font-family:var(--font);font-size:11px;letter-spacing:3px;
+  cursor:pointer;text-transform:uppercase;
+  transition:background .15s;
+}
+.snake-btn:hover{background:var(--g3);}
+
+/* ══════════════════════════════════════════════
+   SNAKE GAME OVERLAY
+══════════════════════════════════════════════ */
+.snake-overlay{
+  display:none;position:fixed;inset:0;z-index:10001;
+  background:#000;align-items:flex-start;justify-content:center;
+  flex-direction:column;
+}
+.snake-overlay.vis{display:flex;}
+.snake-hdr{
+  width:100%;padding:10px 16px;
+  border-bottom:1px solid var(--g3);
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:10px;letter-spacing:2px;color:var(--g3);
+}
+#snakeCanvas{
+  display:block;flex:1;width:100%;
+  image-rendering:pixelated;
+}
+.joystick-wrap{
+  width:100%;padding:12px 16px;
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  border-top:1px solid var(--g3);
+}
+.joystick{
+  display:grid;grid-template-columns:repeat(3,44px);
+  grid-template-rows:repeat(3,44px);gap:4px;
+}
+.jbtn{
+  background:var(--bg3);border:1px solid var(--g3);
+  color:var(--g);font-size:18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:0;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+}
+.jbtn:active{background:var(--g4);}
+.jbtn.empty{background:transparent;border:none;pointer-events:none;}
+
+/* PARTICLE CANVAS */
+#particleCanvas{
+  position:fixed;inset:0;pointer-events:none;z-index:10002;
+  display:none;
+}
+
+/* HOLD RING ANIMATION */
+.hold-ring{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:60px;height:60px;pointer-events:none;
+  display:none;
+}
+.hold-ring svg circle{
+  fill:none;stroke:var(--g);stroke-width:2;
+  stroke-dasharray:0 157;
+  transition:stroke-dasharray .05s linear;
+}
+.logo-wrap{position:relative;display:inline-block;}
+</style>
+</head>
+<body>
+
+<!-- HOLD RING (Easter egg progress) -->
+<canvas id="particleCanvas"></canvas>
+
+<div class="hdr">
+  <div class="logo-wrap">
+    <div class="logo" id="logo">CIPHER <em>// v4.0</em></div>
+    <div class="eco" id="eco"></div>
+    <div class="hold-ring" id="holdRing">
+      <svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="22" stroke-dasharray="0 138"/></svg>
+    </div>
+  </div>
+  <div class="dot"></div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab act" id="tabClassic" type="button">
+    CLASSIC <span class="tab-badge">ZALGO</span>
+  </button>
+  <button class="tab" id="tabMessenger" type="button">
+    MESSENGER <span class="tab-badge messenger">BASE64</span>
+  </button>
+</div>
+
+<div class="wrap">
+
+  <!-- ── CLASSIC TAB ── -->
+  <div class="panel act" id="panelClassic">
+    <div class="infobox">
+      <b>CLASSIC MODE:</b> Текст шифруется в Unicode + Zalgo-символы. Идеально для Заметок и устройств где текст не обрезается. Другу нужно открыть это приложение и вставить шифр в INPUT.
+    </div>
+
+    <div class="sec">
+      <div class="lbl">// INPUT</div>
+      <div class="cbox"><div class="ci">
+        <textarea id="cInp" class="inp-ta" placeholder="Введите сообщение..."></textarea>
+      </div></div>
+    </div>
+
+    <div class="sec sl-block">
+      <div class="sl-top">
+        <div class="sl-name">// NOISE LEVEL</div>
+        <div class="sl-num" id="sVal">200</div>
+      </div>
+      <div class="bar"><div class="bar-fill" id="bFill" style="width:64%"></div></div>
+      <input type="range" id="sRange" min="10" max="300" value="200" step="1">
+      <div class="sl-warn red" id="sWarn">▲▲ МАКСИМУМ — глитч-пятно</div>
+    </div>
+
+    <div class="sec btn-row">
+      <button class="btn btn-enc" id="cBtnEnc" type="button">▶ ENCRYPT</button>
+      <button class="btn btn-dec" id="cBtnDec" type="button">◀ DECRYPT</button>
+    </div>
+
+    <div class="sec">
+      <div class="lbl">// OUTPUT</div>
+      <div class="cbox"><div class="ci">
+        <textarea id="cOut" class="out-ta" readonly placeholder="// здесь появится шифр..."></textarea>
+      </div></div>
+    </div>
+
+    <button class="btn btn-copy" id="cCopy" type="button" style="margin-bottom:0">⊞ COPY TO CLIPBOARD</button>
+    <div class="toast" id="cToast"></div>
+
+    <div class="foot">
+      <span>UNICODE + ZALGO VISUAL</span>
+      <span id="cCnt">0 CHARS</span>
+    </div>
+  </div>
+
+  <!-- ── MESSENGER TAB ── -->
+  <div class="panel" id="panelMessenger">
+    <div class="infobox messenger-info">
+      <b>MESSENGER MODE:</b> Шифр только из букв A-Z, a-z, 0-9 и символов +/= (стандартный Base64). Работает в Telegram, WhatsApp, Viber, Signal и любых мессенджерах без искажений.
+    </div>
+
+    <div class="sec">
+      <div class="lbl">// INPUT</div>
+      <div class="cbox"><div class="ci">
+        <textarea id="mInp" class="inp-ta" placeholder="Введите сообщение или вставьте шифр..."></textarea>
+      </div></div>
+    </div>
+
+    <div class="sec">
+      <div class="lbl">// SECRET KEY <em style="font-size:9px;letter-spacing:1px;margin-left:4px;color:var(--muted)">(необязательно)</em></div>
+      <div class="cbox"><div class="ci">
+        <textarea id="mKey" style="height:46px;font-size:14px;" placeholder="Ключ (если не указан — без пароля)..."></textarea>
+      </div></div>
+    </div>
+
+    <div class="sec btn-row">
+      <button class="btn btn-enc" id="mBtnEnc" type="button">▶ ENCRYPT</button>
+      <button class="btn btn-dec" id="mBtnDec" type="button">◀ DECRYPT</button>
+    </div>
+
+    <div class="sec">
+      <div class="lbl">// OUTPUT</div>
+      <div class="cbox"><div class="ci">
+        <textarea id="mOut" class="out-ta msg-out" readonly placeholder="// здесь появится шифр..."></textarea>
+      </div></div>
+    </div>
+
+    <button class="btn btn-copy" id="mCopy" type="button" style="margin-bottom:0">⊞ COPY TO CLIPBOARD</button>
+    <div class="toast" id="mToast"></div>
+
+    <div class="foot">
+      <span>BASE64 • MESSENGER-SAFE</span>
+      <span id="mCnt">0 CHARS</span>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<!-- ══════════ SECRET MENU OVERLAY ══════════ -->
+<div class="secret-overlay" id="secretOverlay">
+  <div class="secret-panel">
+    <button class="secret-close" id="secretClose">✕ ESC</button>
+
+    <div class="secret-section">
+      <div class="secret-section-title">// ЦВЕТ ТЕМЫ</div>
+      <div class="color-row">
+        <div class="color-btn act" data-theme="" style="background:#00ff41;" title="GREEN"></div>
+        <div class="color-btn" data-theme="red" style="background:#ff3333;" title="RED"></div>
+        <div class="color-btn" data-theme="blue" style="background:#00aaff;" title="BLUE"></div>
+        <div class="color-btn" data-theme="purple" style="background:#cc44ff;" title="PURPLE"></div>
+        <div class="color-btn" data-theme="amber" style="background:#ffaa00;" title="AMBER"></div>
+        <div class="color-btn" data-theme="cyan" style="background:#00ffee;" title="CYAN"></div>
+      </div>
+    </div>
+
+    <div class="secret-section">
+      <div class="secret-section-title">// ШРИФТ</div>
+      <div class="font-row">
+        <button class="font-btn act" data-font="" type="button">MONO</button>
+        <button class="font-btn" data-font="font-serif" type="button" style="font-family:Georgia">Serif</button>
+        <button class="font-btn" data-font="font-round" type="button" style="font-family:'Trebuchet MS'">Round</button>
+      </div>
+    </div>
+
+    <div class="secret-section">
+      <div class="secret-section-title">// ЭФФЕКТЫ</div>
+      <div class="effect-row">
+        <div class="toggle-row" data-fx="fx-glitch">
+          <span>GLITCH LOGO</span>
+          <div class="tog"></div>
+        </div>
+        <div class="toggle-row" data-fx="fx-scan">
+          <span>SCANLINES +</span>
+          <div class="tog"></div>
+        </div>
+        <div class="toggle-row" data-fx="fx-pulse">
+          <span>PULSE LOGO</span>
+          <div class="tog"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="secret-section">
+      <div class="secret-section-title">// МИНИ-ИГРА</div>
+      <button class="snake-btn" id="snakeStartBtn" type="button">🐍 ЗАПУСТИТЬ ЗМЕЙКУ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SNAKE GAME OVERLAY ══════════ -->
+<div class="snake-overlay" id="snakeOverlay">
+  <div class="snake-hdr">
+    <span id="snakeScore">SCORE: 0</span>
+    <span id="snakeStatus">// ПОЕДАЙ БУКВЫ</span>
+    <button style="background:none;border:1px solid var(--g3);color:var(--g3);font-family:var(--font);font-size:10px;padding:4px 8px;cursor:pointer;" id="snakeClose" type="button">ВЫЙТИ</button>
+  </div>
+  <canvas id="snakeCanvas"></canvas>
+  <div class="joystick-wrap">
+    <div class="joystick">
+      <div class="jbtn empty"></div>
+      <div class="jbtn" id="jUp">▲</div>
+      <div class="jbtn empty"></div>
+      <div class="jbtn" id="jLeft">◄</div>
+      <div class="jbtn empty"></div>
+      <div class="jbtn" id="jRight">►</div>
+      <div class="jbtn empty"></div>
+      <div class="jbtn" id="jDown">▼</div>
+      <div class="jbtn empty"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){'use strict';
+
+/* ════════════════════════════════════════════
+   CIPHER ENGINE
+════════════════════════════════════════════ */
+
+var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';
+var UNI = [
+  0x1D400,0x1D401,0x1D402,0x1D403,0x1D404,0x1D405,0x1D406,0x1D407,
+  0x1D408,0x1D409,0x1D40A,0x1D40B,0x1D40C,0x1D40D,0x1D40E,0x1D40F,
+  0x1D410,0x1D411,0x1D412,0x1D413,0x1D414,0x1D415,0x1D416,0x1D417,
+  0x1D418,0x1D419,
+  0x1D41A,0x1D41B,0x1D41C,0x1D41D,0x1D41E,0x1D41F,0x1D420,0x1D421,
+  0x1D422,0x1D423,0x1D424,0x1D425,0x1D426,0x1D427,0x1D428,0x1D429,
+  0x1D42A,0x1D42B,0x1D42C,0x1D42D,0x1D42E,0x1D42F,0x1D430,0x1D431,
+  0x1D432,0x1D433,
+  0x1D7CE,0x1D7CF,0x1D7D0,0x1D7D1,0x1D7D2,0x1D7D3,0x1D7D4,0x1D7D5,
+  0x1D7D6,0x1D7D7,
+  0x2295,0x2298,0x2261
+];
+
+var encMap={},decMap={};
+for(var i=0;i<B64.length;i++){
+  var us=String.fromCodePoint(UNI[i]);
+  encMap[B64[i]]=us; decMap[us]=B64[i];
+}
+
+var ZALGO=[];
+for(var z=0x0300;z<=0x036F;z++) ZALGO.push(String.fromCharCode(z));
+
+function toB64(s){
+  try{
+    if(typeof TextEncoder!=='undefined'){
+      var b=new TextEncoder().encode(s),bin='';
+      for(var i=0;i<b.length;i++) bin+=String.fromCharCode(b[i]);
+      return btoa(bin);
+    }
+    return btoa(encodeURIComponent(s).replace(/%([0-9A-F]{2})/g,function(_,h){return String.fromCharCode(parseInt(h,16));}));
+  }catch(e){return null;}
+}
+function fromB64(s){
+  try{
+    var bin=atob(s);
+    if(typeof TextDecoder!=='undefined'){
+      var u=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+      return new TextDecoder('utf-8').decode(u);
+    }
+    return decodeURIComponent(bin.split('').map(function(c){
+      return '%'+('00'+c.charCodeAt(0).toString(16)).slice(-2);
+    }).join(''));
+  }catch(e){return null;}
+}
+
+/* ── CLASSIC encrypt/decrypt ── */
+function classicEncrypt(text,lvl){
+  var b64=toB64(text); if(!b64) return null;
+  var r='';
+  for(var i=0;i<b64.length;i++){
+    r+=encMap[b64[i]];
+    var cnt=Math.floor(Math.random()*(lvl/2))+Math.floor(lvl/2);
+    for(var j=0;j<cnt;j++) r+=ZALGO[Math.floor(Math.random()*ZALGO.length)];
+  }
+  return r;
+}
+function classicDecrypt(raw){
+  var chars=Array.from(raw),b64='';
+  for(var i=0;i<chars.length;i++){
+    var m=decMap[chars[i]]; if(m!==undefined) b64+=m;
+  }
+  if(!b64) return null;
+  return fromB64(b64);
+}
+
+/* ── MESSENGER encrypt/decrypt (pure Base64 + optional XOR key) ── */
+function messengerEncrypt(text,key){
+  var b64=toB64(text); if(!b64) return null;
+  if(!key) return b64;
+  /* XOR key mixing — scramble Base64 indices */
+  var kb64=toB64(key); if(!kb64) return b64;
+  var arr=b64.split(''),ki=0;
+  for(var i=0;i<arr.length;i++){
+    var idx=B64.indexOf(arr[i]);
+    if(idx<0){ki++;continue;}
+    var shift=kb64.charCodeAt(ki%kb64.length)%64;
+    arr[i]=B64[(idx+shift)%B64.length];
+    ki++;
+  }
+  return arr.join('');
+}
+function messengerDecrypt(raw,key){
+  /* strip whitespace */
+  var clean=raw.replace(/\s/g,'');
+  if(!key){
+    var r=fromB64(clean);
+    return r;
+  }
+  var kb64=toB64(key); if(!kb64) return fromB64(clean);
+  var arr=clean.split(''),ki=0;
+  for(var i=0;i<arr.length;i++){
+    var idx=B64.indexOf(arr[i]);
+    if(idx<0){ki++;continue;}
+    var shift=kb64.charCodeAt(ki%kb64.length)%64;
+    arr[i]=B64[((idx-shift)+B64.length)%B64.length];
+    ki++;
+  }
+  return fromB64(arr.join(''));
+}
+
+/* ── Clipboard ── */
+function copyText(text,ok,fail){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(ok).catch(function(){fbCopy(text,ok,fail);});
+    return;
+  }
+  fbCopy(text,ok,fail);
+}
+function fbCopy(text,ok,fail){
+  var ta=document.createElement('textarea');
+  ta.value=text; ta.setAttribute('readonly','');
+  ta.style.cssText='position:fixed;top:0;left:0;width:2em;height:2em;opacity:0;z-index:-1;';
+  document.body.appendChild(ta);
+  ta.focus({preventScroll:true}); ta.setSelectionRange(0,text.length);
+  var s=false; try{s=document.execCommand('copy');}catch(e){}
+  document.body.removeChild(ta);
+  s?ok():fail();
+}
+
+/* ── Toast ── */
+var toastTimers={};
+function toast(id,msg,cls){
+  var t=document.getElementById(id);
+  clearTimeout(toastTimers[id]);
+  t.textContent=msg; t.className='toast '+cls; t.style.display='block';
+  toastTimers[id]=setTimeout(function(){t.style.display='none';},3500);
+}
+
+/* ── Slider ── */
+function updSlider(){
+  var v=parseInt(document.getElementById('sRange').value,10);
+  var pct=((v-10)/290*100).toFixed(0);
+  document.getElementById('sVal').textContent=v;
+  document.getElementById('bFill').style.width=pct+'%';
+  var w=document.getElementById('sWarn');
+  if(v<80){w.textContent='// НИЗКИЙ — лёгкие искажения';w.className='sl-warn';}
+  else if(v<150){w.textContent='▲ СРЕДНИЙ — текст нечитаем';w.className='sl-warn';}
+  else{w.textContent='▲▲ МАКСИМУМ — глитч-пятно';w.className='sl-warn red';}
+}
+
+function setOut(taId,btnCopyId,cntId,val){
+  var o=document.getElementById(taId);
+  o.value=val||''; o.className=o.className.replace(/\bhas\b/,'').trim();
+  if(val) o.className+=' has';
+  var c=document.getElementById(btnCopyId);
+  c.className=c.className.replace(/\brdy\b/,'').trim();
+  if(val) c.className+=' rdy';
+  document.getElementById(cntId).textContent=(val?val.length:0)+' CHARS';
+}
+
+/* ════════════════════════════════════════════
+   TABS
+════════════════════════════════════════════ */
+function initTabs(){
+  document.getElementById('tabClassic').addEventListener('click',function(){
+    this.classList.add('act');
+    document.getElementById('tabMessenger').classList.remove('act');
+    document.getElementById('panelClassic').classList.add('act');
+    document.getElementById('panelMessenger').classList.remove('act');
+  });
+  document.getElementById('tabMessenger').addEventListener('click',function(){
+    this.classList.add('act');
+    document.getElementById('tabClassic').classList.remove('act');
+    document.getElementById('panelMessenger').classList.add('act');
+    document.getElementById('panelClassic').classList.remove('act');
+  });
+}
+
+/* ════════════════════════════════════════════
+   CLASSIC PANEL LOGIC
+════════════════════════════════════════════ */
+function initClassic(){
+  document.getElementById('sRange').addEventListener('input',updSlider);
+  updSlider();
+
+  document.getElementById('cInp').addEventListener('input',function(){
+    if(!document.getElementById('cOut').value)
+      document.getElementById('cCnt').textContent=this.value.length+' CHARS';
+  });
+
+  document.getElementById('cBtnEnc').addEventListener('click',function(){
+    var v=document.getElementById('cInp').value;
+    if(!v.trim()){document.getElementById('cInp').focus();return;}
+    var lvl=parseInt(document.getElementById('sRange').value,10);
+    var r=classicEncrypt(v,lvl);
+    if(!r){toast('cToast','[ERR] Ошибка кодирования','err');return;}
+    setOut('cOut','cCopy','cCnt',r);
+  });
+
+  document.getElementById('cBtnDec').addEventListener('click',function(){
+    var v=document.getElementById('cInp').value;
+    if(!v.trim()){document.getElementById('cInp').focus();return;}
+    var r=classicDecrypt(v);
+    if(r===null){toast('cToast','[ERR] Шифр повреждён. Скопируй текст полностью.','err');return;}
+    setOut('cOut','cCopy','cCnt',r);
+  });
+
+  document.getElementById('cCopy').addEventListener('click',function(){
+    var t=document.getElementById('cOut').value;
+    if(!t){toast('cToast','[!] Нет данных для копирования','err');return;}
+    copyText(t,
+      function(){toast('cToast','[OK] Скопировано в буфер обмена','ok');},
+      function(){toast('cToast','[!] Выдели текст вручную','warn');}
+    );
+  });
+}
+
+/* ════════════════════════════════════════════
+   MESSENGER PANEL LOGIC
+════════════════════════════════════════════ */
+function initMessenger(){
+  document.getElementById('mInp').addEventListener('input',function(){
+    if(!document.getElementById('mOut').value)
+      document.getElementById('mCnt').textContent=this.value.length+' CHARS';
+  });
+
+  document.getElementById('mBtnEnc').addEventListener('click',function(){
+    var v=document.getElementById('mInp').value;
+    if(!v.trim()){document.getElementById('mInp').focus();return;}
+    var key=document.getElementById('mKey').value.trim();
+    var r=messengerEncrypt(v,key);
+    if(!r){toast('mToast','[ERR] Ошибка кодирования','err');return;}
+    setOut('mOut','mCopy','mCnt',r);
+  });
+
+  document.getElementById('mBtnDec').addEventListener('click',function(){
+    var v=document.getElementById('mInp').value;
+    if(!v.trim()){document.getElementById('mInp').focus();return;}
+    var key=document.getElementById('mKey').value.trim();
+    var r=messengerDecrypt(v,key);
+    if(r===null||r===''){toast('mToast','[ERR] Шифр повреждён или неверный ключ','err');return;}
+    setOut('mOut','mCopy','mCnt',r);
+  });
+
+  document.getElementById('mCopy').addEventListener('click',function(){
+    var t=document.getElementById('mOut').value;
+    if(!t){toast('mToast','[!] Нет данных для копирования','err');return;}
+    copyText(t,
+      function(){toast('mToast','[OK] Скопировано — отправляй в мессенджер','ok');},
+      function(){toast('mToast','[!] Выдели текст вручную','warn');}
+    );
+  });
+}
+
+/* ════════════════════════════════════════════
+   EASTER EGG — 5 CLICKS → LOGO FLASH → HOLD → SECRET MENU
+════════════════════════════════════════════ */
+function initEasterEgg(){
+  var logo=document.getElementById('logo');
+  var eco=document.getElementById('eco');
+  var clickCount=0;
+  var clickTimer=null;
+  var holdTimer=null;
+  var holdProgress=0;
+  var holdInterval=null;
+  var eggUnlocked=false;
+
+  /* ── 5 quick taps ── */
+  logo.addEventListener('click',function(){
+    if(eggUnlocked) return;
+    clearTimeout(clickTimer);
+    clickCount++;
+    logo.classList.remove('bounce');
+    void logo.offsetWidth;
+    logo.classList.add('bounce');
+
+    if(clickCount>=5){
+      clickCount=0;
+      eco.className='eco';
+      eggUnlocked=true;
+      /* Flash sequence */
+      logo.classList.add('flash');
+      setTimeout(function(){
+        logo.classList.remove('flash');
+        eco.textContent='// УДЕРЖИВАЙ ЛОГОТИП';
+        eco.className='eco vis';
+        setTimeout(function(){eco.className='eco';},2000);
+      },700);
+    } else {
+      var dots='';
+      for(var i=0;i<clickCount;i++) dots+='●';
+      for(var j=clickCount;j<5;j++) dots+='○';
+      eco.textContent=dots;
+      eco.className='eco vis';
+      clickTimer=setTimeout(function(){
+        clickCount=0;
+        eco.className='eco';
+      },1500);
+    }
+  });
+
+  /* ── Hold ── */
+  var holdRing=document.getElementById('holdRing');
+  var ringCircle=holdRing.querySelector('circle');
+  var CIRCUMFERENCE=138;
+
+  function startHold(){
+    if(!eggUnlocked) return;
+    holdProgress=0;
+    holdRing.style.display='block';
+    ringCircle.style.strokeDasharray='0 '+CIRCUMFERENCE;
+    holdInterval=setInterval(function(){
+      holdProgress+=5;
+      var dash=(holdProgress/100)*CIRCUMFERENCE;
+      ringCircle.style.strokeDasharray=dash+' '+(CIRCUMFERENCE-dash);
+      if(holdProgress>=100){
+        clearInterval(holdInterval);
+        holdRing.style.display='none';
+        openSecretMenu();
+      }
+    },30);
+  }
+  function stopHold(){
+    clearInterval(holdInterval);
+    holdRing.style.display='none';
+  }
+
+  logo.addEventListener('mousedown',startHold);
+  logo.addEventListener('touchstart',function(e){e.preventDefault();startHold();},{passive:false});
+  logo.addEventListener('mouseup',stopHold);
+  logo.addEventListener('mouseleave',stopHold);
+  logo.addEventListener('touchend',stopHold);
+  logo.addEventListener('touchcancel',stopHold);
+}
+
+/* ════════════════════════════════════════════
+   SECRET MENU
+════════════════════════════════════════════ */
+function openSecretMenu(){
+  document.getElementById('secretOverlay').classList.add('vis');
+}
+function closeSecretMenu(){
+  document.getElementById('secretOverlay').classList.remove('vis');
+}
+
+function initSecretMenu(){
+  document.getElementById('secretClose').addEventListener('click',closeSecretMenu);
+  document.getElementById('secretOverlay').addEventListener('click',function(e){
+    if(e.target===this) closeSecretMenu();
+  });
+
+  /* Color theme */
+  var colorBtns=document.querySelectorAll('.color-btn');
+  colorBtns.forEach(function(btn){
+    btn.addEventListener('click',function(){
+      colorBtns.forEach(function(b){b.classList.remove('act');});
+      this.classList.add('act');
+      var t=this.getAttribute('data-theme');
+      document.body.className=document.body.className.replace(/theme-\w+/g,'').trim();
+      if(t) document.body.classList.add('theme-'+t);
+    });
+  });
+
+  /* Fonts */
+  var fontBtns=document.querySelectorAll('.font-btn');
+  fontBtns.forEach(function(btn){
+    btn.addEventListener('click',function(){
+      fontBtns.forEach(function(b){b.classList.remove('act');});
+      this.classList.add('act');
+      document.body.className=document.body.className.replace(/font-\w+/g,'').trim();
+      var f=this.getAttribute('data-font');
+      if(f) document.body.classList.add(f);
+    });
+  });
+
+  /* Effects */
+  var toggles=document.querySelectorAll('.toggle-row');
+  toggles.forEach(function(row){
+    row.addEventListener('click',function(){
+      var fx=this.getAttribute('data-fx');
+      var isOn=this.classList.contains('on');
+      if(isOn){
+        this.classList.remove('on');
+        document.body.classList.remove(fx);
+      } else {
+        this.classList.add('on');
+        document.body.classList.add(fx);
+      }
+    });
+  });
+
+  /* Snake */
+  document.getElementById('snakeStartBtn').addEventListener('click',function(){
+    closeSecretMenu();
+    startSnake();
+  });
+}
+
+/* ════════════════════════════════════════════
+   SNAKE GAME
+════════════════════════════════════════════ */
+var snakeGame=null;
+
+function startSnake(){
+  var overlay=document.getElementById('snakeOverlay');
+  overlay.classList.add('vis');
+
+  /* Collect all text from current visible textarea */
+  var text='';
+  var activeOut=document.querySelector('.panel.act .out-ta');
+  if(activeOut&&activeOut.value) text=activeOut.value;
+  if(!text){
+    var activeInp=document.querySelector('.panel.act .inp-ta');
+    if(activeInp&&activeInp.value) text=activeInp.value;
+  }
+  if(!text) text='CIPHER V4 EASTER EGG ACTIVATED SNAKE GAME RUNNING EAT THE LETTERS';
+
+  /* Extract printable chars */
+  var letters=[];
+  var arr=Array.from(text);
+  for(var i=0;i<arr.length;i++){
+    var c=arr[i];
+    if(c.trim()&&c.charCodeAt(0)>=32&&c.charCodeAt(0)<127) letters.push(c);
+  }
+  if(letters.length<20) letters=('CIPHER GAME ACTIVATED').split('').concat(letters);
+
+  snakeGame=new SnakeGame(
+    document.getElementById('snakeCanvas'),
+    document.getElementById('snakeScore'),
+    document.getElementById('snakeStatus'),
+    letters
+  );
+  snakeGame.start();
+}
+
+document.getElementById('snakeClose').addEventListener('click',function(){
+  if(snakeGame){snakeGame.stop();snakeGame=null;}
+  document.getElementById('snakeOverlay').classList.remove('vis');
+});
+
+/* joystick */
+['jUp','jDown','jLeft','jRight'].forEach(function(id){
+  var dir={jUp:'UP',jDown:'DOWN',jLeft:'LEFT',jRight:'RIGHT'}[id];
+  var el=document.getElementById(id);
+  el.addEventListener('touchstart',function(e){e.preventDefault();if(snakeGame)snakeGame.setDir(dir);},{passive:false});
+  el.addEventListener('mousedown',function(){if(snakeGame)snakeGame.setDir(dir);});
+});
+
+/* ════════════════════════════════════════════
+   SNAKE ENGINE
+════════════════════════════════════════════ */
+function SnakeGame(canvas,scoreEl,statusEl,letters){
+  var CELL=20;
+  var self=this;
+  var ctx=canvas.getContext('2d');
+  var W,H,cols,rows;
+  var snake,dir,nextDir,food,foodItems,score,gameOver,loopTimer;
+  var particles=[];
+  var particleCanvas=document.getElementById('particleCanvas');
+  var pCtx=particleCanvas.getContext('2d');
+  var pAnim=null;
+
+  function resize(){
+    var wrap=document.getElementById('snakeOverlay');
+    var hdr=wrap.querySelector('.snake-hdr');
+    var joy=wrap.querySelector('.joystick-wrap');
+    W=canvas.offsetWidth; H=wrap.offsetHeight-hdr.offsetHeight-joy.offsetHeight;
+    canvas.width=W; canvas.height=H;
+    cols=Math.floor(W/CELL); rows=Math.floor(H/CELL);
+  }
+
+  function rnd(n){return Math.floor(Math.random()*n);}
+
+  function spawnFood(){
+    if(!letters.length) return;
+    var li=rnd(letters.length);
+    var attempts=0,x,y,onSnake;
+    do{
+      x=rnd(cols);y=rnd(rows);
+      onSnake=snake.some(function(s){return s.x===x&&s.y===y;});
+      attempts++;
+    }while(onSnake&&attempts<100);
+    return{x:x,y:y,ch:letters[li],idx:li};
+  }
+
+  self.start=function(){
+    resize();
+    cols=Math.floor(W/CELL); rows=Math.floor(H/CELL);
+    snake=[{x:Math.floor(cols/2),y:Math.floor(rows/2)}];
+    dir='RIGHT'; nextDir='RIGHT'; score=0; gameOver=false;
+    foodItems=[];
+    for(var i=0;i<Math.min(5,letters.length);i++) foodItems.push(spawnFood());
+    scoreEl.textContent='SCORE: 0';
+    statusEl.textContent='// ПОЕДАЙ БУКВЫ';
+    particleCanvas.style.display='none';
+    loop();
+  };
+
+  self.stop=function(){
+    clearTimeout(loopTimer);
+    cancelAnimationFrame(pAnim);
+    particleCanvas.style.display='none';
+  };
+
+  self.setDir=function(d){
+    var opp={UP:'DOWN',DOWN:'UP',LEFT:'RIGHT',RIGHT:'LEFT'};
+    if(d!==opp[dir]) nextDir=d;
+  };
+
+  function loop(){
+    if(gameOver) return;
+    update();
+    draw();
+    loopTimer=setTimeout(loop,120);
+  }
+
+  function update(){
+    dir=nextDir;
+    var head=snake[0];
+    var dx={UP:0,DOWN:0,LEFT:-1,RIGHT:1}[dir];
+    var dy={UP:-1,DOWN:1,LEFT:0,RIGHT:0}[dir];
+    var nx=(head.x+dx+cols)%cols;
+    var ny=(head.y+dy+rows)%rows;
+
+    /* self collision */
+    if(snake.some(function(s){return s.x===nx&&s.y===ny;})){
+      gameOver=true;
+      statusEl.textContent='// GAME OVER — СЧЁТ: '+score;
+      return;
+    }
+
+    snake.unshift({x:nx,y:ny});
+
+    /* check food */
+    var ate=false;
+    for(var i=foodItems.length-1;i>=0;i--){
+      var f=foodItems[i];
+      if(f&&f.x===nx&&f.y===ny){
+        score++;
+        scoreEl.textContent='SCORE: '+score;
+        spawnParticles(nx*CELL+CELL/2,ny*CELL+CELL/2,f.ch);
+        letters.splice(f.idx,1);
+        foodItems.splice(i,1);
+        if(letters.length>0) foodItems.push(spawnFood());
+        ate=true;
+        if(letters.length===0){
+          statusEl.textContent='// ВСЕ БУКВЫ СЪЕДЕНЫ! SCORE: '+score;
+          gameOver=true;
+        }
+        break;
+      }
+    }
+    if(!ate) snake.pop();
+  }
+
+  var gColor;
+  function draw(){
+    /* read current CSS var */
+    gColor=getComputedStyle(document.body).getPropertyValue('--g').trim()||'#00ff41';
+    ctx.fillStyle='#000';
+    ctx.fillRect(0,0,W,H);
+
+    /* grid faint */
+    ctx.strokeStyle='rgba(0,255,65,0.04)';
+    ctx.lineWidth=1;
+    for(var x=0;x<W;x+=CELL){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(var y=0;y<H;y+=CELL){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+    /* food letters */
+    ctx.font='bold '+(CELL-2)+'px Courier New';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    for(var i=0;i<foodItems.length;i++){
+      var f=foodItems[i];
+      if(!f) continue;
+      var glow=Math.sin(Date.now()/300+i)*0.4+0.7;
+      ctx.globalAlpha=glow;
+      ctx.fillStyle=gColor;
+      ctx.shadowColor=gColor;ctx.shadowBlur=8;
+      ctx.fillText(f.ch,f.x*CELL+CELL/2,f.y*CELL+CELL/2);
+    }
+    ctx.shadowBlur=0;ctx.globalAlpha=1;
+
+    /* snake */
+    for(var j=0;j<snake.length;j++){
+      var s=snake[j];
+      var alpha=j===0?1:1-j/snake.length*0.7;
+      ctx.globalAlpha=Math.max(alpha,0.2);
+      ctx.fillStyle=j===0?gColor:'rgba(0,200,50,0.6)';
+      ctx.shadowColor=gColor;ctx.shadowBlur=j===0?12:4;
+      ctx.fillRect(s.x*CELL+1,s.y*CELL+1,CELL-2,CELL-2);
+    }
+    ctx.shadowBlur=0;ctx.globalAlpha=1;
+
+    /* head arrow */
+    ctx.fillStyle='#000';
+    ctx.font='bold '+(CELL-6)+'px Courier New';
+    ctx.fillText({UP:'▲',DOWN:'▼',LEFT:'◄',RIGHT:'►'}[dir],
+      snake[0].x*CELL+CELL/2,snake[0].y*CELL+CELL/2);
+
+    if(gameOver){
+      ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,0,W,H);
+      ctx.font='bold 18px Courier New';ctx.fillStyle=gColor;
+      ctx.textAlign='center';
+      ctx.fillText('GAME OVER',W/2,H/2-12);
+      ctx.font='12px Courier New';ctx.fillStyle='#666';
+      ctx.fillText('SCORE: '+score,W/2,H/2+12);
+    }
+  }
+
+  /* ── PARTICLE SYSTEM ── */
+  function spawnParticles(cx,cy,ch){
+    /* get canvas offset */
+    var rect=canvas.getBoundingClientRect();
+    var ax=rect.left+cx, ay=rect.top+cy;
+
+    /* resize particle canvas */
+    particleCanvas.width=window.innerWidth;
+    particleCanvas.height=window.innerHeight;
+    particleCanvas.style.display='block';
+
+    var pList=[];
+    var count=60+Math.floor(Math.random()*40);
+    for(var i=0;i<count;i++){
+      var angle=Math.random()*Math.PI*2;
+      var speed=0.5+Math.random()*3;
+      pList.push({
+        x:ax,y:ay,
+        vx:Math.cos(angle)*speed,
+        vy:Math.sin(angle)*speed-2-Math.random()*2,
+        life:1,decay:0.018+Math.random()*0.015,
+        size:1+Math.random()*3,
+        ch:ch,
+        useChar:Math.random()<0.3
+      });
+    }
+    particles=particles.concat(pList);
+
+    if(!pAnim) animParticles();
+  }
+
+  function animParticles(){
+    pCtx.clearRect(0,0,particleCanvas.width,particleCanvas.height);
+    var alive=false;
+    for(var i=0;i<particles.length;i++){
+      var p=particles[i];
+      p.x+=p.vx; p.y+=p.vy;
+      p.vy-=0.08; /* upward drift */
+      p.life-=p.decay;
+      if(p.life<=0) continue;
+      alive=true;
+      pCtx.globalAlpha=p.life;
+      var gColor2=getComputedStyle(document.body).getPropertyValue('--g').trim()||'#00ff41';
+      pCtx.fillStyle=gColor2;
+      pCtx.shadowColor=gColor2;pCtx.shadowBlur=4;
+      if(p.useChar){
+        pCtx.font='bold '+(8+p.size*2)+'px Courier New';
+        pCtx.textAlign='center';pCtx.textBaseline='middle';
+        pCtx.fillText(p.ch,p.x,p.y);
+      } else {
+        pCtx.fillRect(p.x,p.y,p.size,p.size);
+      }
+    }
+    pCtx.shadowBlur=0;pCtx.globalAlpha=1;
+    particles=particles.filter(function(p){return p.life>0;});
+    if(alive||particles.length>0){
+      pAnim=requestAnimationFrame(animParticles);
+    } else {
+      pAnim=null;
+      particleCanvas.style.display='none';
+    }
+  }
+}
+
+/* ════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════ */
+function init(){
+  initTabs();
+  initClassic();
+  initMessenger();
+  initEasterEgg();
+  initSecretMenu();
+
+  /* keyboard for snake */
+  document.addEventListener('keydown',function(e){
+    if(!snakeGame) return;
+    var map={ArrowUp:'UP',ArrowDown:'DOWN',ArrowLeft:'LEFT',ArrowRight:'RIGHT',
+             w:'UP',s:'DOWN',a:'LEFT',d:'RIGHT'};
+    if(map[e.key]){e.preventDefault();snakeGame.setDir(map[e.key]);}
+  });
+}
+
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',init);
+} else {
+  init();
+}
+
+})();
+</script>
+</body>
+</html>
