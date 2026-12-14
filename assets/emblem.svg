@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <g style="isolation:isolate">
+    <rect x="46" y="46" width="46" height="46" rx="3" fill="#5fb8f0"/>
+    <circle cx="46" cy="44" r="26" fill="#ffc43d" style="mix-blend-mode:screen"/>
+    <path d="M30 98 L60 46 L90 98 Z" fill="#9be04f" style="mix-blend-mode:screen"/>
+  </g>
+</svg>

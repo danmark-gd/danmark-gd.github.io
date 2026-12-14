@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cosmic Cannon Wiki</title>
+<script>
+  // the wiki is one page: a path like /wiki opens as /#/wiki (an unknown one shows the wiki's own "not found")
+  location.replace('/#/' + location.pathname.replace(/^\/+|\/+$/g, '') + location.search);
+</script>
+</head>
+<body style="background:#15102b;color:#eeeaff;font:17px/1.6 system-ui,sans-serif;padding:40px">
+<p><a href="/" style="color:#9ad8ff">Cosmic Cannon Wiki</a></p>
+</body>
+</html>

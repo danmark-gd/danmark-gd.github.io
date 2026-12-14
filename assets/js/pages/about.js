@@ -1,0 +1,239 @@
+// About: the authors, where to download, the site's achievements, and two places the site never links to.
+import { el, t, L, lang, data, store, toast, achieve, reduced, css } from '../core.js';
+import { ACHIEVEMENTS } from '../words.js';
+import { beep } from '../eggs.js';
+
+const S = (ru, en, tr) => ({ ru, en, tr: tr ?? en })[lang()] ?? en;
+const CURSEFORGE = 'https://www.curseforge.com/minecraft/search?search=cosmic%20cannon';
+const BRAIN = 'https://github.com/danmark-gd/titan-brain';
+
+// ===================================================================== authors
+export async function authors(view) {
+  const [h, site] = await Promise.all([data('history'), data('site')]);
+  const person = (name, color, letter, role, text) => el('div.person', el('div.avatar', { style: { background: color } }, letter),
+    el('div', el('h3', { style: { margin: '0 0 4px' } }, name), el('p.small.muted', { style: { margin: '0 0 8px' } }, role), el('p', { style: { margin: 0 } }, text)));
+  view.append(el('h1', t('authors.title')), el('p.lead', L(h.about.story)),
+    el('div.people',
+      person('DanmarkGD2050', '#57C7FF', 'D', S('автор идеи, главный по моду', 'the idea\'s author, runs the mod', 'fikrin sahibi, modu yönetir'),
+        S('Придумал пушку и почти всё, что вокруг неё: титанов, радиацию, бункеры, космос, Титанчика. Тестирует каждую версию, решает, что войдёт в мод, и снимает о нём видео.',
+          'Came up with the cannon and nearly everything around it: the titans, radiation, bunkers, the cosmos, Titanchik. Tests every version, decides what goes into the mod and makes videos about it.',
+          'Topu ve etrafındaki neredeyse her şeyi buldu: titanlar, radyasyon, sığınaklar, kozmos, Titançik. Her sürümü test eder, moda neyin gireceğine karar verir ve videolar çeker.')),
+      person('Ege Poyraz', '#FF7A5C', 'E', S('соавтор, друг', 'co-author, friend', 'ortak yapımcı, arkadaş'),
+        S('Его обновление «Арсенал» (Beta 1.4.0) принесло метеоритный дождь, крио-нову, ионную бурю, ионную винтовку, крио-клинок, метеоритный молот, гравитационную перчатку и турецкий язык.',
+          'His Arsenal update (Beta 1.4.0) brought the meteor shower, the cryo nova, the ion storm, the ion rifle, the cryo blade, the meteor hammer, the gravity gauntlet and the Turkish language.',
+          'Onun Cephanelik güncellemesi (Beta 1.4.0) meteor yağmurunu, kriyo novayı, iyon fırtınasını, iyon tüfeğini, kriyo kılıcını, meteor çekicini, yerçekimi eldivenini ve Türkçeyi getirdi.'))),
+    el('h2', S('Идеи зрителей', 'Viewers\' ideas', 'İzleyici fikirleri')),
+    el('p', S('Некоторые вещи в мод предложили зрители канала. Их имена остаются в описании версий:', 'Some things in the mod were suggested by the channel\'s viewers. Their names stay in the release notes:', 'Moddaki bazı şeyleri kanalın izleyicileri önerdi:')),
+    el('ul.ideas', [
+      ['@WUBA-SUBSCRIBES', S('магнитное ядро', 'the magnetic core', 'manyetik çekirdek'), '2.8.1', 'magnetic_core'],
+      ['@WUBA-SUBSCRIBES', S('металлоискатель', 'the metal detector', 'metal dedektörü'), '2.9.0', 'metal_detector'],
+      ['@WUBA-SUBSCRIBES', S('сонный лунный блок', 'the sleepy moon block', 'uykulu ay bloğu'), '2.15.0', 'sleepy_moon_block'],
+    ].map(([who, what, v, ico]) => el('li', el('img', { src: `img/icon/${ico}.png`, alt: '', onerror: e => (e.target.style.visibility = 'hidden') }), el('span', el('b', what), ' — ', who, el('small.muted', ' · Beta ' + v))))),
+    el('h2', S('Как сделан мод', 'How the mod is made', 'Mod nasıl yapıldı')),
+    el('p', S('Cosmic Cannon делают DanmarkGD2050 и Ege Poyraz с большой помощью ИИ (Claude от Anthropic): большую часть кода, текстур и звуков написал ИИ по их идеям, а они тестируют мод и решают, что в него войдёт.',
+      'Cosmic Cannon is made by DanmarkGD2050 and Ege Poyraz with a lot of help from AI (Claude by Anthropic): most of the code, textures and sounds were written by AI from their ideas, and they test it and decide what goes into the mod.',
+      'Cosmic Cannon\'u DanmarkGD2050 ve Ege Poyraz, yapay zekânın (Anthropic\'in Claude\'u) büyük yardımıyla yapıyor: kodun, dokuların ve seslerin çoğunu fikirlerinden yola çıkarak yapay zekâ yazdı; onlar test ediyor ve neyin gireceğine karar veriyor.')),
+    el('h2', S('Как сделан этот сайт', 'How this site is made', 'Bu site nasıl yapıldı')),
+    el('p', S(`Сайт тоже написан с помощью ИИ. Все цифры, рецепты, имена и тексты справочника скрипт берёт прямо из исходников мода (Beta ${site.books[site.books.length - 1].mod}), а 3D-модели строятся из тех же кубиков, что и в игре. Картинки обычных предметов Minecraft нарисованы заново, текстуры игры не копировались.`,
+      `This site is written with the help of AI too. A script takes every number, recipe, name and guide text straight from the mod's sources (Beta ${site.books[site.books.length - 1].mod}), and the 3D models are built from the same boxes as in the game. Pictures of plain Minecraft items are drawn anew; no game textures were copied.`,
+      `Bu site de yapay zekâ yardımıyla yazıldı. Bir betik her sayıyı, tarifi, adı ve rehber metnini doğrudan modun kaynaklarından alır (Beta ${site.books[site.books.length - 1].mod}).`)),
+    el('p.small.muted', S('Шрифты Unbounded и Golos Text — лицензия SIL Open Font License. 3D — библиотека three.js (MIT). Minecraft — товарный знак Mojang; сайт не связан с Mojang и Microsoft.',
+      'Fonts Unbounded and Golos Text: SIL Open Font License. 3D: the three.js library (MIT). Minecraft is a trademark of Mojang; this site is not affiliated with Mojang or Microsoft.',
+      'Unbounded ve Golos Text yazı tipleri: SIL Open Font License. 3D: three.js (MIT). Minecraft, Mojang\'ın ticari markasıdır; bu site Mojang veya Microsoft ile bağlantılı değildir.')),
+    el('p', el('a.btn.ghost', { href: '#/updates' }, S('История всех версий', 'The history of every version', 'Tüm sürümlerin geçmişi'))));
+}
+
+// ===================================================================== download
+export async function download(view) {
+  const [h, site] = await Promise.all([data('history'), data('site')]);
+  const last = h.releases[h.releases.length - 1];
+  const step = (ru, en, trk) => el('li', el('div', S(ru, en, trk)));
+  view.append(el('h1', t('dl.title')),
+    el('p.lead', S(`Последняя версия — Beta ${last}. Мод выкладывается на CurseForge: найди там «Cosmic Cannon» и возьми файл для своей версии Minecraft.`,
+      `The latest version is Beta ${last}. The mod is published on CurseForge: search for “Cosmic Cannon” there and take the file for your Minecraft version.`,
+      `Son sürüm Beta ${last}. Mod CurseForge\'da yayınlanıyor: orada “Cosmic Cannon” ara ve Minecraft sürümüne uygun dosyayı al.`)),
+    el('p.row', el('a.btn.lum', { href: CURSEFORGE, target: '_blank', rel: 'noopener' }, el('img', { src: 'img/icon/cannon.png', alt: '' }), S('Найти на CurseForge', 'Find it on CurseForge', 'CurseForge\'da bul')),
+      el('a.btn.ghost', { href: '#/updates' }, S('Что нового', 'What\'s new', 'Yenilikler'))),
+    el('div.panel', el('h3', { style: { marginTop: 0 } }, S('Что нужно', 'What you need', 'Gerekenler')), el('table.data',
+      el('tr', el('th', 'Minecraft Java'), el('td', '26.3 ' + S('или', 'or', 'veya') + ' 26.4 ' + S('(файл под свою версию: …+26.3.jar или …+26.4.jar)', '(the file for your version: …+26.3.jar or …+26.4.jar)', '(sürümüne uygun dosya: …+26.3.jar veya …+26.4.jar)'))),
+      el('tr', el('th', 'Fabric Loader'), el('td', '0.19.3 ' + S('или новее', 'or newer', 'veya daha yeni'))),
+      el('tr', el('th', 'Fabric API'), el('td', S('любая для 26.3; для 26.4 — 0.169.3+26.4 или новее', 'any for 26.3; for 26.4: 0.169.3+26.4 or newer', '26.3 için herhangi biri; 26.4 için 0.169.3+26.4 veya daha yeni'))),
+      el('tr', el('th', S('Языки', 'Languages', 'Diller')), el('td', S('русский, английский, турецкий', 'Russian, English, Turkish', 'Rusça, İngilizce, Türkçe'))))),
+    el('h2', S('Как поставить', 'How to install', 'Nasıl kurulur')),
+    el('ol.steps',
+      step('Поставь Fabric Loader для своей версии Minecraft (через лаунчер или установщик Fabric).', 'Install Fabric Loader for your Minecraft version (with your launcher or the Fabric installer).', 'Minecraft sürümün için Fabric Loader kur (başlatıcıyla veya Fabric yükleyicisiyle).'),
+      step('Скачай Fabric API и jar Cosmic Cannon под свою версию игры.', 'Download Fabric API and the Cosmic Cannon jar for your game version.', 'Fabric API\'yi ve oyun sürümüne uygun Cosmic Cannon jar dosyasını indir.'),
+      step('Положи оба файла в папку mods. В лаунчере со сборками: открой сборку → «Моды» → добавь файл.', 'Put both files into the mods folder. In a launcher with profiles: open the profile → Mods → add the file.', 'İki dosyayı da mods klasörüne koy. Profilli bir başlatıcıda: profili aç → Modlar → dosyayı ekle.'),
+      step('При обновлении сначала удали старый jar Cosmic Cannon, чтобы в папке был только один.', 'When updating, first remove the old Cosmic Cannon jar so that there is only one in the folder.', 'Güncellerken önce eski Cosmic Cannon jar dosyasını sil; klasörde yalnızca bir tane olsun.'),
+      step('Запусти игру. На сервере мод нужен и серверу, и каждому игроку.', 'Start the game. On a server, the server and every player need the mod.', 'Oyunu başlat. Sunucuda modu hem sunucu hem her oyuncu kurmalı.')),
+    el('h2', S('Мозг Титанчика', 'Titanchik\'s brain', 'Titançik\'in beyni')),
+    el('p', S('Титанчик — маленький титан-нейросеть внутри мода. Его мозг большой, поэтому лежит отдельно, на GitHub. Без мозга Титанчик тоже отвечает — по своей книге-справочнику.',
+      'Titanchik is the little neural-network titan inside the mod. His brain is big, so it lives separately, on GitHub. Without it Titanchik still answers, from his reference book.',
+      'Titançik modun içindeki küçük sinir ağı titanıdır. Beyni büyük olduğu için ayrı, GitHub\'da durur. Beyin olmadan da Titançik başvuru kitabından cevap verir.')),
+    el('p.row', el('a.btn', { href: BRAIN, target: '_blank', rel: 'noopener' }, el('img', { src: 'img/icon/titanchik.png', alt: '' }), S('Мозг на GitHub', 'The brain on GitHub', 'GitHub\'da beyin')),
+      el('a.btn.ghost', { href: '#/titanchik' }, S('Поговорить на сайте', 'Talk to him here', 'Burada konuş'))),
+    el('p.small.muted', S(`Модели мозгов: ${site.books.map(b => `${b.v} — ${b.model}`).join(', ')}. Модели Qwen3 — от команды Qwen (лицензия Apache 2.0), дообучены на справке мода.`,
+      `Brain models: ${site.books.map(b => `${b.v}: ${b.model}`).join(', ')}. The Qwen3 models are by the Qwen team (Apache 2.0 license), fine-tuned on the mod's guide.`,
+      `Beyin modelleri: ${site.books.map(b => `${b.v}: ${b.model}`).join(', ')}. Qwen3 modelleri Qwen ekibinindir (Apache 2.0), modun rehberiyle eğitildi.`)));
+}
+
+// ===================================================================== achievements
+export function achievements(view) {
+  const got = store.get('ach', {});
+  const open = ACHIEVEMENTS.filter(a => !a.hidden), hidden = ACHIEVEMENTS.filter(a => a.hidden);
+  const n = ACHIEVEMENTS.filter(a => got[a.id]).length;
+  const card = a => {
+    const have = !!got[a.id], secret = a.hidden && !have;
+    return el('div.ach' + (have ? '.have' : '') + (secret ? '.secret' : ''),
+      el('div.slot', secret ? el('b', '?') : el('img', { src: a.icon, alt: '' })),
+      el('div', el('b', secret ? t('ach.hidden') : L(a.name)), el('span.small.muted', secret ? '???' : L(a.desc)),
+        have ? el('small.muted', new Date(got[a.id]).toLocaleDateString(lang() === 'en' ? 'en-GB' : lang() === 'tr' ? 'tr-TR' : 'ru-RU')) : null));
+  };
+  let armed = false;
+  const reset = el('button.btn.ghost.small', { onclick: () => {
+    if (!armed) { armed = true; reset.textContent = S('Точно сбросить?', 'Really reset?', 'Gerçekten sıfırlansın mı?'); setTimeout(() => { armed = false; reset.textContent = S('Сбросить прогресс', 'Reset progress', 'İlerlemeyi sıfırla'); }, 3000); return; }
+    store.set('ach', {}); store.set('best', {}); view.replaceChildren(); achievements(view);
+  } }, S('Сбросить прогресс', 'Reset progress', 'İlerlemeyi sıfırla'));
+  view.append(el('h1', t('nav.achievements')), el('p.lead', t('ach.lead')),
+    el('div.progress', { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': ACHIEVEMENTS.length, 'aria-valuenow': n }, el('i', { style: { width: (n / ACHIEVEMENTS.length * 100) + '%' } })),
+    el('p', el('b', `${n} / ${ACHIEVEMENTS.length}`)),
+    el('div.achs', open.map(card)), el('h2', S('Скрытые', 'Hidden', 'Gizli')),
+    el('p.small.muted', S('Где их искать, сайт не скажет.', 'The site will not tell you where to look.', 'Nerede arayacağını site söylemez.')),
+    el('div.achs', hidden.map(card)), el('p', reset));
+}
+
+// ===================================================================== not found: the void is one click away
+export function notFound(view) {
+  const parts = { ru: ['Такой страницы нет — похоже, она улетела в ', 'Космическую пустоту', '.'], en: ['No such page: it seems to have flown off into ', 'the Cosmic Void', '.'],
+    tr: ['Böyle bir sayfa yok: ', 'Kozmik Boşluğa', ' uçmuş gibi.'] }[lang()] || ['', t('notfound'), ''];
+  view.append(el('h1', '404'), el('p.lead', parts[0], el('a.quiet', { href: '#/void' }, parts[1]), parts[2]),
+    el('p', el('a.btn', { href: '#/' }, S('На главную', 'Home', 'Ana sayfa')), ' ', el('a.btn.ghost', { href: '#/random' }, S('Случайный предмет', 'A random item', 'Rastgele eşya'))));
+}
+
+// ===================================================================== the Cosmic Void (never linked but from the 404)
+export function voidPage(view) {
+  view.classList.add('wide');
+  achieve('h_void');
+  const cv = el('canvas.void-canvas', { 'aria-hidden': 'true' });
+  const words = el('div.void-words', el('h1', S('Космическая пустота', 'The Cosmic Void', 'Kozmik Boşluk')),
+    el('p', S('Сюда улетают потерянные страницы. И кое-кто ещё.', 'Lost pages end up here. And someone else.', 'Kayıp sayfalar buraya düşer. Ve başka biri de.')),
+    el('p.small', el('a.quiet', { href: '#/' }, S('выбраться', 'get out', 'çık'))));
+  const box = el('div.void', cv, words);
+  view.append(box);
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0, alive = true, mx = 0.5, my = 0.5, clicks = 0, tyrant = null;
+  const dots = Array.from({ length: 420 }, () => ({ a: Math.random() * 7, r: 40 + Math.random() * 600, s: 0.2 + Math.random() * 0.8, c: Math.random() }));
+  function size() { const r = box.getBoundingClientRect(); const d = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+  const ro = new ResizeObserver(size); ro.observe(box); size();
+  box.addEventListener('pointermove', e => { const r = box.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width; my = (e.clientY - r.top) / r.height; });
+  box.addEventListener('click', e => {
+    const r = box.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    if (Math.hypot(x - W / 2, y - H / 2) > 60 || tyrant) return;
+    clicks++;
+    beep(60 + clicks * 20, 0.4, 0, 'sine', 0.08);
+    if (clicks >= 3) wake();
+  });
+  async function wake() {
+    tyrant = 'loading';
+    const { stage, loadModel, buildCreature } = await import('../mc3d.js');
+    if (!alive) return;
+    const c3 = el('canvas.void-tyrant', { 'aria-label': S('Тиран Бездны', 'The Void Tyrant', 'Boşluk Tiranı'), role: 'img' });
+    box.append(c3);
+    const st = stage(c3);
+    st.resize();
+    const mob = await buildCreature(await loadModel('void_tyrant'));
+    if (!alive) { st.renderer.dispose(); return; }
+    st.scene.add(mob.root);
+    const h = mob.height();
+    st.camera.position.set(0, h * 0.6, (h * 1.4 / 2) / Math.tan(st.camera.fov * Math.PI / 360) + h * 0.3);
+    st.camera.lookAt(0, h * 0.5, 0);
+    st.scene.children.filter(o => o.isLight).forEach(l => (l.intensity *= 0.35));
+    tyrant = { st, mob, t0: performance.now() };
+    toast(S('Тиран Бездны', 'The Void Tyrant', 'Boşluk Tiranı'), S('…заметил тебя.', '…has noticed you.', '…seni fark etti.'), 'img/icon/void_block.png');
+    beep(40, 1.4, 0, 'sawtooth', 0.06); beep(55, 1.2, 0.3, 'sine', 0.06);
+  }
+  function frame(now) {
+    if (!alive) return;
+    ctx.fillStyle = 'rgba(4, 2, 12, 0.35)'; ctx.fillRect(0, 0, W, H);
+    const cx = W / 2 + (mx - 0.5) * 40, cy = H / 2 + (my - 0.5) * 40;
+    for (const d of dots) {
+      d.a += 0.002 * d.s * (900 / (d.r + 60));
+      d.r -= d.s * 0.6 * (reduced() ? 0.2 : 1);
+      if (d.r < 8) { d.r = 500 + Math.random() * 200; d.a = Math.random() * 7; }
+      const x = cx + Math.cos(d.a) * d.r, y = cy + Math.sin(d.a) * d.r * 0.55;
+      ctx.fillStyle = d.c < 0.6 ? `rgba(180,150,255,${Math.min(1, d.r / 300)})` : d.c < 0.85 ? `rgba(154,216,255,${Math.min(1, d.r / 300)})` : `rgba(170,236,84,${Math.min(1, d.r / 300)})`;
+      ctx.fillRect(x, y, 2, 2);
+    }
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 70);
+    g.addColorStop(0, '#000'); g.addColorStop(0.6, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 70, 0, 7); ctx.fill();
+    if (tyrant && tyrant.st) {
+      const k = Math.min(1, (now - tyrant.t0) / 4000);
+      tyrant.mob.root.position.y = -tyrant.mob.height() * (1 - k) * 0.9;
+      tyrant.mob.root.rotation.y = Math.sin(now / 2400) * 0.4;
+      if (tyrant.mob.hasFace) tyrant.mob.mood(1);
+      tyrant.st.renderer.render(tyrant.st.scene, tyrant.st.camera);
+    }
+    requestAnimationFrame(frame);
+  }
+  ctx.fillStyle = '#04020c'; ctx.fillRect(0, 0, W, H);
+  requestAnimationFrame(frame);
+  return () => { alive = false; ro.disconnect(); if (tyrant && tyrant.st) { tyrant.mob.dispose(); tyrant.st.renderer.dispose(); } };
+}
+
+// ===================================================================== the Morse station (after answering it)
+const MESSAGE = 'hi this is cosmo the seedrian. i need you help to get out. someone help me help mee. nah. no one hears it bruh.';
+const CODE = { a: '.-', b: '-...', c: '-.-.', d: '-..', e: '.', f: '..-.', g: '--.', h: '....', i: '..', j: '.---', k: '-.-', l: '.-..', m: '--', n: '-.', o: '---', p: '.--.',
+  q: '--.-', r: '.-.', s: '...', t: '-', u: '..-', v: '...-', w: '.--', x: '-..-', y: '-.--', z: '--..', '.': '.-.-.-' };
+export function cosmo(view) {
+  view.classList.add('wide');
+  const scope = el('canvas.scope', { width: 900, height: 120, 'aria-hidden': 'true' });
+  const tape = el('div.morse-out.tape', { 'aria-live': 'off' });
+  const plain = el('p.station-text', { 'aria-live': 'polite' });
+  const status = el('p.small.muted', S('Станция Морзе. Канал открыт.', 'The Morse station. The channel is open.', 'Mors istasyonu. Kanal açık.'));
+  let playing = false, timers = [], level = 0, alive = true;
+  function stopAll() { timers.forEach(clearTimeout); timers = []; playing = false; btn.textContent = S('Слушать станцию', 'Listen to the station', 'İstasyonu dinle'); }
+  function play() {
+    if (playing) return stopAll();
+    playing = true; btn.textContent = S('Стоп', 'Stop', 'Dur');
+    tape.textContent = ''; plain.textContent = '';
+    const unit = 0.06;
+    let at = 0;
+    for (const ch of MESSAGE) {
+      if (ch === ' ') { at += unit * 7; timers.push(setTimeout(() => { tape.textContent += ' / '; plain.textContent += ' '; }, at * 1000)); continue; }
+      const code = CODE[ch];
+      if (!code) continue;
+      for (const s of code) {
+        const d = s === '.' ? unit : unit * 3;
+        const when = at;
+        timers.push(setTimeout(() => { beep(640, d, 0, 'sine', 0.05); level = 1; tape.textContent += s === '.' ? '·' : '–'; tape.scrollLeft = tape.scrollWidth; }, when * 1000));
+        timers.push(setTimeout(() => (level = 0), (when + d) * 1000));
+        at += d + unit;
+      }
+      timers.push(setTimeout(() => { tape.textContent += ' '; plain.textContent += ch; }, (at + unit) * 1000));
+      at += unit * 2;
+    }
+    timers.push(setTimeout(() => { stopAll(); status.textContent = S('Конец передачи. Она повторяется снова и снова.', 'End of transmission. It repeats again and again.', 'Yayın sonu. Tekrar tekrar çalıyor.'); }, at * 1000 + 400));
+  }
+  const btn = el('button.btn.lum', { onclick: play }, S('Слушать станцию', 'Listen to the station', 'İstasyonu dinle'));
+  view.append(el('h1', S('Станция', 'The station', 'İstasyon')), status, el('div.station', scope, tape), el('p.row', btn), plain,
+    el('p.small.muted', S('Ты ответил ей — и она ответила тебе. Говорят, в игре это слышит только тот, кто ответил.', 'You answered it, and it answered you. They say in the game only the one who answered can hear it.', 'Ona cevap verdin, o da sana. Derler ki oyunda bunu yalnızca cevap veren duyar.')));
+  achieve('h_cosmo');
+  const ctx = scope.getContext('2d');
+  let ph = 0;
+  function frame() {
+    if (!alive) return;
+    ph += 0.15;
+    ctx.clearRect(0, 0, 900, 120);
+    ctx.strokeStyle = css('--lum') || '#aaec54'; ctx.lineWidth = 2; ctx.beginPath();
+    for (let x = 0; x <= 900; x += 3) {
+      const noise = (Math.random() - 0.5) * 6;
+      const y = 60 + noise + (level ? Math.sin(x / 4 + ph * 3) * 34 : Math.sin(x / 30 + ph) * 3);
+      x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.stroke();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  return () => { alive = false; stopAll(); };
+}
