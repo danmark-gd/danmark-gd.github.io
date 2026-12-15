@@ -79,7 +79,8 @@ export async function lab(view, which, opts = {}) {
   // ---------------------------------------------------------------- the world: blocks with grass, dirt, flowers and trees
   const SIZE = 36;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  const FILM = /[?&]film\b/.test(location.search);       // the Shorts film the lab frame by frame (tools/video25)
+  renderer.setPixelRatio(FILM ? Math.min(3, devicePixelRatio || 1) : Math.min(2, devicePixelRatio || 1));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
   const DAY = new THREE.Color(0x8fb8ff), NIGHT = new THREE.Color(0x141838);
@@ -226,7 +227,11 @@ export async function lab(view, which, opts = {}) {
     sfx('shoot');
   }
   function splashAt(x, y, z) {
-    puff(x, y + 0.5, z, 0x9c7cff, 30); sfx('splash');
+    puff(x, y + 0.5, z, 0x9c7cff, 40, 0.18, 1.3); puff(x, y + 0.5, z, 0xd8ccff, 30, 0.12, 1.6); sfx('splash');
+    // the cloud of the splash potion: a sphere that grows to its reach (4 blocks) and fades
+    const ring = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12), new THREE.MeshBasicMaterial({ color: 0xa88cff, transparent: true, opacity: 0.45, depthWrite: false }));
+    ring.position.set(x, y + 0.3, z); ring.scale.setScalar(0.2); scene.add(ring);
+    rings.push({ m: ring, t: 0 });
     let n = 0;
     for (const o of [me, ...mobs]) {
       if (o.isMe ? o.dead : !o.alive) continue;
@@ -285,6 +290,7 @@ export async function lab(view, which, opts = {}) {
   function sandboxTick(dt) {
     fx.insomnia = Math.max(0, fx.insomnia - dt); fx.speed = Math.max(0, fx.speed - dt);
     for (const m of mobs) if (m.insomnia > 0) { m.insomnia -= dt; if (Math.random() < dt * 4) puff(m.x, m.y + (m.h || 2), m.z, 0x9c7cff, 1); }
+    if (fx.insomnia > 0 && Math.random() < dt * 5) puff(me.x + (Math.random() - 0.5) * 0.6, me.y + 1 + Math.random() * 0.8, me.z + (Math.random() - 0.5) * 0.6, 0x9c7cff, 1, 0.1, 0.4);   // the effect's swirl, as the game shows it
     if (drinking > 0) { drinking -= dt; if (drinking <= 0) drunk(drinkWhat); }
     // the sleep counter: 20 a second to 100, stopped at 50 by insomnia (the mod's HALF_DARK)
     if (sleeping) {
@@ -312,7 +318,7 @@ export async function lab(view, which, opts = {}) {
 
   // ---------------------------------------------------------------- the mobs
   const mobs = [], shots = [];
-  let battle = null, running = true;
+  let battle = null, running = true, camLook = null;
   async function spawn(id, at) {
     if (mobs.length >= 30) return;
     const K = KIND[id];
@@ -448,8 +454,8 @@ export async function lab(view, which, opts = {}) {
     for (const o of [me, ...mobs]) { if (o === m || (o.isMe ? o.dead : !o.alive)) continue; const d = dist(m, o); if (d < 3.5) hurt(o, m.K.dmg * (1 - d / 4), m); }
     m.hp = 0; m.alive = false; puff(m.x, m.y + 1, m.z, 0x9cff6a, 40); setTimeout(() => remove(m), 50);
   }
-  const puffs = [];
-  function puff(x, y, z, color, n = 16) { for (let i = 0; i < n; i++) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.12), new THREE.MeshBasicMaterial({ color })); p.position.set(x, y, z); scene.add(p); puffs.push({ p, vx: (Math.random() - 0.5) * 6, vy: Math.random() * 5, vz: (Math.random() - 0.5) * 6, life: 0.8 }); } }
+  const puffs = [], rings = [];
+  function puff(x, y, z, color, n = 16, size = 0.12, speed = 1) { for (let i = 0; i < n; i++) { const p = new THREE.Mesh(new THREE.BoxGeometry(size, size, size), new THREE.MeshBasicMaterial({ color })); p.position.set(x, y, z); scene.add(p); puffs.push({ p, vx: (Math.random() - 0.5) * 6 * speed, vy: Math.random() * 5 * speed, vz: (Math.random() - 0.5) * 6 * speed, life: 0.8 }); } }
   const nameOf = o => o.isMe ? S('тебя', 'you', 'seni') : (o.K.name[lang()] || o.K.name.en);
 
   // ---------------------------------------------------------------- your controls
@@ -486,6 +492,14 @@ export async function lab(view, which, opts = {}) {
     // you
     me.cool -= dt; me.hurtT -= dt; me.slow -= dt;
     if (sb) sandboxTick(dt);
+    if (me.goal && !me.dead && !sleeping) {                 // a walk set from outside (the Shorts' film)
+      const dx = me.goal.x - me.x, dz = me.goal.z - me.z, L = Math.hypot(dx, dz);
+      if (L < 0.08) me.goal = null;
+      else {
+        const sp = (me.goal.run ? 5.6 : 4.3) * (fx.speed > 0 ? 1.2 : 1), k = Math.min(L, sp * dt) / L;
+        walkTo(me, me.x + dx * k, me.z + dz * k); me.yaw = Math.atan2(dx, dz); me.walk = (me.walk || 0) + dt * (me.goal.run ? 11 : 8);
+      }
+    }
     if (!me.dead && !sleeping) {
       let ix = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.x, iz = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0) + joy.y;
       const L = Math.hypot(ix, iz);
@@ -536,6 +550,8 @@ export async function lab(view, which, opts = {}) {
     for (let i = shots.length - 1; i >= 0; i--) if (!shots[i].mesh) shots.splice(i, 1);
     for (const p of puffs) { p.life -= dt; p.vy -= 12 * dt; p.p.position.x += p.vx * dt; p.p.position.y += p.vy * dt; p.p.position.z += p.vz * dt; if (p.life <= 0 && p.p.parent) scene.remove(p.p); }
     for (let i = puffs.length - 1; i >= 0; i--) if (puffs[i].life <= 0) puffs.splice(i, 1);
+    for (const r of rings) { r.t += dt; const k = Math.min(1, r.t / 0.45); r.m.scale.setScalar(0.2 + 3.8 * (1 - (1 - k) * (1 - k))); r.m.material.opacity = 0.45 * (1 - k); if (k >= 1) { scene.remove(r.m); r.m.geometry.dispose(); r.done = true; } }
+    for (let i = rings.length - 1; i >= 0; i--) if (rings[i].done) rings.splice(i, 1);
     // a battle won without a scratch
     if (battle && battle.count >= 3 && !mobs.some(m => m.alive && m.team === 'foe')) {
       if (!battle.scratch && !me.dead) found('x_lab', 'lb6');
@@ -557,9 +573,10 @@ export async function lab(view, which, opts = {}) {
       const mv = m.swing > 0 ? move('attack', m.plan, 1 - m.swing) : m.moving ? move('walk', m.plan, m.t * 1.4) : move('idle', m.plan, m.t);
       m.api.pose(mv); m.swing = Math.max(0, (m.swing || 0) - dt);
       if (m.id === 'radioactive_creeper') m.api.root.scale.setScalar(1 + Math.min(0.25, m.swell * 0.16));
-      m.api.mood(!m.alive ? 9 : m.hurtT > 0 ? 9 : m.target ? 1 : 0); m.hurtT = (m.hurtT || 0) - dt;
+      m.api.mood(!m.alive ? 9 : m.hurtT > 0 ? 9 : m.insomnia > 0 ? 5 : m.target ? 1 : 0); m.hurtT = (m.hurtT || 0) - dt;
     }
-    orbit.target.lerp(v3.set(me.x, me.y + 1.2, me.z), 0.2); orbit.update();
+    if (camLook) orbit.target.set(camLook.x, camLook.y, camLook.z); else orbit.target.lerp(v3.set(me.x, me.y + 1.2, me.z), 0.2);
+    orbit.update();
     renderer.render(scene, camera);
     // tags over heads: name, health, what it is doing
     const r = canvas.getBoundingClientRect();
@@ -585,6 +602,10 @@ export async function lab(view, which, opts = {}) {
     }
   }
   requestAnimationFrame(frame);
+  if (FILM) window.__lab = { me, mobs, fx, BED, camera, orbit, spawn, wave, attack, lie, getUp, setNight, throwSplash, ground,
+    pick: i => { slot = i; paintBar(); }, use: () => useItem(), state: () => ({ sleeping, sleepCount, drinking }), puff,
+    goTo: (x, z, run = false) => { me.goal = { x, z, run }; }, look: p => { camLook = p; }, clear: () => clearAll() };
+  if (FILM) orbit.minDistance = 1;
   spawn('titan_golem', { x: SIZE / 2 + 2, z: SIZE / 2 + 2 });
   return () => { running = false; ro.disconnect(); removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('keydown', sbKeys); clearAll(); renderer.dispose(); orbit.dispose(); };
 }
