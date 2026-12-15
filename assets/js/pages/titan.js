@@ -107,8 +107,8 @@ export async function chat(view) {
     const tl = lg === 'de' ? 'de' : lg;
     const groups = talk.talk.filter(g => g.lang === tl && (v === '2.0' || g.from === '1.0'));
     const emo = v === '2.0' ? emoKind(msg, talk) : null;
-    if (emo) {
-      const ans = (talk.emotes.answers[tl] || talk.emotes.answers.en)[emo];
+    if (emo) {                                    // a smile alone ("xD") has no language: answer in the page's
+      const ans = (talk.emotes.answers[lang()] || talk.emotes.answers.en)[emo];
       return { text: pick(ans), mood: EMO_MOOD[emo] ?? 2, facts: [], cat: 'emote' };
     }
     // a smile at the end: 2.0 understands it and answers the rest
@@ -245,7 +245,7 @@ export async function how(view) {
   view.append(el('h2', { ru: 'Четыре мозга', en: 'Four brains', tr: 'Dört beyin' }[lang()]),
     el('div.table-wrap', el('table.data',
       el('tr', el('th', t('titan.version', { v: '' })), el('th', { ru: 'Мод', en: 'Mod', tr: 'Mod' }[lang()]), el('th', { ru: 'Нейросеть', en: 'Network', tr: 'Ağ' }[lang()]), el('th', { ru: 'Файл', en: 'File', tr: 'Dosya' }[lang()])),
-      [['1.0', '2.10.0', 'Qwen3-0.6B', '≈500 MB'], ['1.1', '2.11', 'Qwen3-0.6B', '≈500 MB'], ['1.2', '2.12–2.15', 'Qwen3-0.6B', '≈500 MB'], ['2.0', '2.15.1+', 'Qwen3-1.7B', '≈1.1 GB']]
+      [['1.0', '2.10.0', 'Qwen3-0.6B', '≈500 MB'], ['1.1', '2.11', 'Qwen3-0.6B', '≈500 MB'], ['1.2', '2.12–2.15', 'Qwen3-0.6B', '≈500 MB'], ['2.0', '2.15.2+', 'Qwen3-1.7B', '≈1.3 GB']]
         .map(r => el('tr', r.map(c => el('td', c)))))),
     el('p.small.muted', { ru: 'Сжатие: внимание — 8 бит, слои MLP — 4 бита с масштабами по входам (AWQ) и переносом ошибки (GPTQ), только токены латиницы и кириллицы. Всё работает на компьютере игрока без интернета.', en: 'Compression: attention 8-bit, MLP layers 4-bit with input scales (AWQ) and error carrying (GPTQ), only Latin and Cyrillic tokens. Everything runs on the player\'s computer without the internet.', tr: 'Sıkıştırma: dikkat 8 bit, MLP katmanları 4 bit (AWQ ve GPTQ), sadece Latin ve Kiril tokenleri. Her şey oyuncunun bilgisayarında internetsiz çalışır.' }[lang()]),
     el('p', el('a.btn.ghost', { href: '#/titanchik' }, t('home.talk'))), el('p.small.muted', t('count.facts') + ': ' + site.counts.facts));
