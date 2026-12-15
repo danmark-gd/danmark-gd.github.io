@@ -49,13 +49,21 @@ export async function home(view) {
   const nums = [[c.items, 'count.items'], [c.blocks, 'count.blocks'], [c.mobs, 'count.mobs'], [c.biomes, 'count.biomes'], [c.recipes, 'count.recipes'],
     [c.chapters, 'count.chapters'], [c.facts, 'count.facts']];
   view.append(el('div.counts', nums.map(([n, k]) => el('div', el('b', n), el('span', t(k))))));
-  // the latest update
-  const it = await data('items');
-  const newest = Object.values(it.items).filter(x => x.since === '2.15.0').slice(0, 9);
-  if (newest.length) view.append(el('a.latest', { href: '#/updates', style: { textDecoration: 'none', color: 'var(--ink)' } },
-    el('div.icons', newest.map(x => el('div.slot.sm', el('img', { src: `img/icon/${x.id}.png`, alt: '' })))),
-    el('div', el('b', { style: { fontFamily: 'var(--f-display)', fontSize: '20px' } }, t('home.latest') + ': 2.15'),
-      el('p', { style: { margin: '6px 0 0' } }, { ru: 'Люминитовая перчатка, метеориты и их метатель, Сердце огня, сонный лунный блок от зрителя @WUBA-SUBSCRIBES, лунные ботинки и батут. В 2.15.2 — новый мозг Титанчика 2.0.', en: 'The luminite glove, meteorites and their thrower, the Heart of Fire, the sleepy moon block by the viewer @WUBA-SUBSCRIBES, moon boots and the trampoline. In 2.15.2: Titanchik\'s new brain 2.0.', tr: 'Lüminit eldiven, göktaşları ve fırlatıcısı, Ateş Kalbi, izleyici @WUBA-SUBSCRIBES\'ın uykulu ay bloğu, ay botları ve trambolin. 2.15.2\'de: Titançik\'in yeni beyni 2.0.' }[lang()]))));
+  // the latest update: the newest release in the history, its new items and its own words (no longer written by hand)
+  const [it, hist] = await Promise.all([data('items'), data('history')]);
+  const lastRel = hist.releases[hist.releases.length - 1];
+  const minor = lastRel.split('.').slice(0, 2).join('.');
+  const newest = Object.values(it.items).filter(x => String(x.since || '').startsWith(minor + '.')).slice(0, 9);
+  const upd = [...hist.timeline].reverse().find(e => /^update/.test(e.id));
+  const words = upd ? L(upd.text).replace(/^Beta [\d.]+:\s*/, '') : '';
+  const cut = words.length > 260 ? words.slice(0, words.lastIndexOf(' ', 250)) + '…' : words;
+  const short = cut.charAt(0).toUpperCase() + cut.slice(1);
+  const icons = newest.map(x => `img/icon/${x.id}.png`);
+  if (minor === '2.16') icons.push('img/mob_effect/insomnia.png');
+  view.append(el('a.latest', { href: '#/updates', style: { textDecoration: 'none', color: 'var(--ink)' } },
+    el('div.icons', icons.map(src => el('div.slot.sm', el('img', { src, alt: '' })))),
+    el('div', el('b', { style: { fontFamily: 'var(--f-display)', fontSize: '20px' } }, t('home.latest') + ': ' + lastRel),
+      el('p', { style: { margin: '6px 0 0' } }, short))));
   view.append(el('h2', t('home.inside')),
     el('div.features', FEATURES.map(([href, ico, name, sub]) => el('a.feature', { href }, el('img', { src: `img/icon/${ico}.png`, alt: '', loading: 'lazy' }),
       el('div', el('b', L(name)), el('span', L(sub)))))));

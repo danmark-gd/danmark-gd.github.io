@@ -338,7 +338,8 @@ table.data tr:hover td { background: var(--surface-2); }
 .feature:hover b { color: var(--moon); }
 .latest { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; padding: 22px; border-radius: 20px; margin-top: 30px;
   background: linear-gradient(120deg, color-mix(in srgb, var(--lum) 16%, var(--surface)), var(--surface) 60%); border: 1px solid var(--line); }
-.latest .icons { display: grid; grid-template-columns: repeat(3, 48px); gap: 6px; }
+.latest .icons { display: flex; flex-wrap: wrap; gap: 6px; max-width: 162px; }
+@media (max-width: 600px) { .latest { grid-template-columns: 1fr; } .latest .icons { max-width: none; } }
 
 /* ------------------------------------------------------------------ guide */
 .guide { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 32px; }
