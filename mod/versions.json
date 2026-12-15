@@ -1,0 +1,35 @@
+{
+ "mod": "cosmiccannon",
+ "name": "Cosmic Cannon",
+ "latest": "2.16.0",
+ "date": "2026-12-15",
+ "files": [
+  {
+   "mc": "26.4",
+   "file": "cosmic-cannon-2.16.0-beta+26.4.jar",
+   "size": 31586005,
+   "sha256": "186db78dbfa0c16c90b4a0ff00035a3240bc303da7176aff4f2a8bc9c83c0f47",
+   "version": "2.16.0-beta+26.4",
+   "depends": {
+    "fabricloader": ">=0.19.3",
+    "fabric-api": ">=0.169.3",
+    "minecraft": "~26.4-",
+    "java": ">=25"
+   }
+  },
+  {
+   "mc": "26.3",
+   "file": "cosmic-cannon-2.16.0-beta+26.3.jar",
+   "size": 31585983,
+   "sha256": "0d9aa52b094e2b6ec825b1f681bbe70fc28371d9c9b8973f5f467aa6770334d5",
+   "version": "2.16.0-beta+26.3",
+   "depends": {
+    "fabricloader": ">=0.19.3",
+    "fabric-api": "*",
+    "minecraft": "~26.3-",
+    "java": ">=25"
+   }
+  }
+ ],
+ "note": "Copies of the latest release for the site launcher; replaced with every release (AGENTS.md, lesson 2.15.3 (4))."
+}

@@ -32,7 +32,11 @@ export async function catalog(view, kind) {
   const rnd = el('a.btn.ghost.small', { href: '#/random' }, el('img', { src: 'img/icon/star_candy.png', alt: '' }), t('random'));
   view.append(chips, el('div.row', q, sel, viewBtn, rnd));
   const favBox = el('div'), grid = el('div.items'), info = el('p.muted.small');
-  view.append(favBox, info, grid);
+  // a hidden thing at the very bottom of the catalog: a tiny seed, only for those who scroll all the way down
+  const seed = el('button', { type: 'button', 'aria-label': '·', title: '', style: { display: 'block', margin: '64px auto 0', border: 0, background: 'none', padding: '6px', cursor: 'pointer', opacity: 0.35 },
+    onclick: () => import('../eggs.js').then(m => { if (m.found('x_bottom', 'sd8')) import('../core.js').then(c => c.toast(({ ru: 'Семечко', en: 'A seed', tr: 'Bir tohum' })[c.lang()] || 'A seed', ({ ru: 'Космо когда-то тоже была семечком.', en: 'Cosmo was once a seed too.', tr: 'Cosmo da bir zamanlar tohumdu.' })[c.lang()] || '', 'img/icon/radiant_sapling.png')); }) },
+    el('img', { src: 'img/icon/radiant_sapling.png', alt: '', style: { width: '12px', height: '12px', imageRendering: 'pixelated' } }));
+  view.append(favBox, info, grid, seed);
   // favourites and recent things on top
   const f = favs.all(), r = store.get('recent', []).filter(x => d.items['cosmiccannon:' + x]);
   if (f.length) favBox.append(el('h3', t('favs')), el('div.items', f.map(x => d.items['cosmiccannon:' + x]).filter(Boolean).map(itemTile)));

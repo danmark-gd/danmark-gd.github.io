@@ -1,8 +1,9 @@
 // The shell: splash, theme, language, navigation, search, the sky, and the router that loads each page.
 import { $, $$, el, t, L, lang, setLang, data, store, toast, achieve, isDark, reduced, rand } from './core.js';
 import { ACHIEVEMENTS } from './words.js';
-import { startSky, skyMeteorShower } from './sky.js';
+import { startSky, skyMeteorShower } from './world.js';
 import { initEggs } from './eggs.js';
+import { startLife } from './life.js';
 
 // ------------------------------------------------------------------ splash
 const splash = $('#splash');
@@ -43,7 +44,7 @@ const NAV = [
     ['#/mobs', 'nav.mobs', 'titan_golem_spawn_egg'], ['#/biomes', 'nav.biomes', 'biome_locator'], ['#/enchants', 'nav.enchants', 'star_bookshelf'],
     ['#/effects', 'nav.effects', 'emotion_blend'], ['#/commands', 'nav.commands', 'command_panel'], ['#/advancements', 'nav.advancements', 'star_core']] },
   { group: 'nav.about', items: [['#/guide', 'nav.guide', 'guide'], ['#/updates', 'nav.updates', 'holiday_tree']] },
-  { group: 'nav.fun', items: [['#/titanchik', 'nav.titan', 'titanchik'], ['#/workshop', 'nav.workshop', 'figurine_titan'], ['#/ai', 'nav.ai', 'computer'],
+  { group: 'nav.fun', items: [['#/titanchik', 'nav.titan', 'titanchik'], ['#/workshop', 'nav.workshop', 'figurine_titan'], ['#/ai', 'nav.ai', 'computer'], ['#/launcher', 'nav.launcher', 'floppy_disk'],
     ['#/play', 'nav.games', 'star_candy'], ['#/achievements', 'nav.achievements', 'titan_star']] },
   { group: null, items: [['#/authors', 'nav.authors', 'photo_camera'], ['#/download', 'nav.download', 'luminite_glove']] },
 ];
@@ -92,6 +93,7 @@ const ROUTES = [
   [/^titanchik$/, 'titan', 'chat'], [/^titanchik\/how$/, 'titan', 'how'],
   [/^workshop(?:\/(\w+))?$/, 'workshop', 'workshop'],
   [/^ai(?:\/(\w+))?$/, 'ai', 'lab'],
+  [/^launcher$/, 'launcher', 'launcher'],
   [/^play$/, 'play', 'hub'], [/^play\/(\w+)$/, 'play', 'game'],
   [/^authors$/, 'about', 'authors'], [/^download$/, 'about', 'download'], [/^achievements$/, 'about', 'achievements'],
   [/^void$/, 'about', 'voidPage'], [/^cosmo$/, 'about', 'cosmo'],
@@ -173,6 +175,7 @@ async function runSearch() {
   ul.replaceChildren(...results.map((r, i) => el('li', { role: 'option', 'aria-selected': String(i === 0) },
     el('a', { href: r.href }, r.img ? el('img', { src: r.img, alt: '', loading: 'lazy' }) : el('span', { style: { width: '32px' } }), r.page ? t(r.page) : L(r.name), el('small', t(r.kind))))));
   if (q && !results.length) ul.append(el('li.search-empty', t('search.none')));
+  dispatchEvent(new CustomEvent('cc-search', { detail: { q, n: results.length } }));
 }
 function openSearch() {
   const s = $('#search');
@@ -210,5 +213,6 @@ renderNav();
 route();
 startSky($('#sky'));
 initEggs({ meteorShower: skyMeteorShower, route });
+startLife();
 achieve('first');
 if (isDark()) achieve('night');

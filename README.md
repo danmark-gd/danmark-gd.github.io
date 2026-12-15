@@ -13,6 +13,12 @@
 - `data/` и `img/` **созданы скриптом** `tools/site/build_site.py` из исходников мода (репозиторий мода).
   Руками их не правят: после нового выпуска мода скрипт запускают ещё раз.
 - Картинки обычных предметов Minecraft нарисованы заново скриптом, текстуры игры не копировались.
+- `mod/` — **копия последнего выпуска мода** (jar для 26.3 и 26.4) и `mod/versions.json` (версия, размер, SHA-256).
+  Её скачивает лаунчер сайта (`#/launcher`): он открывает jar как загрузчик Fabric, проверяет версии, миксины,
+  языки, данные, модели и текстуры, пишет лог как latest.log и открывает тестовый мир. **С каждым выпуском мода
+  файлы в `mod/` заменяют** (старые удаляют) и обновляют `versions.json`.
+- `kubik/` — сайт-визитка Kubik Launcher (открытый проект DanMarkGD 2050, MIT).
+- `assets/js/seal.js` — запечатанный последний секрет сайта; его исходник хранится не здесь.
 
 ## Лицензии
 
@@ -20,6 +26,7 @@
   Мод и сайт сделаны с большой помощью ИИ (Claude от Anthropic).
 - Шрифты Unbounded и Golos Text — SIL Open Font License 1.1 (`assets/fonts/LICENSE-*.txt`).
 - three.js и OrbitControls — лицензия MIT (`assets/vendor/LICENSE-three.txt`).
+- fflate — лицензия MIT (`assets/vendor/fflate.LICENSE`), взят из Kubik. Шрифт Press Start 2P — SIL OFL 1.1.
 - Minecraft — товарный знак Mojang. Сайт не связан с Mojang и Microsoft.
 
 ## Старый сайт

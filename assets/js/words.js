@@ -1,4 +1,5 @@
 // The site's own words in Russian, English and Turkish. The mod's names and texts come from data/*.json.
+import { MORE } from './ach2.js';
 const W = (ru, en, tr) => ({ ru, en, tr: tr ?? en });
 
 export const WORDS = {
@@ -25,6 +26,7 @@ export const WORDS = {
   'nav.guide': W('Справочник', 'Guidebook', 'Rehber'), 'nav.updates': W('Обновления', 'Updates', 'Güncellemeler'),
   'nav.fun': W('Поиграть', 'Play', 'Oyna'), 'nav.titan': W('Титанчик', 'Titanchik', 'Titançik'),
   'nav.workshop': W('3D-мастерская', '3D workshop', '3D atölye'), 'nav.ai': W('ИИ мобов', 'Mob AI lab', 'Yaratık YZ laboratuvarı'),
+  'nav.launcher': W('Лаунчер 26.4', 'Launcher 26.4', 'Başlatıcı 26.4'),
   'nav.games': W('Игры и инструменты', 'Games and tools', 'Oyunlar ve araçlar'), 'nav.about': W('О моде', 'About', 'Hakkında'),
   'nav.authors': W('Авторы', 'Authors', 'Yapımcılar'), 'nav.download': W('Скачать', 'Download', 'İndir'),
   'nav.achievements': W('Достижения сайта', 'Site achievements', 'Site başarımları'),
@@ -138,7 +140,8 @@ export const WORDS = {
   // authors and download
   'authors.title': W('Авторы', 'Authors', 'Yapımcılar'),
   'dl.title': W('Где скачать', 'Where to download', 'Nereden indirilir'),
-  'ach.got': W('Достижение!', 'Achievement!', 'Başarım!'),
+  'ach.got': W('Достижение получено!', 'Achievement get!', 'Başarım kazanıldı!'),
+  'ach.secret': W('Секрет найден!', 'Secret found!', 'Sır bulundu!'),
   'ach.lead': W('Достижения сайта хранятся только в этом браузере.', 'Site achievements are kept in this browser only.', 'Site başarımları sadece bu tarayıcıda saklanır.'),
   'ach.hidden': W('Скрытое достижение', 'Hidden achievement', 'Gizli başarım'),
   'notfound': W('Такой страницы нет — похоже, она улетела в Космическую пустоту.', 'No such page: it seems to have flown off into the Cosmic Void.', 'Böyle bir sayfa yok: Kozmik Boşluğa uçmuş gibi.'),
@@ -167,3 +170,4 @@ export const ACHIEVEMENTS = [
   { id: 'h_void', hidden: true, icon: 'img/icon/void_block.png', name: W('В пустоте', 'Into the void', 'Boşlukta'), desc: W('Найти Космическую пустоту', 'Find the Cosmic Void', 'Kozmik Boşluğu bul') },
   { id: 'h_mark', hidden: true, icon: 'img/icon/cannon.png', name: W('Три фигуры', 'Three shapes', 'Üç şekil'), desc: W('Разобрать логотип', 'Take the logo apart', 'Logoyu sök') },
 ];
+ACHIEVEMENTS.push(...MORE);  // 16.12.2026: games, hidden things, silly ones, Cosmo, and 'all'

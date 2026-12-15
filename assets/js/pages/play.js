@@ -1,41 +1,48 @@
 // Games and tools: quizzes and puzzles on the mod's real data, calculators on the numbers of its code, a pixel editor, Morse.
 import { el, t, L, lang, data, store, toast, achieve, shuffle, pick, clamp, thing, slot, css, isDark, copyText } from '../core.js';
-import { beep } from '../eggs.js';
+import { beep, found } from '../eggs.js';
 import { best, setBest } from './arcade.js';
 
 const S = (ru, en, tr) => ({ ru, en, tr: tr ?? en })[lang()] ?? en;
 const roman = n => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][n] || String(n);
 const cmpVer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
 
-const GAMES = [
-  { id: 'quiz', icon: 'star_candy', name: ['Викторина', 'Quiz', 'Bilgi yarışması'], desc: ['Десять вопросов по настоящим данным мода: рецепты, версии, добыча, чары, достижения.', 'Ten questions from the mod\'s real data: recipes, versions, drops, enchantments, advancements.', 'Modun gerçek verilerinden on soru: tarifler, sürümler, ganimet, büyüler, başarımlar.'] },
-  { id: 'who', icon: 'titan_golem_spawn_egg', name: ['Кто это?', 'Who is it?', 'Bu kim?'], desc: ['Узнай моба по силуэту его настоящей 3D-модели.', 'Name the mob from the silhouette of its real 3D model.', 'Yaratığı gerçek 3D modelinin silüetinden tanı.'] },
-  { id: 'memory', icon: 'bunker_chest', name: ['Память', 'Memory', 'Hafıza'], desc: ['Найди пары предметов мода за как можно меньше ходов.', 'Find the pairs of mod items in as few moves as you can.', 'Mod eşyalarının çiftlerini en az hamlede bul.'] },
-  { id: 'cannon', icon: 'cannon', name: ['Канонир', 'Gunner', 'Topçu'], desc: ['Попади в зомби на пустошах семью режимами пушки. Ветер мешает.', 'Hit the zombies on the wastes with seven cannon modes. The wind gets in the way.', 'Çoraklardaki zombileri topun yedi moduyla vur. Rüzgâr engel olur.'] },
-  { id: 'hammer', icon: 'meteor_hammer', name: ['Молот-бумеранг', 'Boomerang hammer', 'Bumerang çekiç'], desc: ['Бросай метеоритный молот: каждый отскок делает удар сильнее. Четыре комнаты.', 'Throw the meteor hammer: every bounce makes the blow stronger. Four rooms.', 'Meteor çekicini fırlat: her sekme darbeyi güçlendirir. Dört oda.'] },
-  { id: 'glove', icon: 'luminite_glove', name: ['Люминитовая перчатка', 'Luminite glove', 'Luminit eldiven'], desc: ['Заряди линию и притяни звёздную пыль и ядра. Только не крипера.', 'Charge the line and pull in stardust and star cores. Just not the creeper.', 'Hattı doldur ve yıldız tozunu çek. Sadece creeper\'ı değil.'] },
-  { id: 'meteors', icon: 'starfall_signal', name: ['Звездопад', 'Starfall', 'Yıldız yağmuru'], desc: ['Отбивай метеориты мечом. Восемь видов, и некоторые лучше поймать.', 'Bat the meteorites back with a sword. Eight kinds, and some are better caught.', 'Göktaşlarını kılıçla geri vur. Sekiz tür var, bazılarını yakalamak daha iyi.'] },
-  { id: 'craft', icon: 'compressed_armor_plate', name: ['Калькулятор крафта', 'Crafting calculator', 'Üretim hesaplayıcı'], desc: ['Сколько всего нужно на любой предмет мода — до самых руд.', 'How much of everything any mod item needs, down to the ores.', 'Herhangi bir mod eşyası için ne kadar malzeme gerekir, cevherlere kadar.'] },
-  { id: 'calc', icon: 'reactor_matrix', name: ['Калькуляторы мода', 'Mod calculators', 'Mod hesaplayıcıları'], desc: ['Энергия пушки, Гравитационный удар, метательный молот, перчатка — по формулам из кода.', 'Cannon energy, Gravity Burst, the thrown hammer, the glove: the formulas of the code.', 'Top enerjisi, Yerçekimi Patlaması, fırlatılan çekiç, eldiven: koddaki formüller.'] },
-  { id: 'pixel', icon: 'photo_camera', name: ['Нарисуй предмет', 'Draw an item', 'Eşya çiz'], desc: ['Пиксельный редактор 16 × 16 с цветами мода. Сохрани свою текстуру.', 'A 16 × 16 pixel editor with the mod\'s colours. Save your own texture.', 'Modun renkleriyle 16 × 16 piksel düzenleyici. Kendi dokunu kaydet.'] },
-  { id: 'morse', icon: 'communicator', name: ['Азбука Морзе', 'Morse code', 'Mors alfabesi'], desc: ['Переводчик, ключ-телеграф и игра на слух.', 'A translator, a telegraph key and a listening game.', 'Çevirici, telgraf anahtarı ve dinleme oyunu.'] },
-];
+import { GAMES, CATS, gameById } from '../gamelist.js';
+import { playerHead, nick, setNick } from '../sprites.js';
 
 export async function hub(view) {
-  const b = store.get('best', {});
+  const b = store.get('best', {}), played = new Set(store.get('played', []));
+  const fresh = new Set(['g1', 'g2', 'g3']);
+  const card = g => el('a.game-card', { href: '#/play/' + g.id },
+    el('img', { src: `img/icon/${g.icon}.png`, alt: '' }), el('b', S(...g.name)), el('span', S(...g.desc)),
+    b[g.id] != null ? el('small.muted', `${t('game.best')}: ${b[g.id]}` + (g.goal != null ? ` · ${S('цель', 'goal', 'hedef')} ${g.goal}` : '')) : (g.goal != null ? el('small.muted', `${S('Цель', 'Goal', 'Hedef')}: ${g.goal}`) : null),
+    store.get('ach', {})['g_' + g.id] ? el('span.goal-done', { title: S('Цель выполнена', 'Goal reached', 'Hedefe ulaşıldı') }, '★') : fresh.has(g.kind) && g.id !== 'hammer' && !played.has(g.id) ? el('span.new', S('НОВОЕ', 'NEW', 'YENİ')) : null);
+  // your head in the games: your Minecraft nickname (its skin is loaded by your browser from mc-heads.net)
+  const head = el('img', { alt: '' });
+  const showHead = () => { const c = playerHead(); head.src = c.toDataURL(); setTimeout(() => { try { head.src = playerHead().toDataURL(); } catch (e) { /* the skin site refused: keep the cosmonaut */ } }, 1500); };
+  const input = el('input', { value: nick(), placeholder: S('Ник в Minecraft', 'Minecraft nickname', 'Minecraft takma adı'), maxlength: 16, 'aria-label': S('Ник в Minecraft', 'Minecraft nickname', 'Minecraft takma adı') });
+  const save = el('button.btn.small', { type: 'button', onclick: () => { const n = setNick(input.value); input.value = n; showHead(); if (n) achieve('skin'); } }, S('Сохранить', 'Save', 'Kaydet'));
+  showHead();
+  const total = GAMES.filter(g => g.cat !== 'tools').length;
   view.append(el('h1', t('games.title')), el('p.lead', t('games.lead')),
-    el('div.games', GAMES.map(g => el('a.game-card', { href: '#/play/' + g.id }, el('img', { src: `img/icon/${g.icon}.png`, alt: '' }), el('b', S(...g.name)), el('span', S(...g.desc)),
-      b[g.id] != null ? el('small.muted', `${t('game.best')}: ${b[g.id]}`) : null))));
+    el('p.games-count', S(`${total} игр и ${GAMES.length - total} инструмента · сыграно ${played.size}`, `${total} games and ${GAMES.length - total} tools · played ${played.size}`, `${total} oyun ve ${GAMES.length - total} araç · oynanan ${played.size}`)),
+    el('div.skin-row', head, input, save, el('small.muted', S('Твоя голова будет в играх. Без ника — наш космонавт.', 'Your head will be in the games. No nickname: our cosmonaut.', 'Kafan oyunlarda olacak. Takma ad yoksa: astronotumuz.'))));
+  for (const [cat, name] of CATS) {
+    const list = GAMES.filter(g => g.cat === cat);
+    if (!list.length) continue;
+    view.append(el('div.shelf', el('h2', S(...name)), el('small', String(list.length))), el('div.games', list.map(card)));
+  }
 }
 
 export async function game(view, id) {
-  const g = GAMES.find(x => x.id === id);
+  const g = gameById(id);
   if (!g) { location.hash = '#/play'; return; }
   view.append(el('div.row', el('a.chip', { href: '#/play' }, t('games.title'))), el('h1', S(...g.name)), el('p.lead', S(...g.desc)));
   const local = { quiz, who, memory, craft, calc, pixel, morse };
-  if (local[id]) return local[id](view);
-  const arcade = await import('./arcade.js');
-  return ({ cannon: arcade.cannon, hammer: arcade.hammer, glove: arcade.glove, meteors: arcade.starfall })[id](view);
+  if (g.kind === 'play') { const r = local[id](view); import('../life.js').then(l => l.gamePlayed(id)); return r; }
+  if (g.kind === 'arcade') { const arcade = await import('./arcade.js'); import('../life.js').then(l => l.gamePlayed(id)); return ({ cannon: arcade.cannon, glove: arcade.glove, meteors: arcade.starfall })[id](view); }
+  const m = await import(`../games/${g.kind}.js`);
+  return m[id](view, g);
 }
 
 const plainSlot = async id => { const info = await thing(id); return slot(info ? { ...info, link: null } : null); };
@@ -486,6 +493,7 @@ async function pixel(view) {
     .map(([k, n]) => el('button.chip', { 'aria-pressed': String(k === tool), onclick: () => setTool(k) }, n))); }
   setTool('pen');
   function draw() {
+    if (px.every(v => v === px[0]) && (px[0] === 1 || px[0] === 23) && found('x_malevich', 'mk9')) toast(S('Чёрный квадрат', 'Black square', 'Siyah kare'), S('Малевич бы одобрил.', 'Malevich would approve.', 'Maleviç onaylardı.'), 'img/icon/graphic_monitor.png');
     ctx.clearRect(0, 0, N * Z, N * Z);
     if (under && under.complete) { ctx.globalAlpha = 0.25; ctx.imageSmoothingEnabled = false; ctx.drawImage(under, 0, 0, N * Z, N * Z); ctx.globalAlpha = 1; }
     for (let i = 0; i < N * N; i++) if (px[i]) { ctx.fillStyle = PALETTE[px[i]]; ctx.fillRect((i % N) * Z, Math.floor(i / N) * Z, Z, Z); }
@@ -600,7 +608,8 @@ async function morse(view) {
         const d = playCode(toMorse('i hear you', false), 0.06, 520);
         decoded.textContent = 'i hear you';
         toast('·· / ···· · ·– ·–· / –·–– ––– ··–', S('Кто-то ответил.', 'Someone answered.', 'Biri cevap verdi.'), 'img/icon/communicator.png');
-        achieve('h_cosmo');
+        found('x_key', 'kq3');
+        found('h_cosmo', 'cq7');
         setTimeout(() => (decoded.textContent = ''), d * 1000 + 3000);
       }, 600);
     }

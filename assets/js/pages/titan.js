@@ -1,6 +1,7 @@
 // Titanchik on the site: every version of his brain answers from its own book of facts and its learned phrases.
 import { $, el, t, L, lang, data, store, achieve, count, pick, reduced } from '../core.js';
 import { Book, words } from '../book.js';
+import { found } from '../eggs.js';
 
 const VERSIONS = ['1.0', '1.1', '1.2', '2.0'];
 const books = {};
@@ -64,16 +65,89 @@ const CHATTER = {
 const MOOD_OF = { greet: 2, compliment: 6, joke: 2, mock: 8, code: 1, feel: 2, about: 0, intent: 0, secret: 7, update: 2, emote: 2 };
 const EMO_MOOD = { smile: 2, laugh: 2, sad: 3, wink: 2, wow: 7, love: 6, angry: 1, unsure: 8, tongue: 2 };
 
+// ------------------------------------------------------------------ 16.12.2026: the chat's commands, as in the game
+const W3 = (ru, en, tr) => ({ ru, en, tr });
+function setTheme(th) {
+  document.documentElement.setAttribute('data-theme', th);
+  try { localStorage.setItem('cc.theme', th); } catch (e) { /* fine */ }
+  dispatchEvent(new Event('cc-theme'));
+}
+async function itemByName(q) {
+  const d = await data('items'); q = q.toLowerCase();
+  const all = Object.values(d.items);
+  return all.find(x => x.id === q || x.id === q.replace(/^cosmiccannon:/, '')) || all.find(x => [L(x.name), x.name.en, x.name.ru].some(n => n && n.toLowerCase() === q))
+    || all.find(x => [L(x.name), x.name.en, x.name.ru].some(n => n && n.toLowerCase().includes(q)));
+}
+const COMMANDS = [
+  ['help', W3('все команды', 'all commands', 'bütün komutlar'), ({ say }) => say('Команды: ' + COMMANDS.map(c => '/' + c[0]).join(' '), 'Commands: ' + COMMANDS.map(c => '/' + c[0]).join(' '), 'Komutlar: ' + COMMANDS.map(c => '/' + c[0]).join(' '))],
+  ['hear', W3('ответить станции', 'answer the station', 'istasyona cevap ver'), ({ say }) => { import('../eggs.js').then(e => { const d = e.playMorse('hear', 0.06, 700); setTimeout(() => e.playMorse('i hear you', 0.06, 520), d * 1000 + 600); e.found('h_cosmo', 'cq7'); });
+    say('·· / ···· · ·– ·–· / –·–– ––– ··– — станция ответила: «i hear you». Она на странице #/cosmo.', '·· / ···· · ·– ·–· / –·–– ––– ··– — the station answered: "i hear you". It lives at #/cosmo.', '·· / ···· · ·– ·–· / –·–– ––– ··– — istasyon cevap verdi: "i hear you". #/cosmo sayfasında.'); }],
+  ['cosmo', W3('то же, что /hear', 'same as /hear', '/hear ile aynı'), ctx => COMMANDS[1][2](ctx)],
+  ['time', W3('set day | night', 'set day | night', 'set day | night'), ({ args, say }) => { const w = (args[1] || args[0] || '').toLowerCase(); if (/night|ночь|gece/.test(w)) { setTheme('dark'); say('Ночь наступила.', 'Night has fallen.', 'Gece oldu.'); } else if (/day|день|утро|gündüz|sabah/.test(w)) { setTheme('light'); say('Утро!', 'Morning!', 'Sabah!'); } else say('/time set day или /time set night', '/time set day or /time set night', '/time set day ya da /time set night'); }],
+  ['weather', W3('clear | rain | thunder | snow', 'clear | rain | thunder | snow', 'clear | rain | thunder | snow'), async ({ args, say }) => {
+    const w = (args[0] || '').toLowerCase(), world = await import('../world.js');
+    if (w === 'thunder') { (await import('../eggs.js')).thunder(); say('Гроза!', 'Thunderstorm!', 'Fırtına!'); }
+    else if (['rain', 'snow', 'clear'].includes(w)) { world.setWeather(w); say('Погода: ' + w, 'Weather: ' + w, 'Hava: ' + w); }
+    else say('/weather clear | rain | thunder | snow', '/weather clear | rain | thunder | snow', '/weather clear | rain | thunder | snow'); }],
+  ['gamemode', W3('creative | survival', 'creative | survival', 'creative | survival'), async ({ args, say }) => { if (/creative|творч|1/.test(args[0] || '')) (await import('../eggs.js')).creative(); else say('Ты и так в выживании. Удачи!', 'You are in survival already. Good luck!', 'Zaten hayatta kalma modundasın. Bol şans!'); }],
+  ['give', W3('<предмет> — показать предмет', '<item> — show an item', '<eşya> — eşyayı göster'), async ({ args, say, push }) => {
+    const it = await itemByName(args.join(' ') || 'luminite');
+    if (!it) { say('Такого предмета нет в моде.', 'No such item in the mod.', 'Modda böyle bir eşya yok.'); return; }
+    push({ me: false, sys: true, text: el('span', el('img', { src: `img/icon/${it.id}.png`, alt: '', style: { width: '20px', verticalAlign: 'middle', imageRendering: 'pixelated' } }), ' ', el('a', { href: '#/item/' + it.id }, '[' + L(it.name) + ']'), lang() === 'en' ? ' given to you' : lang() === 'tr' ? ' sana verildi' : ' выдан тебе') });
+    import('../audio.js').then(a => a.sfx('pickup')); }],
+  ['summon', W3('<моб> — призвать моба', '<mob> — summon a mob', '<yaratık> — çağır'), async ({ args, say }) => {
+    const { MOBS, mobSprite } = await import('../sprites.js');
+    const q = (args[0] || 'little_titan').toLowerCase();
+    const id = MOBS.find(m => m === q || m.includes(q)) || 'little_titan';
+    const src = await mobSprite(id);
+    const im = el('img.egg-walker', { src: src || 'img/icon/little_titan_spawn_egg.png', alt: '' });
+    document.body.append(im); setTimeout(() => im.remove(), 9200);
+    say('Призван: ' + id, 'Summoned: ' + id, 'Çağrıldı: ' + id); }],
+  ['cake', W3('испечь торт', 'bake a cake', 'pasta yap'), async ({ say }) => { (await import('../eggs.js')).cake(); say('Торт готов! Задуй свечи — кликни три раза.', 'The cake is ready! Blow out the candles: click three times.', 'Pasta hazır! Mumları üfle: üç kez tıkla.'); }],
+  ['music', W3('on | off', 'on | off', 'on | off'), async ({ args, say }) => { const a = await import('../audio.js'); const on = !/off|выкл|kapat/.test(args[0] || 'on'); a.audio.setMusic(on, a.pickTrack(document.documentElement.getAttribute('data-theme') === 'dark', document.documentElement.classList.contains('holiday'))); say(on ? '♪ Музыка' : 'Тишина', on ? '♪ Music' : 'Silence', on ? '♪ Müzik' : 'Sessizlik'); }],
+  ['seed', W3('сид мира', 'the world seed', 'dünya tohumu'), ({ say }) => say('Сид: 2050. Да, как у DanmarkGD2050.', 'Seed: 2050. Yes, as in DanmarkGD2050.', 'Tohum: 2050. Evet, DanmarkGD2050 gibi.')],
+  ['kill', W3('…', '…', '…'), ({ say, setMood }) => { setMood(4); say('Титанчик упал в пустоту… Шучу. Я бессмертный, у меня резервная копия :)', 'Titanchik fell into the void… Just kidding. I\'m immortal, I have a backup :)', 'Titançik boşluğa düştü… Şaka. Ölümsüzüm, yedeğim var :)'); }],
+  ['tp', W3('<страница>: wiki, play, ai, workshop…', '<page>: wiki, play, ai, workshop…', '<sayfa>: wiki, play, ai, workshop…'), ({ args, say }) => { const p = (args[0] || '').replace(/[^a-z0-9/_-]/gi, ''); if (p) location.hash = '#/' + p; else say('/tp wiki', '/tp wiki', '/tp wiki'); }],
+  ['me', W3('<действие>', '<action>', '<eylem>'), ({ args, push }) => push({ me: false, sys: true, text: '* ' + (lang() === 'en' ? 'You ' : lang() === 'tr' ? 'Sen ' : 'Ты ') + args.join(' ') })],
+  ['joke', W3('шутка', 'a joke', 'bir şaka'), async ({ say }) => { const t2 = await data('titan'); const g = t2.talk.find(x => x.cat === 'joke' && x.lang === (lang() === 'tr' ? 'tr' : lang() === 'en' ? 'en' : 'ru')); const j = g ? pick(g.a) : 'Почему титан не играет в прятки? Его всегда видно.'; say(j, j, j); }],
+  ['version', W3('версия мода', 'the mod\'s version', 'modun sürümü'), async ({ say }) => { const st = await data('site'); const v = (st.latest && st.latest.version) || '2.16.0'; say('Cosmic Cannon ' + v + ' · мозг Титанчика 2.0', 'Cosmic Cannon ' + v + ' · Titanchik\'s brain 2.0', 'Cosmic Cannon ' + v + ' · Titançik beyni 2.0'); }],
+  ['clear', W3('очистить чат', 'clear the chat', 'sohbeti temizle'), ({ clearLog }) => clearLog()],
+];
+const mathOf = s => {
+  const m = s.replace(/[хx×]/g, '*').replace(/[:÷]/g, '/').replace(/,/g, '.').match(/(?:^|сколько будет|what is|kaç eder|=)?\s*([-+*/().\d\s]{3,})\s*(?:=|\?)?\s*$/i);
+  if (!m || !/\d\s*[-+*/]\s*[\d(]/.test(m[1])) return null;
+  try { const v = Function('"use strict";return (' + m[1] + ')')(); return Number.isFinite(v) ? Math.round(v * 1e6) / 1e6 : null; } catch (e) { return null; }
+};
+const subjectOf = text => {
+  const b = text.match(/^\[([^\]]+)\]/), m = text.replace(/^\[[^\]]+\]\s*/, '').match(/^([^:.]{3,40}):/);
+  return m ? m[1].trim() : b ? b[1].replace(/\(.*?\)/g, '').trim() : '';
+};
+function followUp(q, last) {
+  if (!last) return q;
+  const short = q.split(/\s+/).length <= 6, pron = /(^|\s)(он|она|оно|его|её|ее|него|неё|нее|им|ним|а\s|и\s|it|its|it's|they|them|and|onu|onun|o\s)/i.test(q + ' ');
+  return short && pron ? q + ' ' + last : q;
+}
+
 export async function chat(view) {
   const talk = await data('titan');
   view.classList.add('wide');
   let version = store.get('titan.v', '2.0');
   let thoughts = store.get('titan.thoughts', false);
   let log = store.get('titan.log', []);
-  let codeTries = 0, chatterTimer = 0, chatterN = 0;
+  let codeTries = 0, chatterTimer = 0, chatterN = 0, lastSubject = '';
+  const usedCmds = new Set(store.get('titan.cmds', []));
+  async function command(msg) {
+    const [name, ...args] = msg.slice(1).trim().split(/\s+/);
+    const c = COMMANDS.find(c => c[0] === (name || '').toLowerCase());
+    const say = (ru, en, tr) => push({ me: false, sys: true, text: ({ ru, en, tr })[lang()] || en });
+    if (!c) { say('Неизвестная команда. Напиши /help', 'Unknown command. Type /help', 'Bilinmeyen komut. /help yaz'); return; }
+    usedCmds.add(c[0]); store.set('titan.cmds', [...usedCmds]); if (usedCmds.size >= 5) achieve('chat_cmd');
+    await c[2]({ args, say, push, input, version, setMood: i => setMood(i), clearLog: () => { log = []; store.set('titan.log', log); draw(); } });
+  }
   const vbtns = el('div.versions');
   const fig = el('div.figure-box', el('canvas', { width: 220, height: 220, 'aria-hidden': 'true' }));
-  const logBox = el('div.chat-log', { role: 'log', 'aria-live': 'polite' });
+  const logBox = el('div.chat-log.mcchat', { role: 'log', 'aria-live': 'polite' });
+  const suggest = el('div.cmd-suggest', { hidden: true });
   const input = el('input', { type: 'text', placeholder: t('titan.ph'), 'aria-label': t('titan.ph'), maxlength: 300 });
   const chips = el('div.chat-chips', t('titan.chips').split('|').map(c => el('button.chip', { onclick: () => { input.value = c; send(); } }, c)));
   const form = el('form.chat-form', { onsubmit: e => { e.preventDefault(); send(); } }, input, el('button.btn.lum', { type: 'submit' }, t('titan.send')));
@@ -84,7 +158,24 @@ export async function chat(view) {
   view.append(el('h1', t('titan.title')), el('p.lead', t('titan.lead')), el('p.small.muted', { style: { maxWidth: '80ch' } }, t('titan.honest')),
     el('div.chat-layout', el('div.chat-side', fig, el('div', vbtns, el('div', { style: { display: 'grid', gap: '8px', marginTop: '12px' } }, thoughtsBox, compare, clear,
       el('a.small', { href: '#/titanchik/how' }, t('titan.how'))))),
-    el('div.chat', logBox, chips, form)));
+    el('div.chat', logBox, chips, suggest, form)));
+  // 16.12.2026: commands, as in the game's chat; "/" shows them, Tab completes
+  input.addEventListener('input', () => {
+    const v = input.value;
+    if (!v.startsWith('/')) { suggest.hidden = true; return; }
+    const head = v.slice(1).split(' ')[0].toLowerCase();
+    const list = COMMANDS.filter(c => c[0].startsWith(head)).slice(0, 8);
+    suggest.replaceChildren(...list.map(c => el('div', el('b', '/' + c[0]), ' ', el('span', c[1] ? c[1][lang()] || c[1].en : ''))));
+    suggest.hidden = !list.length;
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Tab' && input.value.startsWith('/')) {
+      e.preventDefault();
+      const head = input.value.slice(1).split(' ')[0].toLowerCase();
+      const c = COMMANDS.find(c => c[0].startsWith(head));
+      if (c) input.value = '/' + c[0] + ' ';
+    }
+  });
   function drawVersions() {
     vbtns.replaceChildren(...VERSIONS.map(v => el('button', { 'aria-pressed': String(v === version), onclick: () => { version = v; store.set('titan.v', v); drawVersions(); achieveBrains(v); } },
       el('b', t('titan.version', { v })), el('span', t('titan.v.' + v)))));
@@ -93,14 +184,14 @@ export async function chat(view) {
   function achieveBrains(v) { asked.add(v); store.set('titan.asked', [...asked]); if (asked.size >= 4) achieve('all_brains'); }
   function draw() {
     logBox.replaceChildren(...log.map(m => {
-      const box = el('div.msg.' + (m.me ? 'me' : 'him'), m.text);
-      if (!m.me && m.v) box.prepend(el('div.small.muted', { style: { marginBottom: '4px' } }, t('titan.version', { v: m.v })));
+      const who = m.sys ? null : m.me ? (lang() === 'en' ? 'You' : lang() === 'tr' ? 'Sen' : 'Ты') : (lang() === 'en' ? 'Titanchik' : lang() === 'tr' ? 'Titançik' : 'Титанчик');
+      const box = el('div.msg.' + (m.sys ? 'sys' : m.me ? 'me' : 'him'), who ? el('span.who', `<${who}${!m.me && m.v ? ' ' + m.v : ''}> `) : null, m.text);
       if (!m.me && thoughts && m.facts && m.facts.length) box.append(el('ul.facts', el('li', t('titan.facts')), m.facts.map(f => el('li', `${f.score.toFixed(1)} · ${f.text.slice(0, 160)}${f.text.length > 160 ? '…' : ''}`))));
       return box;
     }));
     logBox.scrollTop = logBox.scrollHeight;
   }
-  function push(m) { log.push(m); log = log.slice(-80); store.set('titan.log', log.filter(x => !x.chatter).slice(-60)); draw(); }
+  function push(m) { log.push(m); log = log.slice(-80); store.set('titan.log', log.filter(x => !x.chatter && typeof x.text === 'string').slice(-60)); draw(); }
 
   async function answer(msg, v) {
     const lg = (await book(v)).language(msg);
@@ -120,7 +211,13 @@ export async function chat(view) {
       if (cg) return { text: pick(cg.a), mood: MOOD_OF.code ?? 1, facts: [], cat: 'code', tail };
     }
     const bk = await book(v);
-    const facts = bk.pick(clean, lg === 'de' ? 'de' : null);
+    // 16.12.2026, a little smarter: sums, the time, and a short follow-up ("and its recipe?") keeps the last subject
+    const sum = mathOf(clean);
+    if (sum != null) return { text: (lang() === 'en' ? 'That makes ' : lang() === 'tr' ? 'Sonuç: ' : 'Получается ') + sum + (Math.random() < 0.3 ? ' :)' : ''), mood: 2, facts: [], cat: 'math' };
+    if (/(котор\w* час|сколько времени|what time|saat kaç)/i.test(clean)) return { text: new Date().toLocaleTimeString(lang() === 'en' ? 'en-GB' : lang() === 'tr' ? 'tr-TR' : 'ru-RU', { hour: '2-digit', minute: '2-digit' }) + (lang() === 'en' ? '. Time to play!' : lang() === 'tr' ? '. Oyun zamanı!' : '. Самое время поиграть!'), mood: 2, facts: [], cat: 'time' };
+    const q = followUp(clean, lastSubject);
+    const facts = bk.pick(q, lg === 'de' ? 'de' : null);
+    if (facts.length) lastSubject = subjectOf(facts[0].text) || lastSubject;
     if (g) return { text: pick(g.a), mood: MOOD_OF[g.cat] ?? 0, facts, cat: g.cat, tail };
     if (facts.length) {
       let text = facts[0].text.replace(/^\[[^\]]+\]\s*/, '');
@@ -134,7 +231,9 @@ export async function chat(view) {
     const msg = input.value.trim();
     if (!msg || chatterTimer) return;
     input.value = '';
+    suggest.hidden = true;
     push({ me: true, text: msg });
+    if (msg.startsWith('/')) { await command(msg); return; }
     achieve('talker');
     achieveBrains(version);
     const typing = el('div.msg.him.typing', el('span'), el('span'), el('span'));
@@ -159,7 +258,7 @@ export async function chat(view) {
 
   // ---------------------------------------------------------------- the trap: push for the code three times
   function startChatter() {
-    achieve('h_chatter');
+    found('h_chatter', 'ch8');
     store.set('titan.trap', true);
     push({ me: false, text: t('titan.chatter.start'), v: version, chatter: true });
     const lines = CHATTER[lang()] || CHATTER.en;

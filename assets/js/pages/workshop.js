@@ -60,6 +60,8 @@ export async function workshop(view, id) {
   }
   function plan() { return mob ? mob.model.poses : 'humanoid'; }
   function drawControls() {
+    // a hidden thing: a dab with love
+    if (state.pose === 'dab' && state.mood === 6) import('../eggs.js').then(m => { if (m.found('x_dab', 'db4')) import('../core.js').then(c => c.toast('♥ ♥ ♥', ({ ru: 'Самый влюблённый дэб на свете.', en: 'The most loving dab in the world.', tr: 'Dünyanın en sevgi dolu dabı.' })[c.lang()] || '♥', 'img/icon/figurine_titan.png')); });
     if (!mob) return;
     const c = [];
     // feelings

@@ -93,7 +93,14 @@ async function startTitan(stage) {
   };
   addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerdown', e => { drag = e.clientX; canvas.setPointerCapture(e.pointerId); });
+  let pokes = [], lastTouch = performance.now(), asleep = false;
+  addEventListener('pointerdown', () => { lastTouch = performance.now(); }, { passive: true });
+  addEventListener('keydown', () => { lastTouch = performance.now(); });
   canvas.addEventListener('pointerup', e => {
+    const now = performance.now();
+    if (asleep) { asleep = false; titan.mood(7); moodUntil = now + 2500; showSay({ ru: 'А? Что? Я не спал! Я… охранял.', en: 'Huh? What? I wasn\'t asleep! I was… on guard.', tr: 'Ha? Ne? Uyumuyordum! Ben… nöbetteydim.' }[lang()] || 'Huh?'); import('../eggs.js').then(m => m.found('x_snore', 'zz5')); drag = null; return; }
+    pokes = pokes.filter(x => now - x < 10000); pokes.push(now);
+    if (pokes.length >= 20) { pokes = []; titan.mood(1); moodUntil = now + 4000; showSay({ ru: 'ХВАТИТ ТЫКАТЬ В ТИТАНА!', en: 'STOP POKING THE TITAN!', tr: 'TİTANI DÜRTMEYİ BIRAK!' }[lang()] || '!'); import('../audio.js').then(a => a.sfx('boom')); const sh = document.getElementById('shell'); sh.classList.remove('egg-shake'); void sh.offsetWidth; sh.classList.add('egg-shake'); import('../eggs.js').then(m => m.found('x_angry', 'an3')); drag = null; return; }
     if (drag !== null && Math.abs(spinV) < 0.02) {
       mood = 1 + Math.floor(Math.random() * 8);
       moodUntil = performance.now() + 2600;
@@ -116,7 +123,9 @@ async function startTitan(stage) {
     idle.head = [cur.y * 0.45 + (idle.head ? idle.head[0] : 0), -cur.x * 0.9, 0];
     titan.pose(idle);
     if (moodUntil && now > moodUntil) { moodUntil = 0; titan.mood(0); }
-    if (now > blinkAt) { titan.blink(true); if (now > blinkAt + 130) { titan.blink(false); blinkAt = now + 2200 + Math.random() * 3000; } }
+    if (!asleep && now - lastTouch > 60000) { asleep = true; titan.mood(5); showSay('Z z z…'); sayTimer && clearTimeout(sayTimer); }
+    if (asleep) { titan.blink(true); if (Math.floor(tt) % 4 === 0 && say.classList.contains('hide')) { say.textContent = 'Z z z…'; say.classList.remove('hide'); } }
+    else if (now > blinkAt) { titan.blink(true); if (now > blinkAt + 130) { titan.blink(false); blinkAt = now + 2200 + Math.random() * 3000; } }
     st.renderer.setClearColor(0x000000, 0);
     st.renderer.render(st.scene, st.camera);
     requestAnimationFrame(frame);

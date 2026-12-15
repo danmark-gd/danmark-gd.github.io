@@ -1,7 +1,8 @@
 // About: the authors, where to download, the site's achievements, and two places the site never links to.
 import { el, t, L, lang, data, store, toast, achieve, reduced, css } from '../core.js';
 import { ACHIEVEMENTS } from '../words.js';
-import { beep } from '../eggs.js';
+import { beep, found } from '../eggs.js';
+import { EGGS } from '../secrets.js';
 
 const S = (ru, en, tr) => ({ ru, en, tr: tr ?? en })[lang()] ?? en;
 const CURSEFORGE = 'https://www.curseforge.com/minecraft/search?search=cosmic%20cannon';
@@ -29,6 +30,15 @@ export async function authors(view) {
       ['@WUBA-SUBSCRIBES', S('металлоискатель', 'the metal detector', 'metal dedektörü'), '2.9.0', 'metal_detector'],
       ['@WUBA-SUBSCRIBES', S('сонный лунный блок', 'the sleepy moon block', 'uykulu ay bloğu'), '2.15.0', 'sleepy_moon_block'],
     ].map(([who, what, v, ico]) => el('li', el('img', { src: `img/icon/${ico}.png`, alt: '', onerror: e => (e.target.style.visibility = 'hidden') }), el('span', el('b', what), ' — ', who, el('small.muted', ' · Beta ' + v))))),
+    el('h2', S('Другие проекты', 'Other projects', 'Diğer projeler')),
+    el('div.projects',
+      el('a.project', { href: 'kubik/', onclick: () => achieve('kubik') }, el('img', { src: 'kubik/img/emblem-128.png', alt: '' }),
+        el('div', el('b', 'Kubik Launcher'), el('small', S('Открытый браузерный лаунчер для Minecraft: Java Edition — играть в старые версии прямо во вкладке, моды, паки, сборки 26.4 для ПК.',
+          'An open browser launcher for Minecraft: Java Edition: old versions right in a tab, mods, packs, 26.4 packs for PC.', 'Minecraft: Java Edition için açık tarayıcı başlatıcısı.')))),
+      el('a.project', { href: '#/launcher' }, el('img', { src: 'img/icon/floppy_disk.png', alt: '' }),
+        el('div', el('b', S('Лаунчер 26.4 на этом сайте', 'Launcher 26.4 on this site', 'Bu sitedeki başlatıcı 26.4')), el('small', S('Проверяет настоящий jar мода и открывает тестовый мир.', 'Checks the mod\'s real jar and opens a test world.', 'Modun gerçek jar dosyasını denetler.')))),
+      el('a.project', { href: BRAIN, target: '_blank', rel: 'noopener' }, el('img', { src: 'img/icon/titanchik.png', alt: '' }),
+        el('div', el('b', S('Мозг Титанчика', 'Titanchik\'s brain', 'Titançik\'in beyni')), el('small', S('Нейросеть для Титанчика в игре, на GitHub.', 'The neural network for Titanchik in the game, on GitHub.', 'Oyundaki Titançik için sinir ağı.'))))),
     el('h2', S('Как сделан мод', 'How the mod is made', 'Mod nasıl yapıldı')),
     el('p', S('Cosmic Cannon делают DanmarkGD2050 и Ege Poyraz с большой помощью ИИ (Claude от Anthropic): большую часть кода, текстур и звуков написал ИИ по их идеям, а они тестируют мод и решают, что в него войдёт.',
       'Cosmic Cannon is made by DanmarkGD2050 and Ege Poyraz with a lot of help from AI (Claude by Anthropic): most of the code, textures and sounds were written by AI from their ideas, and they test it and decide what goes into the mod.',
@@ -54,6 +64,7 @@ export async function download(view) {
       `Son sürüm Beta ${last}. Mod CurseForge\'da yayınlanıyor: orada “Cosmic Cannon” ara ve Minecraft sürümüne uygun dosyayı al.`)),
     el('p.row', el('a.btn.lum', { href: CURSEFORGE, target: '_blank', rel: 'noopener' }, el('img', { src: 'img/icon/cannon.png', alt: '' }), S('Найти на CurseForge', 'Find it on CurseForge', 'CurseForge\'da bul')),
       el('a.btn.ghost', { href: '#/updates' }, S('Что нового', 'What\'s new', 'Yenilikler'))),
+    siteCopy(),
     el('div.panel', el('h3', { style: { marginTop: 0 } }, S('Что нужно', 'What you need', 'Gerekenler')), el('table.data',
       el('tr', el('th', 'Minecraft Java'), el('td', '26.3 ' + S('или', 'or', 'veya') + ' 26.4 ' + S('(файл под свою версию: …+26.3.jar или …+26.4.jar)', '(the file for your version: …+26.3.jar or …+26.4.jar)', '(sürümüne uygun dosya: …+26.3.jar veya …+26.4.jar)'))),
       el('tr', el('th', 'Fabric Loader'), el('td', '0.19.3 ' + S('или новее', 'or newer', 'veya daha yeni'))),
@@ -77,7 +88,30 @@ export async function download(view) {
       `Beyin modelleri: ${site.books.map(b => `${b.v}: ${b.model}`).join(', ')}. Qwen3 modelleri Qwen ekibinindir (Apache 2.0), modun rehberiyle eğitildi.`)));
 }
 
+// the copy of the latest release kept on the site (mod/versions.json), with the launcher that checks it
+function siteCopy() {
+  const box = el('div.panel', el('h3', { style: { marginTop: 0 } }, S('Копия на этом сайте', 'A copy on this site', 'Bu sitedeki kopya')),
+    el('p.small.muted', S('Те же файлы, что и в последнем выпуске, — для тех, у кого не открывается CurseForge. Перед установкой их можно проверить в лаунчере сайта.',
+      'The same files as in the latest release, for those who cannot open CurseForge. You can check them in the site\'s launcher first.', 'Son sürümdeki dosyaların aynısı.')));
+  fetch('mod/versions.json', { cache: 'no-cache' }).then(r => r.json()).then(v => {
+    box.append(el('div.row', v.files.map(f => el('a.btn', { href: 'mod/' + encodeURIComponent(f.file), download: f.file }, el('img', { src: 'img/icon/cannon.png', alt: '' }),
+      `${v.latest} · Minecraft ${f.mc} · ${(f.size / 1048576).toFixed(1)} ${S('МБ', 'MB', 'MB')}`)), el('a.btn.ghost', { href: '#/launcher' }, S('Проверить в лаунчере', 'Check in the launcher', 'Başlatıcıda denetle'))),
+      el('p.small.muted', 'SHA-256: ' + v.files.map(f => `${f.mc} ${f.sha256.slice(0, 12)}…`).join(' · ')));
+  }).catch(() => box.append(el('p.small.muted', S('Копия сейчас недоступна.', 'The copy is not available now.', 'Kopya şu an yok.'))));
+  return box;
+}
+
 // ===================================================================== achievements
+function shardsBox() {
+  // the station's shards: one for every hidden thing found (eggs.js); the site does not say which is where
+  const frags = store.get('frag', {});
+  const n = EGGS.filter(e => frags[e.id]).length;
+  return el('div', el('h2', S('Осколки станции', 'Station shards', 'İstasyon parçaları')),
+    el('p.small.muted', S(`Найдено ${n} из ${EGGS.length}. Каждый осколок — за одну спрятанную на сайте вещь.`, `Found ${n} of ${EGGS.length}. Each shard is for one thing hidden on the site.`, `${EGGS.length} parçadan ${n} bulundu. Her parça sitede saklı bir şey için.`)),
+    el('div.shards', EGGS.map(e => el('span' + (frags[e.id] ? '.have' : ''), { title: frags[e.id] ? L({ ru: e.name[0], en: e.name[1], tr: e.name[2] }) : '?' },
+      frags[e.id] ? el('img', { src: e.icon, alt: '', style: { width: '70%', imageRendering: 'pixelated' } }) : '?'))),
+    n >= EGGS.length ? el('p', el('a', { href: '#/cosmo' }, S('Станция собрана. Послушай её.', 'The station is whole. Listen to it.', 'İstasyon tamam. Onu dinle.'))) : null);
+}
 export function achievements(view) {
   const got = store.get('ach', {});
   const open = ACHIEVEMENTS.filter(a => !a.hidden), hidden = ACHIEVEMENTS.filter(a => a.hidden);
@@ -97,7 +131,7 @@ export function achievements(view) {
   view.append(el('h1', t('nav.achievements')), el('p.lead', t('ach.lead')),
     el('div.progress', { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': ACHIEVEMENTS.length, 'aria-valuenow': n }, el('i', { style: { width: (n / ACHIEVEMENTS.length * 100) + '%' } })),
     el('p', el('b', `${n} / ${ACHIEVEMENTS.length}`)),
-    el('div.achs', open.map(card)), el('h2', S('Скрытые', 'Hidden', 'Gizli')),
+    el('div.achs', open.map(card)), shardsBox(), el('h2', S('Скрытые', 'Hidden', 'Gizli')),
     el('p.small.muted', S('Где их искать, сайт не скажет.', 'The site will not tell you where to look.', 'Nerede arayacağını site söylemez.')),
     el('div.achs', hidden.map(card)), el('p', reset));
 }
@@ -113,7 +147,7 @@ export function notFound(view) {
 // ===================================================================== the Cosmic Void (never linked but from the 404)
 export function voidPage(view) {
   view.classList.add('wide');
-  achieve('h_void');
+  found('h_void', 'vd6');
   const cv = el('canvas.void-canvas', { 'aria-hidden': 'true' });
   const words = el('div.void-words', el('h1', S('Космическая пустота', 'The Cosmic Void', 'Kozmik Boşluk')),
     el('p', S('Сюда улетают потерянные страницы. И кое-кто ещё.', 'Lost pages end up here. And someone else.', 'Kayıp sayfalar buraya düşer. Ve başka biri de.')),
@@ -199,7 +233,7 @@ export function cosmo(view) {
     tape.textContent = ''; plain.textContent = '';
     const unit = 0.06;
     let at = 0;
-    for (const ch of MESSAGE) {
+    for (const ch of (store.get('cosmo.msg', '') || MESSAGE)) {
       if (ch === ' ') { at += unit * 7; timers.push(setTimeout(() => { tape.textContent += ' / '; plain.textContent += ' '; }, at * 1000)); continue; }
       const code = CODE[ch];
       if (!code) continue;
@@ -218,7 +252,7 @@ export function cosmo(view) {
   const btn = el('button.btn.lum', { onclick: play }, S('Слушать станцию', 'Listen to the station', 'İstasyonu dinle'));
   view.append(el('h1', S('Станция', 'The station', 'İstasyon')), status, el('div.station', scope, tape), el('p.row', btn), plain,
     el('p.small.muted', S('Ты ответил ей — и она ответила тебе. Говорят, в игре это слышит только тот, кто ответил.', 'You answered it, and it answered you. They say in the game only the one who answered can hear it.', 'Ona cevap verdin, o da sana. Derler ki oyunda bunu yalnızca cevap veren duyar.')));
-  achieve('h_cosmo');
+  found('h_cosmo', 'cq7');
   const ctx = scope.getContext('2d');
   let ph = 0;
   function frame() {

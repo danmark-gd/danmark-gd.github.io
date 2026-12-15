@@ -31,7 +31,8 @@ export async function guide(view, id) {
 export async function updates(view) {
   const h = await data('history');
   view.append(el('h1', t('nav.updates')), el('p.lead', t('updates.lead', { n: h.releases.length })));
-  const releases = el('div.chips', h.releases.slice().reverse().map(v => el('span.chip', v)));
+  const rel = h.releases.slice().reverse();
+  const releases = el('div.chips', rel.map((v, i) => el('span.chip', i === rel.length - 1 ? { 'data-oldest': '1', style: { cursor: 'pointer' } } : null, v)));
   const list = el('ol.timeline', h.timeline.slice().reverse().map(v => {
     const text = L(v.text);
     const m = text.match(/^([^:]+):\s*(.*)$/s);

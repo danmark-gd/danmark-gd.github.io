@@ -100,10 +100,13 @@ export function slot(info, { size = '', n = 1 } = {}) {
 }
 
 // ------------------------------------------------------------------ small things
-export function toast(title, text, img) {
-  const box = el('div.toast', img ? el('img', { src: img, alt: '' }) : null, el('div', el('b', title), text ? el('span.small', text) : null));
+export function toast(title, text, img, kind = '') {
+  // 16.12.2026: as the game shows an advancement: a dark plate, the title in yellow (purple for a secret one), the icon in a slot
+  const box = el('div.toast' + (kind ? '.mc.' + kind : ''), img ? el('span.toast-slot', el('img', { src: img, alt: '' })) : null,
+    el('div', el('b', title), text ? el('span.small', text) : null));
   $('#toasts').append(box);
-  setTimeout(() => { box.classList.add('out'); setTimeout(() => box.remove(), 320); }, 4200);
+  if (kind) import('./audio.js').then(a => a.sfx(kind === 'secret' ? 'secret' : 'achievement')).catch(() => {});
+  setTimeout(() => { box.classList.add('out'); setTimeout(() => box.remove(), 320); }, kind ? 5200 : 4200);
 }
 
 export function copyText(text, btn) {
@@ -152,13 +155,21 @@ export function remember(id) {
 }
 
 import { ACHIEVEMENTS } from './words.js';
+const listeners = new Set();
+/** Called with the id of each new achievement (the sounds, the counters of the meta ones). */
+export function onAchieve(f) { listeners.add(f); return () => listeners.delete(f); }
+export function got(id) { return !!store.get('ach', {})[id]; }
+export function counted(key) { return store.get('count', {})[key] || 0; }
 export function achieve(id) {
   const got = store.get('ach', {});
   if (got[id]) return false;
   got[id] = Date.now();
   store.set('ach', got);
   const a = ACHIEVEMENTS.find(x => x.id === id);
-  if (a) toast(t('ach.got'), L(a.name), a.icon);
+  if (a) toast(t(a.hidden ? 'ach.secret' : 'ach.got'), L(a.name), a.icon, a.hidden ? 'secret' : 'ach');
+  listeners.forEach(f => { try { f(id); } catch (e) { console.warn(e); } });
+  // the last one: every other achievement (it does not count itself, so it can always be earned)
+  if (id !== 'all' && ACHIEVEMENTS.every(x => x.id === 'all' || got[x.id])) setTimeout(() => achieve('all'), 1500);
   return true;
 }
 export function count(id, n = 1) {
