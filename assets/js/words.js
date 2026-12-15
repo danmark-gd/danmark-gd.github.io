@@ -86,7 +86,7 @@ export const WORDS = {
   'titan.v.1.0': W('мод 2.10, первый мозг', 'mod 2.10, the first brain', 'mod 2.10, ilk beyin'),
   'titan.v.1.1': W('мод 2.11, выучил больше', 'mod 2.11, learned more', 'mod 2.11, daha çok öğrendi'),
   'titan.v.1.2': W('мод 2.12, знает все способности', 'mod 2.12, knows every ability', 'mod 2.12, tüm yetenekleri biliyor'),
-  'titan.v.2.0': W('мод 2.15.1, новый умный мозг', 'mod 2.15.1, the new smart brain', 'mod 2.15.1, yeni akıllı beyin'),
+  'titan.v.2.0': W('мод 2.15.2, новый умный мозг', 'mod 2.15.2, the new smart brain', 'mod 2.15.2, yeni akıllı beyin'),
   'titan.compare': W('Спросить все версии сразу', 'Ask every version at once', 'Tüm sürümlere birden sor'),
   'titan.none': W('Не знаю такого. Спроси про руды, рецепты, биомы или титанов Cosmic Cannon.', 'I do not know that. Ask about the ores, recipes, biomes or titans of Cosmic Cannon.', 'Bunu bilmiyorum. Cosmic Cannon\'un cevherleri, tarifleri, biyomları ya da titanları hakkında sor.'),
   'titan.fact': W('Вот что в моей книге:', 'Here is what my book says:', 'Kitabımda şunlar yazıyor:'),
