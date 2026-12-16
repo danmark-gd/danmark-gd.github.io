@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Kubik — игра</title>
+  <link rel="icon" href="icons/kubik-32.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="play">
+  <div id="display" class="display" aria-label="Окно игры"></div>
+
+  <section id="loader" class="loader" aria-live="polite">
+    <div class="loader-row">
+      <div class="loader-side loader-left">
+        <span class="pix">DanMarkGD</span>
+        <span class="pix big accent">2050</span>
+      </div>
+      <img class="loader-emblem" src="icons/emblem-128.png" width="128" height="128" alt="">
+      <div class="loader-side loader-right">
+        <span class="pix big">KUBIK</span>
+        <span class="pix soft">LAUNCHER</span>
+      </div>
+    </div>
+    <div class="loader-progress"><div id="bar" class="loader-bar"></div></div>
+    <p id="step" class="loader-step">Подготовка…</p>
+    <p id="detail" class="loader-detail"></p>
+    <div id="loader-error" class="loader-error" hidden>
+      <p id="error-text"></p>
+      <a class="btn" href="./">Вернуться в лаунчер</a>
+    </div>
+    <p class="loader-legal">Неофициальный лаунчер. NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT. · Built with CheerpJ</p>
+  </section>
+
+  <div id="hud" class="hud" hidden>
+    <a class="hud-btn" href="./" title="В лаунчер (сначала сохраните мир в игре)">← Лаунчер</a>
+    <span id="hud-info" class="hud-info"></span>
+    <span id="timer" class="hud-timer" hidden></span>
+    <button id="controls-btn" class="hud-btn" type="button">Управление</button>
+    <button id="fullscreen" class="hud-btn" type="button">Во весь экран</button>
+  </div>
+
+  <section id="touch-settings" class="tc-panel card" hidden aria-labelledby="ts-title">
+    <h2 id="ts-title">Управление</h2>
+    <label class="check"><input type="checkbox" id="ts-enabled"> Сенсорное управление на экране</label>
+    <label>Чувствительность обзора <input type="range" id="ts-sens" min="0.5" max="5" step="0.1"></label>
+    <label>Размер кнопок <input type="range" id="ts-size" min="0.7" max="1.6" step="0.05"></label>
+    <label>Непрозрачность кнопок <input type="range" id="ts-opacity" min="0.2" max="0.95" step="0.05"></label>
+    <ul class="small muted" style="margin:0;padding-left:1.2em">
+      <li>Слева — джойстик: ходьба; до упора вперёд — бег.</li>
+      <li>Справа: проведите пальцем — осмотреться, коснитесь — поставить блок или использовать, удерживайте — ломать.</li>
+      <li>Касание слота внизу — выбрать предмет. В меню нажимайте прямо на кнопки игры.</li>
+      <li>Кнопки сверху: инвентарь, выбросить, чат (с версии 1.3), вид камеры (F5), пауза, клавиатура.</li>
+      <li>Клавиатура открывает строку ввода: текст сразу появляется в игре (чат, таблички, названия миров); ⌫ стирает в игре, ↵ — Enter.</li>
+      <li>«Присесть» включается и выключается касанием. С клавиатурой на компьютере тоже работают Shift, Enter, Backspace, стрелки и F1–F10.</li>
+    </ul>
+    <button class="btn primary" id="ts-close" type="button">Готово</button>
+  </section>
+
+  <section id="demo-end" class="demo-end" hidden>
+    <h1 class="pix">Демо закончилось</h1>
+    <p>Это была бесплатная пробная игра. Чтобы играть без ограничения, войдите в лаунчере через аккаунт Microsoft, на котором куплена Minecraft: Java Edition.</p>
+    <div class="row">
+      <a class="btn primary" href="./#account">Войти через Microsoft</a>
+      <a class="btn" href="https://www.minecraft.net/" target="_blank" rel="noopener">Официальный сайт Minecraft</a>
+    </div>
+  </section>
+
+  <script type="module" src="src/play.js"></script>
+</body>
+</html>

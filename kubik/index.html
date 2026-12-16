@@ -1,150 +1,44 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kubik Launcher</title>
-<meta name="description" content="Kubik — открытый браузерный лаунчер для Minecraft: Java Edition от DanMarkGD 2050. Неофициальный проект.">
-<link rel="icon" href="img/kubik-32.png">
-<style>
-/* Kubik's own colours (css/app.css of the project): crimson to violet */
-@font-face { font-family: "Press Start 2P"; font-style: normal; font-weight: 400; font-display: swap;
-  src: url(../assets/fonts/press-start-2p-cyrillic-400-normal.woff2) format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face { font-family: "Press Start 2P"; font-style: normal; font-weight: 400; font-display: swap;
-  src: url(../assets/fonts/press-start-2p-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+2122, U+2191, U+2193, U+2212; }
-:root {
-  --bg: #13071a; --panel: #1e0d27; --line: #3e2250; --ink: #f8eefb; --muted: #bba6c8;
-  --red: #ff3b6b; --violet: #a97bff; --gold: #ffd36b; --ok: #5fe3a1;
-  --pix: "Press Start 2P", ui-monospace, monospace;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Ubuntu, sans-serif;
-  --brand: linear-gradient(110deg, #e3245c 0%, #a8237f 48%, #6a2bb5 100%);
-  color-scheme: dark;
-}
-* { box-sizing: border-box; }
-html { background: var(--bg); }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 var(--sans); }
-a { color: var(--gold); }
-img { image-rendering: pixelated; }
-.wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
-.official { background: #000; color: var(--muted); font-size: 12px; text-align: center; padding: 6px 16px; letter-spacing: .02em; }
-.official b { color: var(--ink); }
-header.top { display: flex; align-items: center; gap: 12px; padding: 18px 0; }
-header.top img { width: 40px; height: 40px; }
-header.top .name { font: 14px var(--pix); }
-header.top nav { margin-left: auto; display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; }
-header.top nav a { color: var(--muted); text-decoration: none; }
-header.top nav a:hover { color: var(--ink); }
-.hero { display: grid; grid-template-columns: 1.2fr .8fr; gap: 32px; align-items: center; padding: 36px 0 48px; }
-.hero h1 { font: 34px/1.35 var(--pix); margin: 0 0 18px; background: var(--brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.hero p { color: var(--muted); max-width: 60ch; margin: 0 0 22px; }
-.hero .shot { width: 100%; max-width: 360px; justify-self: center; border: 4px solid #000; box-shadow: 8px 8px 0 #000, 0 0 0 2px var(--line) inset; }
-.btns { display: flex; gap: 12px; flex-wrap: wrap; }
-.btn { display: inline-block; font: 11px/1 var(--pix); padding: 15px 18px; text-decoration: none; border: 2px solid #000; color: #fff; background: var(--brand); box-shadow: inset 0 -4px 0 #0004, 4px 4px 0 #000; }
-.btn.alt { background: var(--panel); color: var(--ink); box-shadow: inset 0 -4px 0 #0006, 4px 4px 0 #000; }
-.btn:active { transform: translate(2px, 2px); box-shadow: inset 0 -4px 0 #0004, 2px 2px 0 #000; }
-h2 { font: 16px/1.5 var(--pix); margin: 56px 0 18px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
-.card { background: var(--panel); border: 2px solid var(--line); padding: 16px 18px; }
-.card h3 { font: 11px/1.6 var(--pix); color: var(--gold); margin: 0 0 8px; }
-.card p { margin: 0; color: var(--muted); font-size: 15px; }
-.card p b { color: var(--ink); font-weight: 600; }
-table { width: 100%; border-collapse: collapse; font-size: 15px; }
-td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-td:first-child { color: var(--gold); white-space: nowrap; width: 30%; }
-.honest li { margin: 0 0 10px; color: var(--muted); }
-.honest li b { color: var(--ink); }
-ol.steps { padding-left: 22px; } ol.steps li { margin: 0 0 10px; }
-pre { background: #000; border: 2px solid var(--line); padding: 14px; overflow: auto; font: 14px/1.6 ui-monospace, Menlo, Consolas, monospace; color: var(--ok); }
-.note { border-left: 4px solid var(--violet); background: var(--panel); padding: 12px 16px; color: var(--muted); font-size: 15px; }
-footer { margin: 64px 0 0; padding: 26px 0 40px; border-top: 2px solid var(--line); color: var(--muted); font-size: 14px; }
-footer .row { display: flex; flex-wrap: wrap; gap: 10px 24px; }
-.bar { height: 6px; background: var(--brand); }
-@media (max-width: 760px) {
-  .hero { grid-template-columns: 1fr; padding-top: 16px; }
-  .hero h1 { font-size: 22px; }
-  header.top nav { display: none; }
-  td:first-child { white-space: normal; width: 38%; }
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kubik — неофициальный браузерный лаунчер для Minecraft: Java Edition</title>
+  <meta name="description" content="Открытый браузерный лаунчер: запускает официальный клиент Minecraft: Java Edition прямо в браузере, с модами, текстур-паками, мирами и студией паков. Не связан с Mojang и Microsoft.">
+  <link rel="icon" href="icons/kubik-32.png">
+  <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<div class="official"><b>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</b><br>Kubik — неофициальный проект. За него отвечает его автор, DanMarkGD 2050.</div>
-<div class="bar"></div>
-<div class="wrap">
   <header class="top">
-    <img src="img/emblem-128.png" alt="">
-    <span class="name">Kubik</span>
-    <nav aria-label="Разделы"><a href="#can">Что умеет</a><a href="#phone">Телефон</a><a href="#honest">Чего нет</a><a href="#own">Свой сайт</a><a href="../#/authors">Cosmic Cannon</a></nav>
+    <div class="top-in">
+      <a class="logo" href="#play"><img class="pixel" src="icons/kubik-32.png" width="32" height="32" alt="">
+        <span><b>KUBIK</b><small>by DanMarkGD 2050</small></span></a>
+      <nav class="nav" aria-label="Разделы">
+        <a href="#play">Играть</a>
+        <a href="#content">Моды и паки</a>
+        <a href="#catalog">Каталог</a>
+        <a href="#desktop">ПК-сборка 26.4</a>
+        <a href="#studio">Студия</a>
+        <a href="#account">Аккаунт</a>
+        <a href="#about">О проекте</a>
+      </nav>
+    </div>
   </header>
 
-  <section class="hero">
-    <div>
-      <h1>Kubik Launcher</h1>
-      <p>Открытый браузерный лаунчер для Minecraft: Java Edition. Он запускает настоящий, официальный клиент игры прямо во вкладке: страница сама скачивает игру с серверов Mojang и запускает её в Java на WebAssembly (CheerpJ). К этому добавлены моды, текстур-паки, миры, каталог Modrinth, студия паков и сборки для новейшей версии 26.4.</p>
-      <div class="btns"><a class="btn" href="#own">Запустить свой Kubik</a><a class="btn alt" href="../#/authors">Другие проекты автора</a></div>
+  <main id="view"><p class="muted">Загрузка лаунчера…</p></main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <p><strong>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</strong>
+        Kubik — открытый проект; за него отвечает его автор, DanMarkGD 2050, а не Mojang или Microsoft.</p>
+      <p>Игра скачивается вашим браузером с серверов Mojang; Kubik не хранит и не раздаёт её файлы.
+        <a href="https://www.minecraft.net/" target="_blank" rel="noopener">Официальный Minecraft</a> ·
+        <a href="https://www.curseforge.com/members/danmarkgd2050/projects" target="_blank" rel="noopener">DanMarkGD 2050 на CurseForge</a> ·
+        <a href="#about">Лицензии</a></p>
+      <p>Built with <a href="https://cheerpj.com" target="_blank" rel="noopener">CheerpJ</a> · Код: MIT</p>
     </div>
-    <img class="shot" src="img/startup.png" width="256" height="256" alt="Экран загрузки Kubik: пиксельный куб и надпись DanMarkGD 2050 · Kubik Launcher">
-  </section>
-
-  <h2 id="can">Что умеет</h2>
-  <div class="grid">
-    <div class="card"><h3>Играть в браузере</h3><p>Alpha, Beta и версии 1.0–1.5.2. <b>1.2.5 и 1.5.2 проверены</b>: меню, создание мира, игра. Beta 1.7.3 — до главного меню, остальные — экспериментально.</p></div>
-    <div class="card"><h3>Моды</h3><p>Jar-моды (ModLoader, ранний Forge и т. п.) вшиваются в твою копию игры прямо в браузере, как в MultiMC. Есть папки mods и coremods.</p></div>
-    <div class="card"><h3>Текстур-паки</h3><p>Свои или сделанные в Студии. Активный пак включается при запуске.</p></div>
-    <div class="card"><h3>Миры</h3><p>Список миров, скачивание мира в .zip, импорт из .zip, удаление.</p></div>
-    <div class="card"><h3>Каталог</h3><p>Поиск по Modrinth: моды, ресурс-паки, дата-паки, шейдеры, сборки. Файлы скачиваются с Modrinth.</p></div>
-    <div class="card"><h3>ПК-сборка 26.4</h3><p>Для новейшей версии: Fabric + моды + паки → файл <b>.mrpack</b> для Prism Launcher и Modrinth App. Зависимости вроде Fabric API добавляются сами.</p></div>
-    <div class="card"><h3>Студия паков</h3><p>Свои текстур-паки, ресурс-паки и дата-паки — без чужих файлов: вся графика рисуется кодом.</p></div>
-    <div class="card"><h3>Встроенный мод</h3><p>«DanMarkGD 2050 Decor»: свой экран загрузки и надписи в главном меню с именем автора и создателями Minecraft.</p></div>
-    <div class="card"><h3>Аккаунт</h3><p>Вход через Microsoft подтверждает покупку Java Edition. Без входа — демо на 3 минуты.</p></div>
-  </div>
-
-  <h2 id="phone">Телефон и планшет</h2>
-  <p style="color:var(--muted);max-width:70ch">Сенсорное управление включается само. Поверни телефон горизонтально; кнопка «Управление» вверху настраивает чувствительность, размер и прозрачность.</p>
-  <table>
-    <tr><td>Левая половина</td><td>Джойстик появляется под пальцем: ходьба. До упора вперёд — бег.</td></tr>
-    <tr><td>Правая половина</td><td>Провести — осмотреться. Коснуться — поставить блок или использовать. Удерживать — ломать.</td></tr>
-    <tr><td>Кнопки справа внизу</td><td>Ломать, Ставить, Присесть, Прыжок.</td></tr>
-    <tr><td>Хотбар</td><td>Касание слота внизу экрана выбирает предмет.</td></tr>
-    <tr><td>Кнопки сверху</td><td>Инвентарь, Выбросить, Чат, Вид камеры, Пауза, Клавиатура.</td></tr>
-    <tr><td>Клавиатура</td><td>Строка ввода: текст сразу появляется в игре — чат, таблички, название мира.</td></tr>
-  </table>
-
-  <h2 id="honest">Чего пока нет</h2>
-  <ul class="honest">
-    <li><b>Новых версий в браузере.</b> 26.4 требует Java 25, LWJGL 3 и OpenGL 3.2+, у браузерной Java этого нет. Поэтому для 26.4 Kubik собирает сборку для ПК.</li>
-    <li><b>Версий 1.6+ в браузере.</b> С 1.6 игре нужны библиотеки с сервера Mojang, который не отдаёт их браузерам.</li>
-    <li><b>Звука и сетевой игры.</b> В WebAssembly-сборке нет OpenAL, а браузер не открывает TCP-соединения.</li>
-    <li>Скорость зависит от компьютера: это полноценная JVM внутри вкладки.</li>
-  </ul>
-  <p class="note">Как устроены правила: Kubik не хранит и не раздаёт файлы игры (client.jar скачивает браузер игрока с серверов Mojang и проверяет его), не меняет код игры, даёт полную игру только купившим, не использует название и логотипы игры и ничего не продаёт. Это не юридическая консультация.</p>
-
-  <h2 id="own">Свой сайт с Kubik</h2>
-  <p style="color:var(--muted);max-width:70ch">Kubik — обычные ES-модули без сборщиков. Чтобы он заработал, при публикации нужно скачать LWJGL и WebAssembly-библиотеки (с проверкой SHA-256) — это делает его собственный workflow GitHub Actions.</p>
-  <ol class="steps">
-    <li>Загрузи проект в свой репозиторий на GitHub.</li>
-    <li><b>Settings → Pages → Source: GitHub Actions.</b> Workflow <code>.github/workflows/pages.yml</code> сам скачает библиотеки и опубликует сайт.</li>
-    <li>Для входа через Microsoft настрой прокси (Cloudflare Workers) и приложение Microsoft — по шагам в <code>docs/DEPLOY.md</code>. Без этого сайт работает в демо-режиме.</li>
-  </ol>
-  <p style="color:var(--muted)">На своём компьютере (нужен Node.js 18+):</p>
-  <pre>npm run setup   # LWJGL и WebAssembly-библиотеки, с проверкой SHA-256
-npm start       # http://localhost:8080</pre>
-
-  <h2>Другие проекты автора</h2>
-  <div class="grid">
-    <a class="card" href="../" style="text-decoration:none"><h3>Cosmic Cannon</h3><p>Мод для Minecraft 26.3–26.4 (Fabric): космическая пушка, титаны, пустоши, Титанчик. На сайте — вики, игры и лаунчер-проверка мода.</p></a>
-    <a class="card" href="../#/launcher" style="text-decoration:none"><h3>Лаунчер 26.4 на сайте мода</h3><p>Скачивает настоящий jar Cosmic Cannon, проверяет его как загрузчик Fabric и открывает тестовый мир. Сделан по мотивам Kubik.</p></a>
-    <a class="card" href="https://www.curseforge.com/members/danmarkgd2050/projects" target="_blank" rel="noopener" style="text-decoration:none"><h3>DanMarkGD 2050 на CurseForge</h3><p>Все проекты автора.</p></a>
-  </div>
-
-  <footer>
-    <div class="row">
-      <span>Kubik © 2026 DanMarkGD 2050 и участники проекта · <a href="LICENSE.txt">MIT</a></span>
-      <span>Built with <a href="https://cheerpj.com" target="_blank" rel="noopener">CheerpJ</a></span>
-      <span><a href="https://www.minecraft.net/" target="_blank" rel="noopener">Официальный Minecraft</a></span>
-    </div>
-    <p>Спасибо создателям Minecraft — Markus «Notch» Persson, Jens «Jeb» Bergensten, Carl Manneh, Jakob Porsér и всей Mojang Studios, и Leaning Technologies за CheerpJ. Шрифт Press Start 2P — SIL Open Font License.</p>
   </footer>
-</div>
+
+  <script type="module" src="src/app.js"></script>
 </body>
 </html>
