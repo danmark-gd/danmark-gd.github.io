@@ -93,6 +93,7 @@ function hacker() {
       if ((m.oldValue || '').trim() === (m.target.data || '').trim()) continue;
       found('x_hacker', 'hk');
       toast2();
+      mo.disconnect();            // once: every letter typed in the tools would toast again
       break;
     }
   });
@@ -111,7 +112,8 @@ function seeker() {
     if (q.replace(/\s/g, '') === '42') found('x_42', '42');
     timer = setTimeout(() => {
       if (n > 0) { misses = 0; return; }
-      if (q === lastQ || lastQ.startsWith(q) || q.startsWith(lastQ)) { lastQ = q; return; }
+      // the same search still being typed or trimmed is one search (the first miss counts: lastQ is empty then)
+      if (lastQ && (q === lastQ || lastQ.startsWith(q) || q.startsWith(lastQ))) { lastQ = q; return; }
       lastQ = q;
       if (++misses >= 3) { misses = 0; found('x_seeker', 'sk'); }
     }, 900);
