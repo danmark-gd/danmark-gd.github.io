@@ -77,9 +77,9 @@ export const WORDS = {
   // Titanchik
   'titan.title': W('Титанчик', 'Titanchik', 'Titançik'),
   'titan.lead': W('Маленький титан-помощник из мода. Здесь можно поговорить со всеми версиями его мозга.', 'The mod\'s little titan helper. Talk to every version of his brain here.', 'Modun küçük titan yardımcısı. Burada beyninin tüm sürümleriyle konuşabilirsin.'),
-  'titan.honest': W('Честно: на сайте нет нейросети — она весит от 500 МБ до 1 ГБ и работает в игре. Здесь Титанчик ищет ответ в своей книге фактов (той же, что в игре, у каждой версии своя) и в своих выученных фразах.',
-    'Honestly: there is no neural network on the site; it weighs 500 MB to 1 GB and runs in the game. Here Titanchik looks for the answer in his book of facts (the same as in the game, each version its own) and in the phrases he learned.',
-    'Açıkçası: sitede sinir ağı yok; 500 MB ile 1 GB arası tutuyor ve oyunda çalışıyor. Burada Titançik cevabı bilgi kitabında (oyundakiyle aynı, her sürümün kendi kitabı) ve öğrendiği cümlelerde arıyor.'),
+  'titan.honest': W('Честно: на сайте нет нейросети — она весит от 500 МБ до 1,3 ГБ и работает в игре. Здесь Титанчик ищет ответ в своей книге фактов (той же, что в игре, у каждой версии своя) и в своих выученных фразах.',
+    'Honestly: there is no neural network on the site; it weighs 500 MB to 1.3 GB and runs in the game. Here Titanchik looks for the answer in his book of facts (the same as in the game, each version its own) and in the phrases he learned.',
+    'Açıkçası: sitede sinir ağı yok; 500 MB ile 1,3 GB arası tutuyor ve oyunda çalışıyor. Burada Titançik cevabı bilgi kitabında (oyundakiyle aynı, her sürümün kendi kitabı) ve öğrendiği cümlelerde arıyor.'),
   'titan.ph': W('Спроси про руды, рецепты, титанов…', 'Ask about ores, recipes, titans…', 'Cevherler, tarifler, titanlar hakkında sor…'),
   'titan.send': W('Спросить', 'Ask', 'Sor'), 'titan.clear': W('Удалить чат', 'Delete chat', 'Sohbeti sil'),
   'titan.thoughts': W('Показывать, что он нашёл', 'Show what he found', 'Bulduklarını göster'),

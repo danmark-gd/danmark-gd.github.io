@@ -670,7 +670,8 @@ a.quiet:hover { text-decoration: none; }
 #finale { position: fixed; inset: 0; z-index: 200; background: #000; color: #fff; display: grid; place-content: center; text-align: center; padding: 24px;
   font: 400 clamp(18px, 3.4vw, 40px)/1.7 var(--f-pixel); }
 #finale p { margin: 0 0 .6em; max-width: 20ch; }
-#finale .white { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+/* the white is the body's own child (final.js appends it next to #finale), over the black and the words */
+#finale .white, body > .white { position: fixed; inset: 0; z-index: 201; background: #fff; opacity: 0; pointer-events: none; }
 
 /* 16.12.2026: Titanchik's chat as the game's chat: lines on a dark glass, <name> in front, the pixel font */
 .chat-log.mcchat { background: rgba(0, 0, 0, .62); border: 0; border-radius: 4px; box-shadow: inset 0 0 0 2px rgba(255,255,255,.08); padding: 10px 12px; gap: 6px; }
