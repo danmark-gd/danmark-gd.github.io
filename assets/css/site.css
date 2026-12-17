@@ -637,7 +637,7 @@ a.quiet:hover { text-decoration: none; }
 .egg-flip #shell { transform: rotate(180deg); transition: transform 1s ease; }
 #shell { transition: transform 1s ease, filter 1s ease; }
 .egg-sepia #shell { filter: sepia(.9) contrast(1.05) brightness(.95); }
-.egg-eclipse #sky { filter: hue-rotate(-60deg) saturate(1.8) brightness(.55); transition: filter 1.5s ease; }
+.egg-eclipse #sky { filter: brightness(.42) saturate(.7); transition: filter 1.5s ease; }
 .egg-fall { transition: transform 1.2s cubic-bezier(.5, 0, .9, .4), opacity 1.2s ease; }
 .egg-face { position: fixed; z-index: 96; pointer-events: none; image-rendering: pixelated; transition: transform .6s cubic-bezier(.2, 1.4, .4, 1); }
 .egg-crater { position: fixed; z-index: 95; pointer-events: none; border-radius: 50%; background: radial-gradient(circle, #1a1206 0 35%, #3b2a12 36% 55%, transparent 56%);

@@ -200,6 +200,31 @@ function sun(t) {
   ctx.fillStyle = '#fff9d6'; ctx.fillRect(x - 3, y - 3, 4, 4);
 }
 
+// 17.12.2026: the eclipse secret used to turn the whole sky green (a hue filter); now the moon's dark disc slides over
+// the sun, a ring of light round it at the middle, and the sky dims (site.css .egg-eclipse)
+let eclipseAt = 0;
+const ECLIPSE_MS = 9000;
+export function startEclipse() { eclipseAt = performance.now(); }
+function eclipse(now) {
+  const u = (now - eclipseAt) / ECLIPSE_MS;
+  if (u >= 1) { eclipseAt = 0; return; }
+  const x = sunAt.x, y = sunAt.y, R = 9;
+  ctx.fillStyle = 'rgba(255,240,170,0.25)'; ctx.fillRect(x - R - 4, y - R - 4, (R + 4) * 2, (R + 4) * 2);
+  ctx.fillStyle = '#fff3a8'; ctx.fillRect(x - R, y - R, R * 2, R * 2);
+  ctx.fillStyle = '#ffe066'; ctx.fillRect(x - R + 2, y - R + 2, R * 2 - 4, R * 2 - 4);
+  const off = Math.round((0.5 - Math.min(1, u * 1.25)) * 2 * (R * 2 + 4));        // from the right, past the middle
+  const full = Math.max(0, 1 - Math.abs(off) / 3);
+  if (full > 0) {                                                                    // the corona at totality
+    ctx.fillStyle = `rgba(255,250,230,${0.55 * full})`;
+    ctx.fillRect(x - R - 3, y - R - 3, (R + 3) * 2, 2); ctx.fillRect(x - R - 3, y + R + 1, (R + 3) * 2, 2);
+    ctx.fillRect(x - R - 3, y - R - 3, 2, (R + 3) * 2); ctx.fillRect(x + R + 1, y - R - 3, 2, (R + 3) * 2);
+  }
+  ctx.save();                                    // the moon shows only where it covers the sun and its glow
+  ctx.beginPath(); ctx.rect(x - R - 4, y - R - 4, (R + 4) * 2, (R + 4) * 2); ctx.clip();
+  ctx.fillStyle = '#0d0a1c'; ctx.fillRect(x - R + off, y - R, R * 2, R * 2);
+  ctx.restore();
+}
+
 function drawMoon() {
   const { x, y, r } = moon;
   ctx.fillStyle = 'rgba(154,216,255,0.16)'; ctx.fillRect(x - r - 5, y - r - 5, r * 2 + 10, r * 2 + 10);
@@ -290,7 +315,8 @@ function draw(now) {
     }
   }
   const nightNow = realNight();
-  if (nightNow) { ctx.globalAlpha = 0.55 + 0.45 * k; drawMoon(); ctx.globalAlpha = 1; }
+  if (eclipseAt) eclipse(now);                  // the secret: the sun and the moon meet (any hour, any theme)
+  else if (nightNow) { ctx.globalAlpha = 0.55 + 0.45 * k; drawMoon(); ctx.globalAlpha = 1; }
   else if (k < 0.95) { ctx.globalAlpha = 1 - k; sun(t); ctx.globalAlpha = 1; }
   for (const cl of clouds) cloud(cl, reduced() ? 0 : t * 3, k);
   // meteors

@@ -3,7 +3,7 @@
 // read by their place, so a Russian layout works too; the star shower also by swipes on a phone; "/hear" works in any
 // field), and thirty new ones.
 import { $, $$, el, t, lang, store, toast, achieve, reduced, rand } from './core.js';
-import { moonRect, skyMeteorShower, setWeather, fireCannon, islandRect } from './world.js';
+import { moonRect, skyMeteorShower, setWeather, fireCannon, islandRect, startEclipse } from './world.js';
 import { EGGS } from './secrets.js';
 import { sfx, audio } from './audio.js';
 
@@ -361,7 +361,7 @@ export function initEggs({ meteorShower, route }) {
   const tb = $('#theme-btn');
   if (tb) {
     let hold = 0, eclipsed = false;
-    tb.addEventListener('pointerdown', () => { eclipsed = false; hold = setTimeout(() => { eclipsed = true; cls('egg-eclipse', 9000); sfx('secret');
+    tb.addEventListener('pointerdown', () => { eclipsed = false; hold = setTimeout(() => { eclipsed = true; cls('egg-eclipse', 9000); startEclipse(); sfx('secret');
       toast(say('Затмение', 'Eclipse', 'Tutulma'), say('Солнце и луна встретились.', 'The sun and the moon have met.', 'Güneş ile ay buluştu.'), 'img/icon/dark_crystal.png'); found('x_eclipse', 'ec9'); }, 3000); });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => tb.addEventListener(ev, () => clearTimeout(hold)));
     tb.addEventListener('click', e => { if (eclipsed) { e.stopImmediatePropagation(); e.preventDefault(); eclipsed = false; } }, true);
