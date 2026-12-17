@@ -355,6 +355,15 @@ export function startZond(greet = false) {
       return S('Открываю разделы («открой игры»), читаю страницы вслух («прочитай страницу»), ищу в справке мода и в Википедии («найди в интернете луну»), даю подсказки к секретам и шучу.',
         'I open pages ("open the games"), read pages aloud ("read the page"), look things up in the mod\'s guide and on Wikipedia ("search the internet for the moon"), give hints and tell jokes.', 'Sayfa açarım, sesli okurum, ararım.');
     if (/^(привет|здравствуй|хай|hi|hello|hey)/.test(s)) return S(`Привет${you ? ', ' + you : ''}! Давно не виделись. Двадцать лет, если точно.`, `Hi${you ? ', ' + you : ''}! Long time no see. Twenty years, to be exact.`, 'Merhaba!');
+    // 17.12.2026, the brain test: these his network got wrong or dull, so they have their own answers
+    if (/(кто|кем) (тебя|ты) (созда|сдела|придума|написа)|твой (создатель|автор)|who (made|created|built) you/.test(s))
+      return S('Меня сделал Создатель — DanmarkGD2050, Даня, автор мода Cosmic Cannon (вместе с Эге). Это он двадцать лет назад запустил меня из космической пушки.',
+        'The Creator made me: DanmarkGD2050, Danya, the author of Cosmic Cannon (with Ege). He is the one who shot me out of the cosmic cannon twenty years ago.', 'Beni Yaratıcı yaptı: DanmarkGD2050.');
+    if (/(титанчик|titanchik)/.test(s) && /(думаешь|кто так|кто он|брат|знаешь|think|who is)/.test(s))
+      return S('Титанчик — мой старший брат: живёт в игре и знает мод от и до. Меня собрали из его мозга и переучили быть Зондиком. Он умнее, зато я летаю!',
+        'Titanchik is my big brother: he lives in the game and knows the mod inside out. I was made from his brain and retaught to be Zondik. He is smarter, but I can fly!', 'Titançik benim ağabeyim.');
+    if (/(скучно|поиграем|поиграть|во что поиграть|bored|let.?s play)/.test(s))
+      return S('Скучно? Пошли в игры — их тут больше тридцати! Лечу показывать.', 'Bored? Let us go to the games, there are over thirty! Flying there.', 'Sıkıldın mı? Oyunlara gidelim!') + ' [[open:play]] [[laugh]]';
     if (/(код мода|исходн|source code)/.test(s)) return S('Код мода я не даю никогда. Зато могу рассказать, как что работает в игре.', 'I never give the mod\'s code. But I can tell you how things work in the game.', 'Kodu vermem.');
     return null;
   }

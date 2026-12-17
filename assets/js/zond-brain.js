@@ -39,12 +39,18 @@ async function part(cache, url, size, onBytes) {
 }
 
 export async function loadBrain(progress = () => {}, dir = DIR) {
-  const man = await fetch(dir + 'manifest.json').then(r => { if (!r.ok) throw new Error('no brain on the site yet'); return r.json(); });
+  const man = await fetch(dir + 'manifest.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('no brain on the site yet'); return r.json(); });
   let cache = null;
   try { cache = await caches.open(CACHE); } catch (e) { cache = null; }
+  // the parts keep their names from brain to brain: the brain's own hash in the address keeps an old one from being
+  // glued to a new one (17.12.2026, the retrained brain); parts of an older brain are thrown out of the cache
+  const v = '?v=' + String(man.sha256 || man.size).slice(0, 12);
+  if (cache) {
+    try { for (const k of await cache.keys()) if (!k.url.includes(v)) await cache.delete(k); } catch (e) { /* fine */ }
+  }
   let have = 0;
   const blobs = [];
-  for (const p of man.parts) blobs.push(await part(cache, dir + p.file, p.size, n => { have += n; progress(Math.min(0.99, have / man.size)); }));
+  for (const p of man.parts) blobs.push(await part(cache, dir + p.file + v, p.size, n => { have += n; progress(Math.min(0.99, have / man.size)); }));
   const gguf = new Blob(blobs);
   if (gguf.size !== man.size) throw new Error('the brain came incomplete');
   const w = new Wllama({ default: new URL('../vendor/wllama/wllama.wasm', import.meta.url).href }, { suppressNativeLog: true });
