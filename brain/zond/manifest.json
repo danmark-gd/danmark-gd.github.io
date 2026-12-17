@@ -1,7 +1,7 @@
 {
  "name": "zondik",
  "size": 474295808,
- "sha256": "ff46e4941d478550155e84d2098ad18b090fe6698f028f0243f7cde8f303dc47",
+ "sha256": "ac2f12a68fd068503145868d65045ac07e95f0dfe8aab40ca5fde79b5479170a",
  "parts": [
   {
    "file": "zondik.gguf.p01",

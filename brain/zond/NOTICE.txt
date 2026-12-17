@@ -1,7 +1,7 @@
 Zondik's brain (the optional neural network of the companion on this site).
 
 Base model: Qwen3-0.6B by the Qwen team (Alibaba Cloud), licensed under the Apache License 2.0 (LICENSE-Qwen3.txt).
-Changes: fine-tuned with LoRA on questions and answers about the Cosmic Cannon mod (Titanchik's brain 1.2, then a few
-steps as Zondik), merged, quantized (Q5_0 layers, Q8_0 embeddings) and written as GGUF for llama.cpp / wllama,
+Changes: fine-tuned with LoRA on questions and answers about the Cosmic Cannon mod (Titanchik's brain 1.2, then a full round
+as Zondik: 58 steps, 17.12.2026), merged, quantized (Q5_0 layers, Q8_0 embeddings) and written as GGUF for llama.cpp / wllama,
 split into parts of 45 MiB (manifest.json lists them with the SHA-256 of the whole file).
 It runs only in the visitor's browser; nothing is sent anywhere.
