@@ -1,0 +1,51 @@
+{
+ "name": "zondik",
+ "size": 474295808,
+ "sha256": "ff46e4941d478550155e84d2098ad18b090fe6698f028f0243f7cde8f303dc47",
+ "parts": [
+  {
+   "file": "zondik.gguf.p01",
+   "size": 47185920
+  },
+  {
+   "file": "zondik.gguf.p02",
+   "size": 47185920
+  },
+  {
+   "file": "zondik.gguf.p03",
+   "size": 47185920
+  },
+  {
+   "file": "zondik.gguf.p04",
+   "size": 47185920
+  },
+  {
+   "file": "zondik.gguf.p05",
+   "size": 47185920
+  },
+  {
+   "file": "zondik.gguf.p06",
+   "size": 47185920
+  },
+  {
+   "file": "zondik.gguf.p07",
+   "size": 47185920
+  },
+  {
+   "file": "zondik.gguf.p08",
+   "size": 47185920
+  },
+  {
+   "file": "zondik.gguf.p09",
+   "size": 47185920
+  },
+  {
+   "file": "zondik.gguf.p10",
+   "size": 47185920
+  },
+  {
+   "file": "zondik.gguf.p11",
+   "size": 2436608
+  }
+ ]
+}
