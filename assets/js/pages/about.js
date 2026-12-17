@@ -123,6 +123,8 @@ export function achievements(view) {
       el('div', el('b', secret ? t('ach.hidden') : L(a.name)), el('span.small.muted', secret ? '???' : L(a.desc)),
         have ? el('small.muted', new Date(got[a.id]).toLocaleDateString(lang() === 'en' ? 'en-GB' : lang() === 'tr' ? 'tr-TR' : 'ru-RU')) : null));
   };
+  const hintsBox = el('div#hints');
+  import('../hints.js').then(m => hintsBox.append(m.hintsPanel())).catch(() => {});
   let armed = false;
   const reset = el('button.btn.ghost.small', { onclick: () => {
     if (!armed) { armed = true; reset.textContent = S('Точно сбросить?', 'Really reset?', 'Gerçekten sıfırlansın mı?'); setTimeout(() => { armed = false; reset.textContent = S('Сбросить прогресс', 'Reset progress', 'İlerlemeyi sıfırla'); }, 3000); return; }
@@ -132,8 +134,8 @@ export function achievements(view) {
     el('div.progress', { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': ACHIEVEMENTS.length, 'aria-valuenow': n }, el('i', { style: { width: (n / ACHIEVEMENTS.length * 100) + '%' } })),
     el('p', el('b', `${n} / ${ACHIEVEMENTS.length}`)),
     el('div.achs', open.map(card)), shardsBox(), el('h2', S('Скрытые', 'Hidden', 'Gizli')),
-    el('p.small.muted', S('Где их искать, сайт не скажет.', 'The site will not tell you where to look.', 'Nerede arayacağını site söylemez.')),
-    el('div.achs', hidden.map(card)), el('p', reset));
+    el('p.small.muted', S('Где их искать, сайт не скажет — пока не найдёшь первый. Потом появятся подсказки.', 'The site will not tell you where to look until you find the first one. Then hints appear.', 'İlkini bulana kadar site nerede arayacağını söylemez. Sonra ipuçları çıkar.')),
+    el('div.achs', hidden.map(card)), hintsBox, el('p', reset));
 }
 
 // ===================================================================== not found: the void is one click away
@@ -251,7 +253,9 @@ export function cosmo(view) {
   }
   const btn = el('button.btn.lum', { onclick: play }, S('Слушать станцию', 'Listen to the station', 'İstasyonu dinle'));
   view.append(el('h1', S('Станция', 'The station', 'İstasyon')), status, el('div.station', scope, tape), el('p.row', btn), plain,
-    el('p.small.muted', S('Ты ответил ей — и она ответила тебе. Говорят, в игре это слышит только тот, кто ответил.', 'You answered it, and it answered you. They say in the game only the one who answered can hear it.', 'Ona cevap verdin, o da sana. Derler ki oyunda bunu yalnızca cevap veren duyar.')));
+    el('p.small.muted', S('Ты ответил ей — и она ответила тебе. Говорят, в игре это слышит только тот, кто ответил.', 'You answered it, and it answered you. They say in the game only the one who answered can hear it.', 'Ona cevap verdin, o da sana. Derler ki oyunda bunu yalnızca cevap veren duyar.')),
+    // 17.12.2026: the way to the receiver, where orders and rumours come through the noise
+    el('p.small', el('a.quiet', { href: '#/radio' }, S('Сквозь помехи слышно что-то ещё… (приёмник)', 'Something else comes through the noise… (the receiver)', 'Parazitin içinden başka bir şey geliyor… (alıcı)'))));
   found('h_cosmo', 'cq7');
   const ctx = scope.getContext('2d');
   let ph = 0;

@@ -45,7 +45,7 @@ const NAV = [
     ['#/effects', 'nav.effects', 'emotion_blend'], ['#/commands', 'nav.commands', 'command_panel'], ['#/advancements', 'nav.advancements', 'star_core']] },
   { group: 'nav.about', items: [['#/guide', 'nav.guide', 'guide'], ['#/updates', 'nav.updates', 'holiday_tree']] },
   { group: 'nav.fun', items: [['#/titanchik', 'nav.titan', 'titanchik'], ['#/workshop', 'nav.workshop', 'figurine_titan'], ['#/ai', 'nav.ai', 'computer'], ['#/launcher', 'nav.launcher', 'floppy_disk'],
-    ['#/play', 'nav.games', 'star_candy'], ['#/achievements', 'nav.achievements', 'titan_star']] },
+    ['#/world', 'nav.world', 'cannon'], ['#/play', 'nav.games', 'star_candy'], ['#/achievements', 'nav.achievements', 'titan_star']] },
   { group: null, items: [['#/authors', 'nav.authors', 'photo_camera'], ['#/download', 'nav.download', 'luminite_glove']] },
 ];
 function renderNav() {
@@ -94,9 +94,10 @@ const ROUTES = [
   [/^workshop(?:\/(\w+))?$/, 'workshop', 'workshop'],
   [/^ai(?:\/(\w+))?$/, 'ai', 'lab'],
   [/^launcher$/, 'launcher', 'launcher'],
+  [/^world$/, 'cworld', 'world'],
   [/^play$/, 'play', 'hub'], [/^play\/(\w+)$/, 'play', 'game'],
   [/^authors$/, 'about', 'authors'], [/^download$/, 'about', 'download'], [/^achievements$/, 'about', 'achievements'],
-  [/^void$/, 'about', 'voidPage'], [/^cosmo$/, 'about', 'cosmo'],
+  [/^void$/, 'about', 'voidPage'], [/^cosmo$/, 'about', 'cosmo'], [/^radio$/, 'radio', 'radio'],
 ];
 let cleanup = null, routeNo = 0;
 export async function route() {
@@ -216,3 +217,21 @@ initEggs({ meteorShower: skyMeteorShower, route });
 startLife();
 achieve('first');
 if (isDark()) achieve('night');
+
+// 17.12.2026: Zondik the companion (a switch at the foot of the menu; he comes back on the next visit), and the welcome
+// show (offered on the first visit; again from the same place)
+{
+  const foot = document.querySelector('.rail-foot');
+  if (foot) {
+    const L3 = (ru, en, tr) => ({ ru, en, tr })[lang()] || en;
+    const zb = el('button.btn.small.ghost.zond-toggle', { type: 'button' });
+    const sb = el('button.btn.small.ghost.zond-toggle', { type: 'button' }, L3('Шоу приветствия', 'Welcome show', 'Karşılama şovu'));
+    const label = () => { zb.textContent = store.get('zond.on', false) ? L3('Зондик: выключить', 'Zondik: off', 'Zondik: kapat') : L3('Зондик: включить', 'Zondik: on', 'Zondik: aç'); };
+    label();
+    zb.addEventListener('click', () => import('./zond.js').then(m => { m.toggleZond(); label(); }));
+    sb.addEventListener('click', () => import('./show.js').then(m => m.startShow()));
+    foot.append(zb, sb);
+  }
+  import('./zond.js').then(m => m.zondAtStart()).catch(() => {});
+  setTimeout(() => import('./show.js').then(m => m.offerShow()).catch(() => {}), 2500);
+}

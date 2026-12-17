@@ -742,3 +742,83 @@ a.quiet:hover { text-decoration: none; }
 .project img { width: 48px; height: 48px; image-rendering: pixelated; flex: none; }
 .project b { display: block; }
 .project small { display: block; color: var(--muted); font-size: 13px; line-height: 1.45; }
+
+/* 17.12.2026: hints for the secrets (assets/js/hints.js) */
+.hints { margin: 28px 0 8px; }
+.hints .hint { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line, rgba(127,127,127,.25)); }
+.hints .hint img { image-rendering: pixelated; margin-top: 2px; }
+.hints .hint p { margin: 2px 0 6px; }
+.hints .hint-b { color: var(--accent, #3ddc84); }
+
+/* 17.12.2026: the receiver (pages/radio.js) */
+.radio { background: #0a1020; border-radius: 10px; padding: 14px; color: #cfe8ff; }
+.radio .scope { width: 100%; height: auto; display: block; background: #060a14; border-radius: 6px; }
+.radio-row { display: flex; align-items: center; gap: 12px; margin: 10px 0 6px; }
+.radio-freq { font: 700 22px/1 ui-monospace, monospace; color: #9ad8ff; min-width: 120px; }
+.radio-meter { flex: 1; height: 8px; background: #1b2740; border-radius: 4px; overflow: hidden; }
+.radio-meter i { display: block; height: 100%; width: 0; background: #3ddc84; transition: width .15s; }
+.radio-dial { width: 100%; accent-color: #3ddc84; }
+.radio-text { font: 16px/1.5 ui-monospace, monospace; min-height: 3em; margin: 12px 0; letter-spacing: .02em; }
+.radio-text.station { color: #ffd23f; }
+
+/* 17.12.2026: the welcome show (assets/js/show.js) */
+#show { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; padding: 16px;
+  background: radial-gradient(ellipse at 50% 30%, #2b2260 0%, #120d2a 70%); color: #f4f1ff; }
+.show-stage { width: min(880px, 100%); display: grid; grid-template-columns: minmax(180px, 300px) 1fr; gap: 18px; align-items: center; }
+.show-host { width: 100%; aspect-ratio: 3 / 4; display: block; }
+.show-talk { background: #f7f5ff; color: #1b1736; border-radius: 16px; padding: 18px 20px; position: relative; min-height: 180px; }
+.show-talk::before { content: ''; position: absolute; left: -12px; top: 40%; border: 12px solid transparent; border-right-color: #f7f5ff; border-left: 0; }
+.show-name { display: block; color: #7a5cc7; font-size: 14px; margin-bottom: 6px; letter-spacing: .02em; }
+.show-say { font-size: clamp(17px, 2.4vw, 22px); line-height: 1.4; margin: 0 0 14px; min-height: 3.2em; }
+.show-answer { display: flex; flex-wrap: wrap; gap: 8px; }
+.show-input { flex: 1; min-width: 160px; font: inherit; font-size: 18px; padding: 10px 12px; border-radius: 10px; border: 2px solid #7a5cc7; }
+.show-skip { position: absolute; top: 14px; right: 16px; background: transparent; color: #cfc6ff; border: 1px solid #5d4fa8; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.show-offer { position: fixed; left: 16px; bottom: 16px; z-index: 250; max-width: 320px; background: var(--card, #fff); color: var(--text, #111);
+  border: 2px solid #7a5cc7; border-radius: 14px; padding: 12px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+.show-offer p { margin: 0 0 6px; }
+@media (max-width: 640px) {
+  .show-stage { grid-template-columns: 1fr; }
+  .show-host { max-height: 38vh; width: auto; margin: 0 auto; }
+  .show-talk::before { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .show-offer { transition: none; } }
+
+/* 17.12.2026: Zondik, the companion (assets/js/zond.js) */
+#zond { position: fixed; left: 0; top: 0; z-index: 240; width: 96px; height: 96px; pointer-events: none; will-change: transform; }
+#zond .zond { pointer-events: auto; position: absolute; inset: 0; background: none; border: 0; padding: 0; cursor: grab; touch-action: none; }
+#zond .zond:active { cursor: grabbing; }
+#zond .zond-cv { width: 96px; height: 96px; image-rendering: pixelated; display: block; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+#zond .zond-zz { position: absolute; right: -4px; top: -6px; font: 700 14px/1 ui-monospace, monospace; color: #9ad8ff; animation: zondzz 2.4s infinite; }
+@keyframes zondzz { 0% { transform: translateY(6px); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-14px); opacity: 0; } }
+#zond .zond-say { pointer-events: auto; position: absolute; bottom: 100px; right: 0; width: max-content; max-width: min(300px, 80vw); background: #f7f5ff; color: #1b1736;
+  border: 2px solid #7a5cc7; border-radius: 14px; padding: 8px 12px; font-size: 14px; line-height: 1.35; box-shadow: 0 8px 22px rgba(0,0,0,.25); }
+#zond:not(.left) .zond-say { left: 0; right: auto; }
+#zond:not(.up) .zond-say { bottom: auto; top: 100px; }
+#zond .zond-cloud { position: absolute; bottom: 96px; left: 50%; transform: translateX(-50%); background: #ffffff; color: #444; border-radius: 18px; padding: 6px 10px;
+  font-size: 12px; max-width: 240px; white-space: pre-wrap; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+#zond:not(.up) .zond-cloud { bottom: auto; top: 96px; }
+#zond .zond-cloud::after { content: '• • •'; display: block; text-align: center; color: #7a5cc7; animation: zondthink 1s infinite steps(3); }
+@keyframes zondthink { 0% { opacity: .3 } 50% { opacity: 1 } 100% { opacity: .3 } }
+#zond .zond-panel { pointer-events: auto; position: absolute; bottom: 100px; right: 0; width: min(360px, 92vw); background: var(--card, #fff); color: var(--text, #111);
+  border: 2px solid #7a5cc7; border-radius: 14px; padding: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.3); }
+#zond:not(.left) .zond-panel { left: 0; right: auto; }
+#zond:not(.up) .zond-panel { bottom: auto; top: 100px; }
+#zond .zond-head { display: flex; gap: 8px; align-items: baseline; }
+#zond .zond-x { margin-left: auto; background: none; border: 0; font-size: 20px; cursor: pointer; color: inherit; }
+#zond .zond-log { max-height: 220px; overflow: auto; margin: 8px 0; font-size: 14px; }
+#zond .zond-log p { margin: 4px 0; padding: 6px 8px; border-radius: 10px; }
+#zond .zond-log p.you { background: rgba(122, 92, 199, .15); text-align: right; }
+#zond .zond-log p.him { background: rgba(61, 220, 132, .12); }
+#zond .zond-log p.thought { font-style: italic; opacity: .75; font-size: 12px; }
+#zond .zond-row { display: flex; gap: 6px; }
+#zond .zond-in { flex: 1; min-width: 0; font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid #7a5cc7; background: transparent; color: inherit; }
+#zond .zond-tools { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.zond-reading { outline: 3px solid #ffd23f; outline-offset: 4px; border-radius: 4px; }
+.rail-foot .zond-toggle { margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) { #zond .zond-zz { animation: none; } }
+
+/* 17.12.2026, found by the game bots: the egg button over the background's island and the toasts must not take clicks
+   and taps meant for a game */
+body:has(.gbox) #island-btn, body:has(.cw-stage) #island-btn { pointer-events: none; }
+#toasts, .toast-wrap { pointer-events: none; }
+#toasts button, #toasts a, .toast-wrap button, .toast-wrap a { pointer-events: auto; }

@@ -40,9 +40,17 @@ const KEYMAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'ri
 export function game(view, meta, def) {
   const W = def.w || 480, H = def.h || 270;
   const canvas = el('canvas', { width: W, height: H, tabindex: '0', 'aria-label': S(...meta.name) });
-  const hud = el('div.ghud', el('span.l'), el('span.c'), el('span.r'));
-  const over = el('div.gover');
-  const box = el('div.gbox', { style: { aspectRatio: `${W} / ${H}` } }, canvas, hud, over);
+  // the HUD and the overlay scale with the box (container units), so on a phone the title and the button still fit
+  const hud = el('div.ghud', { style: { fontSize: 'clamp(8px, 2.5cqw, 12px)' } }, el('span.l'), el('span.c'), el('span.r'));
+  const over = el('div.gover', { style: { fontSize: 'clamp(8px, 2.6cqw, 13px)', gap: 'clamp(5px, 2.2cqw, 14px)', lineHeight: '1.6' } });
+  const box = el('div.gbox', { style: { aspectRatio: `${W} / ${H}`, containerType: 'inline-size' } }, canvas, hud, over);
+  const fit = nodes => {
+    for (const n of nodes) {
+      if (n.tagName === 'H3') n.style.fontSize = 'clamp(12px, 4.2cqw, 20px)';
+      else if (n.tagName === 'BUTTON') Object.assign(n.style, { fontSize: 'clamp(9px, 2.6cqw, 12px)', padding: 'clamp(6px, 1.7cqw, 11px) clamp(10px, 3.2cqw, 18px)' });
+    }
+    return nodes;
+  };
   const padBox = el('div.gpad');
   const help = el('p.ghelp', def.help ? S(...def.help) : '');
   view.append(box, padBox, help);
@@ -78,17 +86,19 @@ export function game(view, meta, def) {
 
   function showOver(sc, rec, win) {
     const b = best(meta.id);
-    over.replaceChildren(el('h3', win ? S('Победа!', 'Victory!', 'Zafer!') : S('Игра окончена', 'Game over', 'Oyun bitti')),
+    // (replaceChildren would print a null as the word "null": the missing parts are left out)
+    over.replaceChildren(...fit([el('h3', win ? S('Победа!', 'Victory!', 'Zafer!') : S('Игра окончена', 'Game over', 'Oyun bitti')),
       el('div', S('Счёт', 'Score', 'Skor') + ': ' + sc), el('div', (rec ? S('Новый рекорд!', 'New record!', 'Yeni rekor!') : S('Рекорд', 'Best', 'Rekor') + ': ' + b)),
       meta.goal != null ? el('div', { style: { color: '#aaec54', fontSize: '11px' } }, S('Цель', 'Goal', 'Hedef') + ': ' + meta.goal) : null,
-      el('button.btn.lum', { type: 'button', onclick: restart }, S('Ещё раз', 'Again', 'Tekrar')));
+      def.overExtra ? def.overExtra(g) : null,
+      el('button.btn.lum', { type: 'button', onclick: restart }, S('Ещё раз', 'Again', 'Tekrar'))].filter(Boolean)));
     over.hidden = false;
     over.querySelector('button').focus();
   }
   function showReady() {
-    over.replaceChildren(el('h3', S(...meta.name)), el('div', { style: { maxWidth: '40ch' } }, S(...meta.desc)),
+    over.replaceChildren(...fit([el('h3', S(...meta.name)), el('div', { style: { maxWidth: '40ch' } }, S(...meta.desc)),
       el('button.btn.lum', { type: 'button', onclick: begin }, S('Играть', 'Play', 'Oyna')),
-      best(meta.id) != null ? el('div', { style: { fontSize: '11px' } }, S('Рекорд', 'Best', 'Rekor') + ': ' + best(meta.id)) : null);
+      best(meta.id) != null ? el('div', { style: { fontSize: 'clamp(8px, 2.2cqw, 11px)' } }, S('Рекорд', 'Best', 'Rekor') + ': ' + best(meta.id)) : null].filter(Boolean)));
     over.hidden = false;
   }
   function begin() {
@@ -102,7 +112,7 @@ export function game(view, meta, def) {
   }
   function restart() { begin(); }
   function pause(on) {
-    if (g.state === 'play' && on) { g.state = 'pause'; over.replaceChildren(el('h3', S('Пауза', 'Paused', 'Duraklatıldı')), el('button.btn.lum', { type: 'button', onclick: () => pause(false) }, S('Дальше', 'Continue', 'Devam'))); over.hidden = false; }
+    if (g.state === 'play' && on) { g.state = 'pause'; over.replaceChildren(...fit([el('h3', S('Пауза', 'Paused', 'Duraklatıldı')), el('button.btn.lum', { type: 'button', onclick: () => pause(false) }, S('Дальше', 'Continue', 'Devam'))])); over.hidden = false; }
     else if (g.state === 'pause' && !on) { g.state = 'play'; over.hidden = true; canvas.focus({ preventScroll: true }); }
   }
 

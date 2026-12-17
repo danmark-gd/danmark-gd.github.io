@@ -211,6 +211,9 @@ export async function launcher(view) {
         log: (lvl, msg) => line('Server thread', lvl, msg),
         onAchieve: id => achieve(id),
       } });
+      // 16.12.2026: the big sandbox of the site, our own engine in the spirit of Minecraft, with the mod's blocks and mobs
+      gameBox.prepend(el('p', el('a.btn', { href: '#/world' }, S('Открыть Космический мир', 'Open the Cosmic World', 'Kozmik Dünya\'yı aç')), ' ',
+        el('span.small.muted', S('— большая песочница сайта в духе Майнкрафта: копать, строить, крафтить, мобы мода, пушка на Луну.', '— the site\'s big Minecraft-style sandbox: dig, build, craft, the mod\'s mobs, the cannon to the Moon.', '— sitenin büyük kum havuzu.'))));
       gameBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (e) {
       if (!['zip', 'fmj'].includes(e.message)) { line('main', 'ERROR', String(e && e.message || e)); }

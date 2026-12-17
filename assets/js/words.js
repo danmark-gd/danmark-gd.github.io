@@ -27,6 +27,7 @@ export const WORDS = {
   'nav.fun': W('Поиграть', 'Play', 'Oyna'), 'nav.titan': W('Титанчик', 'Titanchik', 'Titançik'),
   'nav.workshop': W('3D-мастерская', '3D workshop', '3D atölye'), 'nav.ai': W('ИИ мобов', 'Mob AI lab', 'Yaratık YZ laboratuvarı'),
   'nav.launcher': W('Лаунчер 26.4', 'Launcher 26.4', 'Başlatıcı 26.4'),
+  'nav.world': W('Космический мир', 'Cosmic World', 'Kozmik Dünya'),
   'nav.games': W('Игры и инструменты', 'Games and tools', 'Oyunlar ve araçlar'), 'nav.about': W('О моде', 'About', 'Hakkında'),
   'nav.authors': W('Авторы', 'Authors', 'Yapımcılar'), 'nav.download': W('Скачать', 'Download', 'İndir'),
   'nav.achievements': W('Достижения сайта', 'Site achievements', 'Site başarımları'),

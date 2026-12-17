@@ -150,17 +150,26 @@ function build() {
   fireflies = Array.from({ length: 24 }, (_, i) => ({ x: hash(i, 1, 13) * W, y: H - 10 - hash(i, 2, 13) * H * 0.2, p: hash(i, 3, 13) * 6 }));
   const rail = innerWidth >= 900 ? Math.ceil(264 / S) : 0;
   const mx = Math.round(rail + (W - rail) * 0.56);
-  moon = { x: mx, y: 12, r: 7 };
   sunAt = { x: mx, y: 12 };
+  placeMoon();
   islandAt = { x: W - island.w - 4, y: 2 };
   placeMoonButton();
 }
 
+function placeMoon() {
+  const rail = innerWidth >= 900 ? Math.ceil(264 / S) : 0;
+  const p = nightProgress();
+  const x = Math.round(rail + 10 + (W - rail - 20) * (0.08 + 0.84 * p));
+  const y = Math.round(10 + Math.min(H * 0.35, 40) * (1 - Math.sin(Math.PI * p)));
+  moon = { x, y, r: 7 };
+}
+
 function placeMoonButton() {
+  placeMoon();
   const b = document.getElementById('moon-btn');
   if (!b) return;
   const r = (moon.r + 3) * S;
-  Object.assign(b.style, { left: moon.x * S - r + 'px', top: moon.y * S - r + 'px', width: r * 2 + 'px', height: r * 2 + 'px', display: dark ? 'block' : 'none' });
+  Object.assign(b.style, { left: moon.x * S - r + 'px', top: moon.y * S - r + 'px', width: r * 2 + 'px', height: r * 2 + 'px', display: realNight() ? 'block' : 'none' });
 }
 
 function resize() {
@@ -197,6 +206,15 @@ function drawMoon() {
   ctx.fillStyle = '#dff1ff'; ctx.fillRect(x - r, y - r, r * 2, r * 2);
   ctx.fillStyle = '#a9c9e6';
   for (const [dx, dy, s] of [[-4, -3, 3], [2, 1, 2], [-1, 3, 2], [3, -4, 1]]) ctx.fillRect(x + dx, y + dy, s, s);
+  // the phase: the unlit part is the sky's own dark colour (a square moon still waxes and wanes)
+  const age = moonAge(), f = age / 29.530588853;            // 0 new .. 0.5 full .. 1 new
+  const lit = 1 - Math.abs(f - 0.5) * 2;                    // 0 new .. 1 full
+  const cols = Math.round((1 - lit) * r * 2);
+  if (cols > 0) {
+    ctx.fillStyle = 'rgba(16,20,48,0.88)';
+    if (f < 0.5) ctx.fillRect(x - r, y - r, cols, r * 2);   // waxing: lit on the right
+    else ctx.fillRect(x + r - cols, y - r, cols, r * 2);    // waning: lit on the left
+  }
 }
 
 function fire(now) {
@@ -215,6 +233,29 @@ function meteor(big) {
   meteors.push({ x: W * (0.3 + Math.random() * 0.9), y: -4 - Math.random() * H * 0.2, vx: -(60 + Math.random() * 60) * (big ? 1.3 : 1),
     vy: 40 + Math.random() * 40, life: 0, max: 1.4 + Math.random(), hue: Math.random() < 0.5 ? [170, 236, 84] : [255, 200, 90] });
 }
+// 17.12.2026, the owner: "the moon only at night - real night, by the real clock - rising somewhere in the background,
+// and it can be pressed only then". Night is 20:00-06:00 on the visitor's own clock (?night=1 / ?night=0 force it, for
+// films and tests); the moon crosses the sky over those ten hours, low at dusk, high at midnight, low at dawn, and wears
+// the real phase of the moon for the date.
+export function realNight(d = new Date()) {
+  const f = new URLSearchParams(location.search).get('night');
+  if (f === '1') return true;
+  if (f === '0') return false;
+  const h = d.getHours();
+  return h >= 20 || h < 6;
+}
+function nightProgress(d = new Date()) {
+  const f = new URLSearchParams(location.search).get('night');
+  if (f === '1') return 0.42;
+  const h = d.getHours() + d.getMinutes() / 60;
+  return Math.max(0, Math.min(1, ((h >= 20 ? h - 20 : h + 4)) / 10));
+}
+// the moon's age in days (0 new, ~14.8 full) from a known new moon (6 Jan 2000 18:14 UTC)
+export function moonAge(d = new Date()) {
+  const syn = 29.530588853, days = (d.getTime() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5;
+  return ((days % syn) + syn) % syn;
+}
+export function moonUp() { return realNight(); }
 export function moonRect() { return { x: moon.x * S, y: moon.y * S, r: moon.r * S }; }
 export function islandRect() { return island ? { x: islandAt.x * S, y: islandAt.y * S, w: island.w * S, h: island.h * S } : null; }
 export function setWeather(kind) { weather = kind; build(); }
@@ -247,9 +288,10 @@ function draw(now) {
       ctx.fillStyle = `rgba(255,255,255,${a})`;
       ctx.fillRect(Math.round(s.x), Math.round(s.y), s.big ? 2 : 1, s.big ? 2 : 1);
     }
-    ctx.globalAlpha = k; drawMoon(); ctx.globalAlpha = 1;
   }
-  if (k < 0.95) { ctx.globalAlpha = 1 - k; sun(t); ctx.globalAlpha = 1; }
+  const nightNow = realNight();
+  if (nightNow) { ctx.globalAlpha = 0.55 + 0.45 * k; drawMoon(); ctx.globalAlpha = 1; }
+  else if (k < 0.95) { ctx.globalAlpha = 1 - k; sun(t); ctx.globalAlpha = 1; }
   for (const cl of clouds) cloud(cl, reduced() ? 0 : t * 3, k);
   // meteors
   if (!reduced() && dark && now > nextMeteor) { meteor(false); nextMeteor = now + 7000 + Math.random() * 9000; }
