@@ -2,7 +2,7 @@
 import { el, t, L, lang, data, achieve, store, reduced } from '../core.js';
 
 const ORDER = ['titan_golem', 'little_titan', 'meteor_thrower', 'radioactive_zombie', 'irradiated_brute', 'wastes_stalker', 'frost_skeleton',
-  'radioactive_creeper', 'radioactive_spider', 'radioactive_rat', 'glowhorn', 'temple_guardian', 'void_tyrant'];
+  'radioactive_creeper', 'radioactive_spider', 'radioactive_rat', 'glowhorn', 'temple_guardian', 'void_tyrant', 'enderlord', 'infected_drowned'];
 const ANIMS = ['none', 'idle', 'walk', 'run', 'attack', 'dance', 'jump', 'sleep'];
 const BGS = { studio: null, wastes: [0x2a1a4a, 0x9be04f], night: [0x0d0a20, 0x5fb8f0], day: [0xbfe3ff, 0x6fb422] };
 
