@@ -134,7 +134,7 @@ export function achievements(view) {
     el('div.progress', { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': ACHIEVEMENTS.length, 'aria-valuenow': n }, el('i', { style: { width: (n / ACHIEVEMENTS.length * 100) + '%' } })),
     el('p', el('b', `${n} / ${ACHIEVEMENTS.length}`)),
     el('div.achs', open.map(card)), shardsBox(), el('h2', S('Скрытые', 'Hidden', 'Gizli')),
-    el('p.small.muted', S('Где их искать, сайт не скажет — пока не найдёшь первый. Потом появятся подсказки.', 'The site will not tell you where to look until you find the first one. Then hints appear.', 'İlkini bulana kadar site nerede arayacağını söylemez. Sonra ipuçları çıkar.')),
+    el('p.small.muted', S('Где их искать, сайт не скажет. Найдёшь первый — появятся загадки, но без ответов.', 'The site will not tell you where to look. Find the first one and riddles appear, but no answers.', 'Site nerede arayacağını söylemez. İlkini bul, bilmeceler çıkar ama cevap yok.')),
     el('div.achs', hidden.map(card)), hintsBox, el('p', reset));
 }
 

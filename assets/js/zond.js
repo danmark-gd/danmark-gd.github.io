@@ -297,9 +297,9 @@ export function startZond(greet = false) {
   }
   async function hint() {
     const h = await import('./hints.js').then(m => m.randomHint()).catch(() => null);
-    if (!h) { reply(S('Подсказки появятся, когда найдёшь первый секрет. Ищи!', 'Hints come once you find your first secret. Look!', 'İlk sırrı bulunca ipuçları gelir.')); return; }
+    if (!h) { reply(S('Загадки появятся, когда найдёшь первый секрет. Ищи!', 'Riddles come once you find your first secret. Look!', 'İlk sırrı bulunca bilmeceler gelir.')); return; }
     st.surprised = true; setTimeout(() => (st.surprised = false), 900);
-    reply(S('Шёпотом: ', 'A whisper: ', 'Fısıltı: ') + h);
+    reply(S('Загадка, шёпотом: ', 'A riddle, in a whisper: ', 'Bir bilmece, fısıltıyla: ') + h);
   }
   function joke() { const j = JOKES[Math.floor(Math.random() * JOKES.length)]; reply(S(j[0], j[1], j[1]) + ' [[laugh]]'); }
 
@@ -352,8 +352,8 @@ export function startZond(greet = false) {
       return S('Я Зондик — маленький зонд. Двадцать лет назад меня запустили из космической пушки, а теперь я вернулся и живу на этом сайте.',
         'I am Zondik, a little probe. Twenty years ago the cosmic cannon shot me into space; now I am back and I live on this site.', 'Ben Zondik, küçük bir sonda.');
     if (/что ты умеешь|помоги|what can you do|help/.test(s))
-      return S('Открываю разделы («открой игры»), читаю страницы вслух («прочитай страницу»), ищу в справке мода и в Википедии («найди в интернете луну»), даю подсказки к секретам и шучу.',
-        'I open pages ("open the games"), read pages aloud ("read the page"), look things up in the mod\'s guide and on Wikipedia ("search the internet for the moon"), give hints and tell jokes.', 'Sayfa açarım, sesli okurum, ararım.');
+      return S('Открываю разделы («открой игры»), читаю страницы вслух («прочитай страницу»), ищу в справке мода и в Википедии («найди в интернете луну»), загадываю загадки про секреты (ответов не скажу!) и шучу.',
+        'I open pages ("open the games"), read pages aloud ("read the page"), look things up in the mod\'s guide and on Wikipedia ("search the internet for the moon"), give riddles about the secrets (never the answers!) and tell jokes.', 'Sayfa açarım, sesli okurum, ararım.');
     if (/^(привет|здравствуй|хай|hi|hello|hey)/.test(s)) return S(`Привет${you ? ', ' + you : ''}! Давно не виделись. Двадцать лет, если точно.`, `Hi${you ? ', ' + you : ''}! Long time no see. Twenty years, to be exact.`, 'Merhaba!');
     // 17.12.2026, the brain test: these his network got wrong or dull, so they have their own answers
     if (/(кто|кем) (тебя|ты) (созда|сдела|придума|написа)|твой (создатель|автор)|who (made|created|built) you/.test(s))
