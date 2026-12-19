@@ -7,8 +7,8 @@
   {
    "mc": "26.4",
    "file": "cosmic-cannon-3.0.0-beta+26.4.jar",
-   "size": 31931295,
-   "sha256": "2cb38e9eecb16724a3e94b8fd734cc33bd63db2ae065bf6c9d1ef6fed7a28948",
+   "size": 31931227,
+   "sha256": "0d4d543f2e549f1da51fa60c5ffc3eb4b5a3f976d12ca4e16e2b807d62869947",
    "version": "3.0.0-beta+26.4",
    "depends": {
     "fabricloader": ">=0.19.3",
@@ -20,8 +20,8 @@
   {
    "mc": "26.3",
    "file": "cosmic-cannon-3.0.0-beta+26.3.jar",
-   "size": 31930957,
-   "sha256": "a38cff6b65914991e9b290596f5ce9ccb50cf9ac108eebf1189829b16ebd42db",
+   "size": 31930889,
+   "sha256": "26932967a30f84780474b815d05f3036db6882a5a4b0a86772c0dfd936f0a68e",
    "version": "3.0.0-beta+26.3",
    "depends": {
     "fabricloader": ">=0.19.3",
