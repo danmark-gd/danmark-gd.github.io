@@ -2,6 +2,7 @@
 import { el, t, L, lang, data, isDark, reduced, pick } from '../core.js';
 
 const FEATURES = [
+  ['#/jokes', 'capybara_spawn_egg', { ru: 'Шуточное обновление', en: 'The joke update', tr: 'Şaka güncellemesi' }, { ru: 'казино, 300 вопросов, мемные мобы', en: 'a casino, 300 questions, meme mobs', tr: 'kumarhane, 300 soru, mim yaratıklar' }],
   ['#/weapons', 'meteor_hammer', { ru: 'Всё оружие', en: 'Every weapon', tr: 'Tüm silahlar' }, { ru: 'молоты, бластеры, перчатка, метеориты', en: 'hammers, blasters, the glove, meteorites', tr: 'çekiçler, blasterlar, eldiven, göktaşları' }],
   ['#/wiki', 'bunker_chest', { ru: 'Каталог 623 вещей', en: 'Catalog of 623 things', tr: '623 şeyin kataloğu' }, { ru: 'фильтры по виду и обновлению', en: 'filters by kind and update', tr: 'türe ve güncellemeye göre süzgeç' }],
   ['#/mobs', 'titan_golem_spawn_egg', { ru: 'Существа', en: 'Creatures', tr: 'Yaratıklar' }, { ru: 'добыча, яйца, модели', en: 'drops, eggs, models', tr: 'ganimet, yumurtalar, modeller' }],
@@ -41,6 +42,14 @@ export async function home(view) {
   const site = await data('site');
   const c = site.counts;
   const stage = el('div.titan-stage', el('canvas', { 'aria-label': t('home.titan.hi'), role: 'img' }), el('div.say.hide'));
+  // 3.1.0: the joke update first (a casino before every world, 300 questions, joke languages, meme mobs)
+  view.append(el('a.jk-banner', { href: '#/jokes' },
+    el('span.jk-banner-eggs', ['spinning_cat', 'knife_duck', 'capybara', 'eyebrow_rock'].map(id => el('img', { src: `img/icon/${id}_spawn_egg.png`, alt: '' }))),
+    el('span.jk-banner-text', el('b', L({ ru: 'Шуточное обновление 3.1.0', en: 'The joke update 3.1.0', tr: 'Şaka güncellemesi 3.1.0' })),
+      el('span', L({ ru: 'Казино мира, 300 вопросов «Что выберешь?», шуточные языки и мемные мобы. Можно включить шутки и на сайте.',
+        en: 'The world casino, 300 "Would you rather?" questions, joke languages and meme mobs. The site can joke too.',
+        tr: 'Dünya kumarhanesi, 300 "Hangisini seçersin?" sorusu, şaka dilleri ve mim yaratıklar. Site de şaka yapabilir.' }))),
+    el('span.jk-banner-go', L({ ru: 'Открыть', en: 'Open', tr: 'Aç' }))));
   view.append(el('section.home-hero',
     el('div', el('h1', 'Cosmic', el('span.line2', 'Cannon')), el('p.lead', t('home.lead')),
       el('div.row', el('a.btn.lum', { href: '#/wiki' }, el('img', { src: 'img/icon/guide.png', alt: '' }), t('home.open')),

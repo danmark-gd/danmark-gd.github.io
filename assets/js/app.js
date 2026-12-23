@@ -1,5 +1,6 @@
 // The shell: splash, theme, language, navigation, search, the sky, and the router that loads each page.
-import { $, $$, el, t, L, lang, setLang, data, store, toast, achieve, isDark, reduced, rand } from './core.js';
+import { $, $$, el, t, tPlain, L, lang, setLang, data, store, toast, achieve, isDark, reduced, rand } from './core.js';
+import { siteJoke, setSiteJoke } from './joketext.js';
 import { ACHIEVEMENTS } from './words.js';
 import { startSky, skyMeteorShower } from './world.js';
 import { initEggs } from './eggs.js';
@@ -39,7 +40,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => disp
 
 // ------------------------------------------------------------------ navigation
 const NAV = [
-  { group: null, items: [['#/', 'nav.home', 'cannon']] },
+  { group: null, items: [['#/', 'nav.home', 'cannon'], ['#/jokes', 'nav.jokes', 'capybara_spawn_egg']] },
   { group: 'nav.wiki', items: [['#/weapons', 'nav.weapons', 'meteor_hammer'], ['#/wiki', 'nav.items', 'bunker_chest'], ['#/wiki/block', 'nav.blocks', 'luminite_block'],
     ['#/mobs', 'nav.mobs', 'titan_golem_spawn_egg'], ['#/biomes', 'nav.biomes', 'biome_locator'], ['#/enchants', 'nav.enchants', 'star_bookshelf'],
     ['#/effects', 'nav.effects', 'emotion_blend'], ['#/commands', 'nav.commands', 'command_panel'], ['#/advancements', 'nav.advancements', 'star_core']] },
@@ -71,7 +72,7 @@ function markNav() {
   if (best) best.setAttribute('aria-current', 'page');
   else if (h === '#/' || h === '') $('#nav a').setAttribute('aria-current', 'page');
 }
-$$('#lang-seg button').forEach(b => b.addEventListener('click', () => { setLang(b.dataset.lang); renderNav(); route(); }));
+$$('#lang-seg button').forEach(b => b.addEventListener('click', () => { setLang(b.dataset.lang); renderNav(); route(); jokeChip(); }));
 
 const rail = $('#rail');
 $('#menu-btn').addEventListener('click', () => {
@@ -97,6 +98,7 @@ const ROUTES = [
   [/^world$/, 'cworld', 'world'],
   [/^play$/, 'play', 'hub'], [/^play\/(\w+)$/, 'play', 'game'],
   [/^authors$/, 'about', 'authors'], [/^download$/, 'about', 'download'], [/^achievements$/, 'about', 'achievements'],
+  [/^jokes$/, 'jokes', 'jokes'],
   [/^void$/, 'about', 'voidPage'], [/^cosmo$/, 'about', 'cosmo'], [/^radio$/, 'radio', 'radio'],
 ];
 let cleanup = null, routeNo = 0;
@@ -210,6 +212,16 @@ addEventListener('keydown', e => {
 });
 
 // ------------------------------------------------------------------ start
+// 3.1.0: a joke language for the whole site (joketext.js); "upside down" turns the page, the button to stop stays upright
+function jokeChip() {
+  $$('.jk-chip').forEach(n => n.remove());
+  const j = siteJoke();
+  document.documentElement.classList.toggle('jk-upside', j === 'upside');
+  if (!j) return;
+  document.body.append(el('button.jk-chip', { type: 'button', onclick: () => setSiteJoke(null) },
+    el('img', { src: 'img/icon/capybara_spawn_egg.png', alt: '' }), tPlain('joke.chip').replace('{name}', tPlain('joke.' + j))));
+}
+jokeChip();
 renderNav();
 route();
 startSky($('#sky'));

@@ -86,6 +86,10 @@ const SFX = {
   secret: () => [0, 7, 12, 19, 24].forEach((s, i) => tone(sfxBus, { type: 'triangle', f: hz(60 + s), at: i * 0.12, dur: 0.4, vol: 0.14, release: 0.3 })),
   splash: () => { noise(sfxBus, { dur: 0.3, vol: 0.25, hp: 1500 }); tone(sfxBus, { type: 'sine', f: 600, f2: 200, dur: 0.25, vol: 0.12 }); },
   bounce: () => tone(sfxBus, { type: 'triangle', f: 220, f2: 520, dur: 0.08, vol: 0.2 }),
+  // 3.1.0, the joke page: the spinning cat yells, the duck quacks, the capybara purrs (all synthesized, like the rest)
+  meow: () => { tone(sfxBus, { type: 'pulse', duty: 0.25, f: 620, f2: 1250, dur: 0.16, vol: 0.13 }); tone(sfxBus, { type: 'pulse', duty: 0.25, f: 1250, f2: 480, at: 0.16, dur: 0.42, vol: 0.13, release: 0.12 }); },
+  quack: () => { tone(sfxBus, { type: 'square', f: 520, f2: 380, dur: 0.09, vol: 0.12 }); tone(sfxBus, { type: 'square', f: 500, f2: 340, at: 0.13, dur: 0.11, vol: 0.12 }); },
+  purr: () => [0, 1, 2, 3, 4, 5].forEach(i => tone(sfxBus, { type: 'triangle', f: 70 + (i % 2) * 8, at: i * 0.11, dur: 0.09, vol: 0.18 })),
 };
 /** Plays a sound by name (no-op when sounds are off or the browser has no audio). */
 export function sfx(name) {
