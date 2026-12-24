@@ -99,6 +99,7 @@ const ROUTES = [
   [/^play$/, 'play', 'hub'], [/^play\/(\w+)$/, 'play', 'game'],
   [/^authors$/, 'about', 'authors'], [/^download$/, 'about', 'download'], [/^achievements$/, 'about', 'achievements'],
   [/^jokes$/, 'jokes', 'jokes'],
+  [/^bucket$/, 'bucket', 'bucket'],
   [/^void$/, 'about', 'voidPage'], [/^cosmo$/, 'about', 'cosmo'], [/^radio$/, 'radio', 'radio'],
 ];
 let cleanup = null, routeNo = 0;
