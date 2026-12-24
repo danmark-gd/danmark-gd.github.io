@@ -40,7 +40,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => disp
 
 // ------------------------------------------------------------------ navigation
 const NAV = [
-  { group: null, items: [['#/', 'nav.home', 'cannon'], ['#/jokes', 'nav.jokes', 'capybara_spawn_egg']] },
+  { group: null, items: [['#/', 'nav.home', 'cannon']] },
   { group: 'nav.wiki', items: [['#/weapons', 'nav.weapons', 'meteor_hammer'], ['#/wiki', 'nav.items', 'bunker_chest'], ['#/wiki/block', 'nav.blocks', 'luminite_block'],
     ['#/mobs', 'nav.mobs', 'titan_golem_spawn_egg'], ['#/biomes', 'nav.biomes', 'biome_locator'], ['#/enchants', 'nav.enchants', 'star_bookshelf'],
     ['#/effects', 'nav.effects', 'emotion_blend'], ['#/commands', 'nav.commands', 'command_panel'], ['#/advancements', 'nav.advancements', 'star_core']] },
@@ -98,7 +98,7 @@ const ROUTES = [
   [/^world$/, 'cworld', 'world'],
   [/^play$/, 'play', 'hub'], [/^play\/(\w+)$/, 'play', 'game'],
   [/^authors$/, 'about', 'authors'], [/^download$/, 'about', 'download'], [/^achievements$/, 'about', 'achievements'],
-  [/^jokes$/, 'jokes', 'jokes'],
+  [/^jokes$/, 'home', 'home'],          // 24.12.2026: the joke update's page is gone, old links open the home page
   [/^bucket$/, 'bucket', 'bucket'],
   [/^void$/, 'about', 'voidPage'], [/^cosmo$/, 'about', 'cosmo'], [/^radio$/, 'radio', 'radio'],
 ];
