@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Космос</title>
+<meta name="description" content="Полёт сквозь звёзды, пушка заряжается вместе с загрузкой">
+<meta name="height" content="480">
+<meta name="setting" key="title" label="Заголовок" type="text" value="COSMIC CANNON">
+<meta name="setting" key="subtitle" label="Подпись" type="text" value="Заряжаем орудие">
+<meta name="setting" key="done" label="Надпись на 100%" type="text" value="ОГОНЬ!">
+<meta name="setting" key="glow" label="Цвет энергии" type="color" value="#5ff2d0">
+<meta name="setting" key="sky" label="Цвет неба" type="color" value="#0b1030">
+<meta name="setting" key="stars" label="Сколько звёзд" type="number" value="160">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: radial-gradient(circle at 50% 42%, var(--sky), #03040c 75%); color: #fff; font-family: minecraft; }
+  .stars { position: absolute; inset: 0; color: #dfe8ff; }
+
+  .core { position: absolute; left: 50%; top: 190px; width: 0; height: 0; }
+  .ring { position: absolute; border-radius: 50%; border: 3px solid var(--glow); }
+  .r1 { width: 210px; height: 210px; left: -105px; top: -105px; border-style: dashed; opacity: .55; animation: spin 14s linear infinite; }
+  .r2 { width: 160px; height: 160px; left: -80px; top: -80px; border-width: 5px; border-color: var(--glow) transparent; animation: spin 3.2s linear infinite reverse; }
+  .orb { position: absolute; width: 100px; height: 100px; left: -50px; top: -50px; border-radius: 50%;
+         background: radial-gradient(circle at 38% 34%, #ffffff, var(--glow) 45%, #06343a);
+         box-shadow: 0 0 60px var(--glow); animation: pulse 1.6s ease-in-out infinite; }
+  .charge { position: absolute; left: -50px; top: -50px; width: 100px; height: 100px; transform: scale(calc(0.35 + var(--progress) * 0.0065)); }
+
+  .beam { position: absolute; left: 0; right: 0; top: 178px; height: 24px; background: linear-gradient(to bottom, transparent, var(--glow) 35%, #fff 50%, var(--glow) 65%, transparent); animation: beam .35s ease-out both; }
+
+  .text { position: absolute; left: 0; right: 0; top: 320px; text-align: center; }
+  h1 { font-size: 40px; letter-spacing: 4px; font-weight: normal; text-shadow: 0 0 22px var(--glow), 0 4px 0 rgba(0,0,0,.5); }
+  .sub { margin-top: 8px; font-size: 16px; color: #b9c6ea; }
+  .bar { width: 360px; height: 10px; margin: 18px auto 0; background: rgba(255,255,255,.12); }
+  .bar div { height: 10px; background: var(--glow); }
+  .file { margin-top: 10px; font-size: 8px; color: #7f8cb8; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pulse { 50% { transform: scale(1.08); } }
+  @keyframes beam { from { transform: scaleY(0.05); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
+</style>
+</head>
+<body>
+  <particles class="stars" type="warp" count="{{stars}}" size="2.4" speed="1"></particles>
+  <div class="beam" data-if="progress >= 100"></div>
+  <div class="core">
+    <div class="ring r1"></div>
+    <div class="ring r2"></div>
+    <div class="charge"><div class="orb" style="left: 0; top: 0"></div></div>
+  </div>
+  <div class="text">
+    <h1>{{title}}</h1>
+    <div class="sub" data-if="progress < 100">{{subtitle}} · {{progress}}%</div>
+    <div class="sub" data-if="progress >= 100">{{done}}</div>
+    <div class="bar"><div style="width: calc(var(--progress) * 1%)"></div></div>
+    <div class="file">{{file}}&nbsp;</div>
+  </div>
+</body>
+</html>

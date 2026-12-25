@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Чистый лист</title>
+<meta name="description" content="Короткий пример с подсказками. С него удобно начинать свою анимацию">
+<meta name="height" content="480">
+
+<!-- 1. ПОЛЯ ДЛЯ МЕНЮ. type бывает: text, color, number, bool, file -->
+<meta name="setting" key="title" label="Заголовок" type="text" value="Привет!">
+<meta name="setting" key="color" label="Цвет" type="color" value="#ff5a7a">
+
+<style>
+  * { box-sizing: border-box; margin: 0; }
+
+  /* 2. ВНЕШНИЙ ВИД. Поле из меню берётся так: var(--color) */
+  body { background: #20222b; color: #fff; font-family: minecraft;
+         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; }
+  .box { width: 90px; height: 90px; background: var(--color); border-radius: 12px; animation: jump 1.2s ease-in-out infinite; }
+  h1   { font-size: 40px; font-weight: normal; }
+  .bar { width: 320px; height: 16px; background: #3a3d4a; }
+  .bar div { height: 16px; background: var(--color); }
+
+  /* 3. АНИМАЦИЯ. 0% это начало, 100% конец */
+  @keyframes jump {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50%      { transform: translateY(-50px) rotate(180deg); }
+  }
+</style>
+</head>
+<body>
+  <!-- 4. ЧТО НА ЭКРАНЕ. {{progress}} и другие слова в скобках мод меняет сам -->
+  <div class="box"></div>
+  <h1>{{title}}</h1>
+  <div class="bar"><div style="width: calc(var(--progress) * 1%)"></div></div>
+  <div>{{progress}}% · {{stage}}</div>
+</body>
+</html>

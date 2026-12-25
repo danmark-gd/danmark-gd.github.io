@@ -978,3 +978,15 @@ html.jk-upside #view { transform: rotate(180deg); }
   .jk-cell.prev, .jk-cell.next { font-size: 10.5px; }
   .jk-lever { width: 36px; }
 }
+
+/* Load Studio (25.12.2026): the preview of loading screens */
+.ls-stage { position: relative; width: 100%; max-width: 960px; aspect-ratio: 854 / 480; margin: 12px 0; border-radius: 6px; overflow: hidden; background: #000; }
+.ls-stage iframe { position: absolute; left: 0; top: 0; width: 854px; height: 480px; border: 0; transform-origin: 0 0; pointer-events: none; }
+.ls-stage:fullscreen { width: 100vw; max-width: none; border-radius: 0; margin: auto; aspect-ratio: auto; }
+.ls-err { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 16px; color: #fff; }
+.ls-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 12px 16px; margin-bottom: 14px; }
+.ls-fields label { display: flex; flex-direction: column; gap: 5px; font-size: 14px; color: var(--muted); }
+.ls-fields label.ls-check { flex-direction: row; align-items: center; gap: 8px; }
+.ls-fields input:not([type="checkbox"]) { width: 100%; min-width: 0; }
+.ls-fields input[type="color"] { height: 42px; padding: 3px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); }
+.ls-code { max-width: none; height: 380px; margin-top: 10px; font: 13px/1.5 ui-monospace, Consolas, monospace; white-space: pre; overflow: auto; }

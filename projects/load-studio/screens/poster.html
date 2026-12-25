@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Своя картинка</title>
+<meta name="description" content="Картинка или GIF на весь экран, сверху твой текст">
+<meta name="height" content="480">
+<!-- Положи файл рядом с этим HTML и напиши его имя в поле «Картинка». Подходят png, jpg и gif. -->
+<meta name="setting" key="image" label="Картинка" type="file" value="game:textures/block/amethyst_block.png">
+<meta name="setting" key="title" label="Заголовок" type="text" value="Мой мир">
+<meta name="setting" key="text" label="Текст" type="text" value="Скоро начнём">
+<meta name="setting" key="shade" label="Затемнение, %" type="number" value="45">
+<meta name="setting" key="accent" label="Цвет полосы" type="color" value="#ffd23f">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #000; color: #fff; font-family: minecraft; }
+  img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; animation: zoom 20s ease-in-out infinite alternate; }
+  .shade { position: absolute; inset: 0; background: #000; opacity: calc(var(--shade) / 100); }
+  .text { position: absolute; left: 48px; right: 48px; bottom: 64px; }
+  h1 { font-size: 56px; font-weight: normal; text-shadow: 5px 5px 0 rgba(0,0,0,.6); animation: up .8s ease-out both; }
+  p { margin: 6px 0 0; font-size: 24px; text-shadow: 3px 3px 0 rgba(0,0,0,.6); animation: up .8s .25s ease-out both; }
+  .bar { position: absolute; left: 0; bottom: 0; height: 14px; background: var(--accent); }
+  @keyframes zoom { to { transform: scale(1.12); } }
+  @keyframes up { from { opacity: 0; transform: translateY(30px); } }
+</style>
+</head>
+<body>
+  <img src="{{image}}">
+  <div class="shade"></div>
+  <div class="text"><h1>{{title}}</h1><p>{{text}}</p></div>
+  <div class="bar" style="width: calc(var(--progress) * 1%)"></div>
+</body>
+</html>

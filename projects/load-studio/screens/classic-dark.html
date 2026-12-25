@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Классика, тёмная</title>
+<meta name="description" content="То же самое ночью: тёмный фон, светлый текст">
+<meta name="height" content="480">
+<!-- Размеры и цвета как у экрана загрузки Forge 1.12.2.
+     Каждая строка ниже появляется в меню мода как поле, которое можно менять. -->
+<meta name="setting" key="memory" label="Надпись над памятью" type="text" value="Memory Used / Total">
+<meta name="setting" key="line1" label="Первая полоса" type="text" value="Loading - Resources">
+<meta name="setting" key="line2" label="Вторая полоса" type="text" value="Reloading - {{stage_id}}">
+<meta name="setting" key="line3" label="Третья полоса" type="text" value="File - {{file_short}}">
+<meta name="setting" key="bg" label="Цвет фона" type="color" value="#17181c">
+<meta name="setting" key="ink" label="Цвет текста и наковальни" type="color" value="#e8e8e8">
+<meta name="setting" key="bar" label="Цвет полосы" type="color" value="#cb3d35">
+<meta name="setting" key="logo" label="Цвет букв логотипа" type="color" value="#ffffff">
+<meta name="setting" key="showmem" label="Полоса памяти сверху" type="bool" value="true">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: minecraft; font-size: 16px; }
+
+  .logo { position: absolute; left: 50%; top: -16px; width: 512px; height: 512px; margin-left: -256px; color: var(--logo); }
+
+  .memory { position: absolute; top: 20px; left: 50%; width: 400px; margin-left: -200px; }
+  .bars   { position: absolute; top: 310px; left: 50%; width: 400px; margin-left: -200px; }
+
+  .row    { height: 55px; }
+  .label  { height: 20px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .frame  { position: relative; height: 20px; border: 1px solid #5a5d66; background: var(--bg); }
+  .fill   { position: absolute; left: 0; top: 0; height: 18px; background: var(--bar); }
+  .mark   { position: absolute; top: 0; width: 2px; height: 18px; margin-left: -2px; background: #e42f2f; }
+  .count  { position: absolute; left: 0; right: 0; top: 2px; line-height: 16px; text-align: center; }
+
+  anvil { position: absolute; right: 0; bottom: 0; width: 128px; height: 128px; }
+</style>
+</head>
+<body>
+  <mojang-logo class="logo" recolor="true"></mojang-logo>
+
+  <div class="memory" data-if="showmem">
+    <div class="label">{{memory}}</div>
+    <div class="frame">
+      <!-- красная метка: сколько памяти игра уже заняла у компьютера -->
+      <div class="mark" style="left: calc(var(--mem_reserved) * 1%)"></div>
+      <div class="fill" style="width: calc(var(--mem) * 1%); background: #78cb34" data-if="mem < 75"></div>
+      <div class="fill" style="width: calc(var(--mem) * 1%); background: #e6e84a" data-if="mem >= 75"></div>
+      <div class="fill" style="width: calc(var(--mem) * 1%); background: #e42f2f" data-if="mem >= 85"></div>
+      <div class="count">{{mem_used}} MB / {{mem_max}} MB</div>
+    </div>
+  </div>
+
+  <div class="bars">
+    <div class="row">
+      <div class="label">{{line1}}</div>
+      <div class="frame"><div class="fill" style="width: calc(var(--progress) * 1%)"></div><div class="count">{{progress}}/100</div></div>
+    </div>
+    <div class="row" data-if="stage">
+      <div class="label">{{line2}}</div>
+      <div class="frame"><div class="fill" style="width: calc(var(--stage_progress) * 1%)"></div><div class="count">{{stage_index}}/{{stage_count}}</div></div>
+    </div>
+    <div class="row" data-if="file">
+      <div class="label">{{line3}}</div>
+      <div class="frame"><div class="fill" style="width: calc(var(--file_progress) * 1%)"></div><div class="count">{{file_index}}/{{file_count}}</div></div>
+    </div>
+  </div>
+
+  <!-- kind="old": молот и искры из Forge 1.12.2. Пока картинки не скачаны, крутится наковальня из игры -->
+  <anvil kind="old" recolor="true"></anvil>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Терминал</title>
+<meta name="description" content="Чёрный экран, где бегут настоящие имена файлов">
+<meta name="height" content="480">
+<meta name="setting" key="title" label="Первая строка" type="text" value="Minecraft {{version}} · модов: {{mods}}">
+<meta name="setting" key="ink" label="Цвет текста" type="color" value="#6dff8b">
+<meta name="setting" key="bg" label="Цвет фона" type="color" value="#050a06">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: minecraft; font-size: 16px; line-height: 24px; padding: 28px 36px; }
+  .dim { opacity: .45; }
+  .log { height: 288px; margin-top: 14px; overflow: hidden; }
+  .log div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
+  .track { flex: 1; height: 20px; border: 2px solid var(--ink); padding: 2px; }
+  .track div { height: 12px; background: var(--ink); }
+  .cursor { display: inline-block; width: 10px; height: 16px; background: var(--ink); animation: blink 1s steps(1) infinite; }
+  .lines { position: absolute; inset: 0; background: repeating-linear-gradient(to bottom, rgba(0,0,0,.28) 0 1px, transparent 1px 3px); }
+  @keyframes blink { 50% { opacity: 0; } }
+</style>
+</head>
+<body>
+  <div>{{title}}</div>
+  <div class="dim">память {{mem_used}} / {{mem_max}} MB</div>
+  <div class="log">
+    <div class="dim">{{log12}}</div><div class="dim">{{log11}}</div><div class="dim">{{log10}}</div><div class="dim">{{log9}}</div>
+    <div>{{log8}}</div><div>{{log7}}</div><div>{{log6}}</div><div>{{log5}}</div><div>{{log4}}</div><div>{{log3}}</div><div>{{log2}}</div>
+    <div>&gt; {{log1}} <span class="cursor"></span></div>
+  </div>
+  <div class="bar"><div>{{stage}}</div><div class="track"><div style="width: calc(var(--progress) * 1%)"></div></div><div>{{progress}}%</div></div>
+  <div class="lines"></div>
+</body>
+</html>

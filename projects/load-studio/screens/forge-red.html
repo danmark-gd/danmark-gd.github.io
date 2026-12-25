@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Forge 1.20.1</title>
+<meta name="description" content="Красный экран Mojang Studios: память, процессор, две полосы и молот">
+<meta name="height" content="480">
+<!-- Размеры, цвета и шрифт как у раннего экрана загрузки Forge 1.20.1 -->
+<meta name="setting" key="info" label="Строка под памятью" type="text" value="Heap: {{mem_used}}/{{mem_max}} MB ({{mem_exact}}%) OffHeap: {{mem_offheap}} MB  CPU: {{cpu}}%">
+<meta name="setting" key="line1" label="Первая полоса" type="text" value="Mod {{stage_id}} working">
+<meta name="setting" key="line2" label="Вторая полоса" type="text" value="Minecraft Progress">
+<meta name="setting" key="corner" label="Надпись в углу" type="text" value="{{version}}-{{loader}}">
+<meta name="setting" key="bg" label="Цвет фона" type="color" value="#ef323d">
+<meta name="setting" key="ink" label="Цвет текста и логотипа" type="color" value="#ffffff">
+<meta name="setting" key="showmem" label="Память и процессор сверху" type="bool" value="true">
+<style>
+  @font-face { font-family: Monocraft; src: url(mod:fonts/Monocraft.ttf); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: Monocraft; font-size: 18px; line-height: 24px; white-space: pre; }
+
+  /* в оригинале всё рисуется на поле 854 x 480 */
+  .stage { position: absolute; left: 50%; top: 0; width: 854px; height: 480px; margin-left: -427px; }
+
+  .logo { position: absolute; left: 171px; top: 96px; width: 512px; height: 128px; color: var(--ink); }
+
+  .bar  { position: absolute; left: 227px; width: 408px; height: 20px; border: 2px solid var(--ink); }
+  .fill { position: absolute; left: 2px; top: 2px; height: 12px; background: var(--ink); }
+  .text { position: absolute; left: 227px; height: 24px; }
+  .dim  { opacity: .5; }
+
+  .info   { position: absolute; left: 0; right: 0; top: 32px; text-align: center; }
+  .corner { position: absolute; right: 10px; top: 445px; }
+  anvil   { position: absolute; right: 0; top: 331px; width: 128px; height: 128px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="bar" style="top: 10px" data-if="showmem"><div class="fill" style="width: calc(var(--mem) * 4px); background: hsl(var(--mem_hue), 100%, 25%)"></div></div>
+  <div class="info" data-if="showmem">{{info}}</div>
+
+  <mojang-logo kind="new" class="logo"></mojang-logo>
+
+  <div class="text" style="top: 254px">{{line1}}</div>
+  <div class="bar" style="top: 279px"><div class="fill" style="width: calc(var(--stage_progress) * 4px)"></div></div>
+
+  <div class="text dim" style="top: 303px">{{line2}}</div>
+  <div class="bar dim" style="top: 328px"><div class="fill" style="width: calc(var(--progress) * 4px)"></div></div>
+
+  <!-- молот из Forge; пока картинки не скачаны, крутится наковальня из игры -->
+  <anvil kind="old"></anvil>
+  <div class="corner">{{corner}}</div>
+</div>
+</body>
+</html>

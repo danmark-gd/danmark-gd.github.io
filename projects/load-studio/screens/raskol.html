@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Раскол</title>
+<meta name="description" content="Тетрадь и мир расходятся по трещине, пока идёт загрузка">
+<meta name="height" content="480">
+<meta name="setting" key="title" label="Заголовок" type="text" value="РАСКОЛ">
+<meta name="setting" key="left1" label="Пример 1" type="text" value="7 × 8 = 56">
+<meta name="setting" key="left2" label="Пример 2" type="text" value="144 : 12 = 12">
+<meta name="setting" key="left3" label="Пример 3" type="text" value="x + 5 = 9">
+<meta name="setting" key="hint" label="Подпись" type="text" value="Реши пример, и мир откроется">
+<meta name="setting" key="lava" label="Цвет трещины" type="color" value="#ff7a1a">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #1a0905; font-family: minecraft; }
+  .heat { position: absolute; inset: 0; background: linear-gradient(to top, #ffd35a, var(--lava) 45%, #7a1605); }
+  .sparks { position: absolute; left: 35%; width: 30%; top: 0; bottom: 0; color: #fff3b0; }
+
+  /* две половины: форма трещины задана в clip-path */
+  .half { position: absolute; inset: 0; }
+  .paper { background-color: #f6f3e6; color: #2b4a9b;
+           background-image: linear-gradient(#b9cfe8 1px, transparent 1px), linear-gradient(90deg, #b9cfe8 1px, transparent 1px); background-size: 24px 24px;
+           clip-path: polygon(0 0, 53% 0, 47% 14%, 52% 27%, 45% 41%, 50% 55%, 44% 68%, 49% 82%, 45% 100%, 0 100%);
+           transform: translateX(calc(var(--progress) * -0.22px)); }
+  .world { background: linear-gradient(#79b8ff 0%, #b5dcff 62%, #5fa03a 62%, #5fa03a 67%, #7d5636 67%, #6a472b 100%);
+           clip-path: polygon(53% 0, 100% 0, 100% 100%, 45% 100%, 49% 82%, 44% 68%, 50% 55%, 45% 41%, 52% 27%, 47% 14%);
+           transform: translateX(calc(var(--progress) * 0.22px)); }
+
+  .sum { position: absolute; left: 48px; font-size: 24px; animation: write .5s ease-out both; }
+  .sun { position: absolute; right: 70px; top: 46px; width: 56px; height: 56px; background: #fff2a0; animation: float 5s ease-in-out infinite; }
+  .cloud { position: absolute; height: 20px; width: 110px; background: #fff; opacity: .9; animation: cloud 16s linear infinite alternate; }
+  .block { position: absolute; width: 48px; height: 48px; image-rendering: pixelated; }
+
+  .plate { position: absolute; left: 50%; top: 168px; width: 400px; margin-left: -200px; padding: 12px 0 16px; text-align: center; background: #1a0905; border: 4px solid var(--lava); }
+  h1 { font-size: 64px; font-weight: normal; letter-spacing: 6px; color: #fff; text-shadow: 6px 6px 0 #7a1605; animation: shake 3s infinite; }
+  .bottom { position: absolute; left: 0; right: 0; bottom: 26px; text-align: center; color: #fff; font-size: 16px; }
+  .bottom span { display: inline-block; padding: 4px 12px; background: #1a0905; }
+  .bar { width: 420px; height: 18px; margin: 6px auto 0; border: 3px solid #1a0905; background: #1a0905; }
+  .bar div { height: 12px; background: var(--lava); }
+
+  @keyframes write { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: none; } }
+  @keyframes float { 50% { transform: translateY(8px); } }
+  @keyframes cloud { to { transform: translateX(-60px); } }
+  @keyframes shake { 0%, 88%, 100% { transform: none; } 90% { transform: translate(-5px, 2px); } 93% { transform: translate(5px, -3px); } 96% { transform: translate(-3px, 1px); } }
+</style>
+</head>
+<body>
+  <div class="heat"></div>
+  <particles class="sparks" type="sparks" count="70" size="4"></particles>
+  <div class="half paper">
+    <div class="sum" style="top: 60px; animation-delay: .2s">{{left1}}</div>
+    <div class="sum" style="top: 108px; animation-delay: .9s">{{left2}}</div>
+    <div class="sum" style="top: 324px; animation-delay: 1.6s">{{left3}}</div>
+  </div>
+  <div class="half world">
+    <div class="sun"></div>
+    <div class="cloud" style="right: 170px; top: 60px"></div>
+    <div class="cloud" style="right: 40px; top: 128px; width: 80px"></div>
+    <img class="block" style="right: 60px; top: 250px" src="game:textures/block/oak_planks.png">
+    <img class="block" style="right: 108px; top: 250px" src="game:textures/block/oak_planks.png">
+    <img class="block" style="right: 84px; top: 202px" src="game:textures/block/crafting_table_front.png">
+  </div>
+  <div class="plate"><h1>{{title}}</h1></div>
+  <div class="bottom">
+    <span>{{hint}} · {{progress}}%</span>
+    <div class="bar"><div style="width: calc(var(--progress) * 1%)"></div></div>
+  </div>
+</body>
+</html>
