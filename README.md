@@ -18,7 +18,7 @@
   языки, данные, модели и текстуры, пишет лог как latest.log и открывает тестовый мир. **С каждым выпуском мода
   файлы в `mod/` заменяют** (старые удаляют) и обновляют `versions.json`.
 - `kubik/` — сам Kubik Launcher: «Играть» → Minecraft в браузере (официальный клиент скачивается с серверов Mojang; вход через Microsoft или гостем в демо-режиме; управление для телефона). Открытый проект DanMarkGD 2050, MIT; сторонние библиотеки — `kubik/THIRD_PARTY_NOTICES.md`.
-- `projects/` — маленькие отдельные моды для скачивания: `cursed-bucket/` (`#/bucket`) и `load-studio/` (`#/loadstudio`; `screens/`, `img/`, `fonts/` и `studio.json` — копии из jar, их берут просмотр и редактор `#/loadstudio/edit`; `assets/js/loadstudio/model.js` должен писать тот же HTML, что `StudioDoc.java` в моде).
+- `projects/` — маленькие отдельные моды для скачивания: `anymod/` (`#/anymod`, внутри jar библиотека Polymer, LGPL-3.0), `cursed-bucket/` (`#/bucket`) и `load-studio/` (`#/loadstudio`; `screens/`, `img/`, `fonts/` и `studio.json` — копии из jar, их берут просмотр и редактор `#/loadstudio/edit`; `assets/js/loadstudio/model.js` должен писать тот же HTML, что `StudioDoc.java` в моде).
 - `assets/js/seal.js` — запечатанный последний секрет сайта; его исходник хранится не здесь.
 
 ## Лицензии

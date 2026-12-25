@@ -1048,3 +1048,8 @@ html.jk-upside #view { transform: rotate(180deg); }
 .lse-grid img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
 @media (max-width: 1180px) { .lse-mid { grid-template-columns: minmax(0, 1fr) 280px; } .lse-add { grid-column: 1 / -1; flex-flow: row wrap; } }
 @media (max-width: 760px) { .lse-mid { grid-template-columns: minmax(0, 1fr); } .lse input, .lse select, .lse textarea { font-size: 16px; } .lse-props { max-height: none; } }
+
+/* AnyMod: whose eyes to look through */
+.am-stage { margin: 14px 0 10px; aspect-ratio: 998 / 595; border-radius: 10px; overflow: hidden; background: #191420; }
+.am-stage img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.am-lost { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px; text-align: center; color: #fff; font-size: 18px; }
