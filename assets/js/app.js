@@ -99,7 +99,7 @@ const ROUTES = [
   [/^play$/, 'play', 'hub'], [/^play\/(\w+)$/, 'play', 'game'],
   [/^authors$/, 'about', 'authors'], [/^download$/, 'about', 'download'], [/^achievements$/, 'about', 'achievements'],
   [/^jokes$/, 'home', 'home'],          // 24.12.2026: the joke update's page is gone, old links open the home page
-  [/^bucket$/, 'bucket', 'bucket'], [/^loadstudio$/, 'loadstudio', 'loadstudio'],
+  [/^bucket$/, 'bucket', 'bucket'], [/^loadstudio$/, 'loadstudio', 'loadstudio'], [/^loadstudio\/edit$/, 'loadstudio', 'edit'],
   [/^void$/, 'about', 'voidPage'], [/^cosmo$/, 'about', 'cosmo'], [/^radio$/, 'radio', 'radio'],
 ];
 let cleanup = null, routeNo = 0;

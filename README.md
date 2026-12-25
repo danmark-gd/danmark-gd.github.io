@@ -18,7 +18,7 @@
   языки, данные, модели и текстуры, пишет лог как latest.log и открывает тестовый мир. **С каждым выпуском мода
   файлы в `mod/` заменяют** (старые удаляют) и обновляют `versions.json`.
 - `kubik/` — сам Kubik Launcher: «Играть» → Minecraft в браузере (официальный клиент скачивается с серверов Mojang; вход через Microsoft или гостем в демо-режиме; управление для телефона). Открытый проект DanMarkGD 2050, MIT; сторонние библиотеки — `kubik/THIRD_PARTY_NOTICES.md`.
-- `projects/` — маленькие отдельные моды для скачивания: `cursed-bucket/` (`#/bucket`) и `load-studio/` (`#/loadstudio`; `screens/` — копии HTML-экранов из jar, их показывает просмотр).
+- `projects/` — маленькие отдельные моды для скачивания: `cursed-bucket/` (`#/bucket`) и `load-studio/` (`#/loadstudio`; `screens/`, `img/`, `fonts/` и `studio.json` — копии из jar, их берут просмотр и редактор `#/loadstudio/edit`; `assets/js/loadstudio/model.js` должен писать тот же HTML, что `StudioDoc.java` в моде).
 - `assets/js/seal.js` — запечатанный последний секрет сайта; его исходник хранится не здесь.
 
 ## Лицензии
@@ -28,7 +28,7 @@
 - Шрифты Unbounded и Golos Text — SIL Open Font License 1.1 (`assets/fonts/LICENSE-*.txt`).
 - three.js и OrbitControls — лицензия MIT (`assets/vendor/LICENSE-three.txt`).
 - fflate — лицензия MIT (`assets/vendor/fflate.LICENSE`), взят из Kubik. Шрифт Press Start 2P — SIL OFL 1.1.
-- Шрифт Monocraft — SIL OFL 1.1 (`projects/load-studio/Monocraft-LICENSE.txt`).
+- Шрифты Monocraft, Press Start 2P и Golos Text — SIL OFL 1.1 (лицензии в `projects/load-studio/fonts/`).
 - Minecraft — товарный знак Mojang. Сайт не связан с Mojang и Microsoft.
 
 ## Старый сайт
