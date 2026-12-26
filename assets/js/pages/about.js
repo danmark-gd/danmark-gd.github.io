@@ -87,14 +87,31 @@ export async function download(view) {
       step('При обновлении сначала удали старый jar Cosmic Cannon, чтобы в папке был только один.', 'When updating, first remove the old Cosmic Cannon jar so that there is only one in the folder.', 'Güncellerken önce eski Cosmic Cannon jar dosyasını sil; klasörde yalnızca bir tane olsun.'),
       step('Запусти игру. На сервере мод нужен и серверу, и каждому игроку.', 'Start the game. On a server, the server and every player need the mod.', 'Oyunu başlat. Sunucuda modu hem sunucu hem her oyuncu kurmalı.')),
     el('h2', S('Мозг Титанчика', 'Titanchik\'s brain', 'Titançik\'in beyni')),
-    el('p', S('Титанчик — маленький титан-нейросеть внутри мода. Его мозг лежит отдельно, на GitHub, и бывает разных размеров: Тайни (0,5 ГБ), Минимум (0,7 ГБ), Медиум (1,3 ГБ) и Экстра (2,9 ГБ). Для мощных компьютеров есть Макс, Мега и Ультра в бесплатной программе Ollama. Нужен мод 3.3.0 или новее. Скачай zip своего размера, в игре нажми U → «Мозг» → «Папка» и положи его туда: Титанчик соберёт мозг сам. Без мозга он спит, но подсчёты и подсказки на экране работают.',
-      'Titanchik is the little neural-network titan inside the mod. His brain lives separately, on GitHub, in several sizes: Tiny (0.5 GB), Minimum (0.7 GB), Medium (1.3 GB) and Extra (2.9 GB). For strong computers there are Max, Mega and Ultra in the free program Ollama. It needs mod 3.3.0 or newer. Download the zip of your size, in the game press U → Brain → Folder and put it there: Titanchik joins the brain himself. Without a brain he sleeps, but the sums and hints on the screen work.',
-      'Titançik modun içindeki küçük sinir ağı titanıdır. Beyni ayrı, GitHub\'da durur: Minik (0,5 GB), Minimum (0,7 GB), Orta (1,3 GB) ve Ekstra (2,9 GB). Güçlü bilgisayarlar için ücretsiz Ollama programıyla Maks, Mega ve Ultra. Mod 3.3.0 veya daha yenisi gerekir. Zip dosyasını indir, oyunda U → Beyin → Klasör\'e koy.')),
-    el('p.row', el('a.btn', { href: BRAIN, target: '_blank', rel: 'noopener' }, el('img', { src: 'img/icon/titanchik.png', alt: '' }), S('Мозг на GitHub', 'The brain on GitHub', 'GitHub\'da beyin')),
+    el('p', S('Титанчик — маленький титан-нейросеть внутри мода. Его мозг лежит отдельно, на GitHub, и бывает разных размеров: Тайни (0,5 ГБ), Минимум (0,7 ГБ), Медиум (1,3 ГБ) и Экстра (2,9 ГБ). Для мощных компьютеров есть Макс, Мега и Ультра в бесплатной программе Ollama. Скачай zip своего размера, в игре нажми U → «Мозг» → «Папка» и положи его туда: Титанчик соберёт мозг сам. Без мозга он спит, но подсчёты и подсказки на экране работают.',
+      'Titanchik is the little neural-network titan inside the mod. His brain lives separately, on GitHub, in several sizes: Tiny (0.5 GB), Minimum (0.7 GB), Medium (1.3 GB) and Extra (2.9 GB). For strong computers there are Max, Mega and Ultra in the free program Ollama. Download the zip of your size, in the game press U → Brain → Folder and put it there: Titanchik joins the brain himself. Without a brain he sleeps, but the sums and hints on the screen work.',
+      'Titançik modun içindeki küçük sinir ağı titanıdır. Beyni ayrı, GitHub\'da durur: Minik (0,5 GB), Minimum (0,7 GB), Orta (1,3 GB) ve Ekstra (2,9 GB). Güçlü bilgisayarlar için ücretsiz Ollama programıyla Maks, Mega ve Ultra. Zip dosyasını indir, oyunda U → Beyin → Klasör\'e koy.')),
+    el('p.row', [['tiny', S('Тайни', 'Tiny', 'Minik'), '0,5'], ['min', S('Минимум', 'Minimum', 'Minimum'), '0,7'], ['medium', S('Медиум', 'Medium', 'Orta'), '1,3'], ['extra-3.4', S('Экстра', 'Extra', 'Ekstra'), '3,0']]
+      .map(([branch, name, gb]) => el('a.btn', { href: `${BRAIN}/archive/refs/heads/${branch}.zip`, rel: 'noopener' }, el('img', { src: 'img/icon/titanchik.png', alt: '' }), `${name} · ${gb} ${S('ГБ', 'GB', 'GB')}`)),
       el('a.btn.ghost', { href: '#/titanchik' }, S('Поговорить на сайте', 'Talk to him here', 'Burada konuş'))),
+    booster(),
     el('p.small.muted', S(`Модели мозгов: ${site.books.map(b => `${b.v} — ${b.model}`).join(', ')}. Модели Qwen3 — от команды Qwen (лицензия Apache 2.0), дообучены на справке мода.`,
       `Brain models: ${site.books.map(b => `${b.v}: ${b.model}`).join(', ')}. The Qwen3 models are by the Qwen team (Apache 2.0 license), fine-tuned on the mod's guide.`,
       `Beyin modelleri: ${site.books.map(b => `${b.v}: ${b.model}`).join(', ')}. Qwen3 modelleri Qwen ekibinindir (Apache 2.0), modun rehberiyle eğitildi.`)));
+}
+
+// 3.4.2: Titanchik's quick sums and the link to Ollama, an add-on of its own (the mod holds no such code)
+function booster() {
+  const box = el('div.panel', el('h3', { style: { marginTop: 0 } }, S('Ускоритель Титанчика', 'Titanchik Booster', 'Titançik Hızlandırıcı')),
+    el('p', S('С ним Титанчик отвечает в несколько раз быстрее. Скачай файл и положи его в папку mods рядом с модом (нужен мод 3.4.2 или новее). Один файл подходит для Minecraft 26.4 и 26.3.',
+      'With it Titanchik answers several times faster. Download the file and put it into the mods folder beside the mod (mod 3.4.2 or newer). One file fits Minecraft 26.4 and 26.3.',
+      'Bununla Titançik birkaç kat hızlı cevap verir. Dosyayı indir ve mods klasörüne, modun yanına koy (mod 3.4.2 veya daha yenisi). Tek dosya Minecraft 26.4 ve 26.3 için uygundur.')),
+    el('p.small.muted', S('Внутри маленькая программа, которая только складывает и умножает числа. Она ничего не скачивает и не выходит в интернет. Для мозгов Макс, Мега и Ультра ещё нужна бесплатная программа ',
+      'Inside is a little program that only adds and multiplies numbers. It downloads nothing and does not go online. The brains Max, Mega and Ultra also need the free program ',
+      'İçinde yalnızca toplayıp çarpan küçük bir program var. Hiçbir şey indirmez, internete çıkmaz. Maks, Mega ve Ultra için ücretsiz şu program da gerekir: '),
+      el('a', { href: 'https://ollama.com/download', target: '_blank', rel: 'noopener' }, 'Ollama'), '.'));
+  fetch('mod/versions.json', { cache: 'no-cache' }).then(r => r.json()).then(v => v.booster && box.append(el('p.row', { style: { marginBottom: 0 } },
+    el('a.btn', { href: 'mod/' + encodeURIComponent(v.booster.file), download: v.booster.file }, el('img', { src: 'img/icon/titanchik.png', alt: '' }), S('Скачать ускоритель', 'Download the booster', 'Hızlandırıcıyı indir') + ` · ${Math.round(v.booster.size / 1024)} ${S('КБ', 'KB', 'KB')}`)))).catch(() => {});
+  return box;
 }
 
 // the copy of the latest release kept on the site (mod/versions.json), with the launcher that checks it

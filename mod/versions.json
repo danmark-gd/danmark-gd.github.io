@@ -1,15 +1,15 @@
 {
  "mod": "cosmiccannon",
  "name": "Cosmic Cannon",
- "latest": "3.4.1",
+ "latest": "3.4.2",
  "date": "2026-12-26",
  "files": [
   {
    "mc": "26.4",
-   "file": "cosmic-cannon-3.4.1-beta+26.4.jar",
-   "size": 33248390,
-   "sha256": "457eb0c8cbbec2480fcc1ebe482b4b88a503bb5176fee931cf53fe751db6bb77",
-   "version": "3.4.1-beta+26.4",
+   "file": "cosmic-cannon-3.4.2-beta+26.4.jar",
+   "size": 33245697,
+   "sha256": "d19b3cf28c3be747a57df63a081e9892f5a9f66bd9edfa68e85f29ece583e9ee",
+   "version": "3.4.2-beta+26.4",
    "depends": {
     "fabricloader": ">=0.19.3",
     "fabric-api": ">=0.169.3",
@@ -19,10 +19,10 @@
   },
   {
    "mc": "26.3",
-   "file": "cosmic-cannon-3.4.1-beta+26.3.jar",
-   "size": 33247776,
-   "sha256": "49e1fd7495a19b0ba46629a681d1c45fdf3f1f059d0ce64377b1b66bcb97fa14",
-   "version": "3.4.1-beta+26.3",
+   "file": "cosmic-cannon-3.4.2-beta+26.3.jar",
+   "size": 33245087,
+   "sha256": "30933ffca2dde17faa05738e7589e9e54329098ec5047833f22aac167d359963",
+   "version": "3.4.2-beta+26.3",
    "depends": {
     "fabricloader": ">=0.19.3",
     "fabric-api": "*",
@@ -31,5 +31,10 @@
    }
   }
  ],
+ "booster": {
+  "file": "cosmic-cannon-titan-boost-1.0.0.jar",
+  "size": 81754,
+  "sha256": "4c0fb0d1cbfdd61d71c8836d5f41defb2fe069500df1cada7fb771e31a1800ea"
+ },
  "note": "Copies of the latest release for the site launcher; replaced with every release (AGENTS.md, lesson 2.15.3 (4))."
 }
