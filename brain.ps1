@@ -1,0 +1,129 @@
+# Titanchik's brain for the Cosmic Cannon mod: download it and connect it with one command (Windows).
+#
+#   irm https://danmark-gd.github.io/brain.ps1 | iex                                  the size is chosen by the memory
+#   & ([scriptblock]::Create((irm https://danmark-gd.github.io/brain.ps1))) medium    tiny, min, medium or extra
+#
+# It downloads the brain in pieces from github.com/danmark-gd/titan-brain, checks its SHA-256, keeps it in
+# %USERPROFILE%\.cosmiccannon\brains and connects it to every Minecraft folder that has the mod; the booster goes into mods.
+# It deletes nothing, needs no password and no administrator. If it stops, run it again: it goes on from the same place.
+# (The words are English only: Windows PowerShell reads a script from the internet without its Russian letters.)
+param([string]$Size = 'auto', [string]$Folder = '')
+
+& {
+	param([string]$Size, [string]$Folder)
+	$ErrorActionPreference = 'Stop'
+	try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072 } catch { }
+	$from = 'https://raw.githubusercontent.com/danmark-gd/titan-brain'
+	if ($env:COSMIC_FROM) { $from = $env:COSMIC_FROM }
+	$part = [long]83886080
+	$boost = 'cosmic-cannon-titan-boost-1.0.0.jar'
+	$boostSum = '4c0fb0d1cbfdd61d71c8836d5f41defb2fe069500df1cada7fb771e31a1800ea'
+	$all = @{
+		'tiny'   = @('tiny', 'cosmic-cannon-titanchik-brain-tiny-3.0.0.jar', 7, 530488145, '3.3.0', '6c7407473512ef8737325f883924c9c26115908ccbe8e4cca0c64e123c9f452e')
+		'min'    = @('min', 'cosmic-cannon-titanchik-brain-min-3.0.0.jar', 8, 658479959, '3.3.0', 'cd3490fb41a907bd7d9323677ae10ca46dbdfa63280edad5cbd39612a6c8af5c')
+		'medium' = @('medium', 'cosmic-cannon-titanchik-brain-medium-3.0.0.jar', 16, 1327099735, '3.3.0', '4ec5db36a7816443d2db84b02e7f266ebce5e3d16d5357b3e4610c17a252b570')
+		'extra'  = @('extra-3.4', 'cosmic-cannon-titanchik-brain-extra-3.4.0.jar', 38, 3172319618, '3.4.0', '9786515fa5983750c743c9ce8c4ce4634258abc47d5081110b2496c7f235384a')
+	}
+	function Length([string]$path) { if (Test-Path -LiteralPath $path -PathType Leaf) { return (Get-Item -LiteralPath $path).Length } return [long]0 }
+	function Hash([string]$path) { return (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLower() }
+	function Fetch([string]$url, [string]$to) {
+		$curl = Get-Command curl.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+		if (-not $curl) { $curl = Get-Command curl -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1 }
+		if ($curl) { $ErrorActionPreference = 'Continue'; & $curl.Source -fL --retry 5 --retry-delay 2 --connect-timeout 20 -C - '-#' -o $to $url; return }
+		try { $ProgressPreference = 'SilentlyContinue'; Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $to } catch { Write-Host "  $($_.Exception.Message)" }
+	}
+	function ModVersion([string]$game) {
+		$best = $null
+		foreach ($j in Get-ChildItem -LiteralPath (Join-Path $game 'mods') -Filter '*.jar' -ErrorAction SilentlyContinue) {
+			$v = $null
+			if ($j.Name -match '^cosmic[-_ ]*cannon[-_ ](\d+[._]\d+[._]\d+)') { $v = [version]($Matches[1] -replace '_', '.') }
+			if ($v -and (-not $best -or $v -gt $best)) { $best = $v }
+		}
+		return $best
+	}
+
+	if ($Size -eq 'auto') {
+		$gb = 8
+		try { $gb = [int][math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB) } catch { }
+		if ($gb -ge 8) { $Size = 'medium' } elseif ($gb -ge 6) { $Size = 'min' } else { $Size = 'tiny' }
+		Write-Host "This computer has $gb GB of memory. Taking the size: $Size."
+	}
+	if (-not $all.ContainsKey($Size)) { Write-Host "There is no size ""$Size"". There are: tiny, min, medium, extra."; return }
+	$branch, $name, $parts, $total, $need, $sum = $all[$Size]
+	$store = Join-Path (Join-Path $HOME '.cosmiccannon') 'brains'
+	New-Item -ItemType Directory -Force -Path $store | Out-Null
+	$brain = Join-Path $store $name
+	if ((Length $brain) -eq $total) { Write-Host 'The brain is here already, nothing to download.' }
+	else {
+		$tmp = "$brain.tmp"; $piece = "$brain.piece"
+		$k = [int][math]::Floor((Length $tmp) / $part)
+		Write-Host "Downloading the brain ""$Size"": $([int]($total / 1MB)) MB in $parts pieces."
+		$out = [IO.File]::Open($tmp, 'OpenOrCreate', 'Write')
+		try {
+			$out.SetLength($k * $part)
+			[void]$out.Seek(0, 'End')
+			while ($k -lt $parts) {
+				$k++
+				$full = $part
+				if ($k -eq $parts) { $full = $total - $part * ($parts - 1) }
+				if ((Length $piece) -gt $full) { Remove-Item -LiteralPath $piece }
+				Write-Host "  piece $k of $parts"
+				$tries = 0
+				while ((Length $piece) -ne $full) {
+					Fetch ('{0}/{1}/{2}.p{3:00}' -f $from, $branch, $name, $k) $piece
+					$tries++
+					if ((Length $piece) -ne $full -and $tries -ge 4) {
+						Write-Host 'The download does not work. Check the internet and run the same command again: it goes on from here.'
+						return
+					}
+				}
+				$in = [IO.File]::OpenRead($piece)
+				try { $in.CopyTo($out) } finally { $in.Dispose() }
+				Remove-Item -LiteralPath $piece
+			}
+		} finally { $out.Dispose() }
+		Write-Host 'Checking the brain...'
+		if ((Hash $tmp) -ne $sum) { Remove-Item -LiteralPath $tmp; Write-Host 'The brain did not download right. Run the command again.'; return }
+		Move-Item -LiteralPath $tmp -Destination $brain
+	}
+
+	$games = @()
+	if ($Folder) { $games = @($Folder) }
+	else {
+		$app = $env:APPDATA
+		if (-not $app) { $app = Join-Path $HOME '.local/share' }
+		$look = @("$app/net.millida.launcher/minecraft/profiles/*", "$app/net.millida.launcher/minecraft", "$env:LOCALAPPDATA/net.millida.launcher/minecraft/profiles/*", "$app/.minecraft",
+			"$app/PrismLauncher/instances/*/.minecraft", "$app/PrismLauncher/instances/*/minecraft", "$app/ModrinthApp/profiles/*", "$app/com.modrinth.theseus/profiles/*",
+			"$HOME/curseforge/minecraft/Instances/*", "$HOME/Documents/curseforge/minecraft/Instances/*")
+		foreach ($l in $look) { foreach ($d in Get-Item -Path $l -Force -ErrorAction SilentlyContinue) { if ($d.PSIsContainer -and (ModVersion $d.FullName)) { $games += $d.FullName } } }
+	}
+	$n = 0
+	foreach ($g in ($games | Select-Object -Unique)) {
+		$v = ModVersion $g
+		$short = Split-Path $g -Leaf
+		if (-not $v) { Write-Host "There is no Cosmic Cannon in $g."; continue }
+		if ($v -lt [version]$need) { Write-Host """$short"": the mod $v is too old, this brain needs $need or newer. Update the mod and run the command again."; continue }
+		$to = Join-Path $g 'config/cosmiccannon/titanchik/brains'
+		New-Item -ItemType Directory -Force -Path $to | Out-Null
+		$file = Join-Path $to $name
+		if ((Length $file) -ne $total) {
+			if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file }
+			try { New-Item -ItemType HardLink -Path $file -Value $brain | Out-Null } catch { Copy-Item -LiteralPath $brain -Destination $file }
+		}
+		$n++
+		Write-Host "Connected to ""$short"" (mod $v)."
+		$mods = Join-Path $g 'mods'
+		if ($v -lt [version]'3.4.2' -or (Get-ChildItem -LiteralPath $mods -Filter 'cosmic-cannon-titan-boost*.jar')) { continue }
+		$b = Join-Path $store $boost
+		if ((Length $b) -eq 0 -or (Hash $b) -ne $boostSum) { if (Test-Path -LiteralPath $b) { Remove-Item -LiteralPath $b }; Fetch "$from/main/$boost" $b }
+		if ((Length $b) -gt 0 -and (Hash $b) -eq $boostSum) { Copy-Item -LiteralPath $b -Destination (Join-Path $mods $boost); Write-Host '  and put the booster into mods' }
+		else { Write-Host '  the booster did not download, Titanchik will think slower' }
+	}
+	Write-Host ''
+	if ($n) { Write-Host 'Done! Start the game again, press U and ask Titanchik anything.' }
+	else {
+		Write-Host 'The brain is downloaded, but I found no Minecraft folder with the Cosmic Cannon mod.'
+		Write-Host "It is here: $brain"
+		Write-Host 'In the game press U, then "Brain", "Folder", and put this file there.'
+	}
+} $Size $Folder

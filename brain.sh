@@ -1,0 +1,195 @@
+#!/bin/sh
+# Мозг Титанчика для мода Cosmic Cannon: скачать и подключить одной командой (Mac и Linux).
+#
+#   curl -fsSL https://danmark-gd.github.io/brain.sh | sh                   размер подберётся сам
+#   curl -fsSL https://danmark-gd.github.io/brain.sh | sh -s medium         tiny, min, medium или extra
+#   curl -fsSL https://danmark-gd.github.io/brain.sh | sh -s medium ПАПКА   своя папка игры (в ней лежит mods)
+#
+# Что делает: скачивает мозг кусками с github.com/danmark-gd/titan-brain, проверяет контрольную сумму, кладёт его в
+# ~/.cosmiccannon/brains и подключает к каждой сборке, где есть мод Cosmic Cannon; ускоритель кладёт в mods.
+# Ничего не удаляет, пароля не просит, ничего больше не меняет. Оборвалось: запусти ещё раз, продолжит с того же места.
+#
+# Titanchik's brain for the Cosmic Cannon mod: downloads it from github.com/danmark-gd/titan-brain, checks its SHA-256, keeps it
+# in ~/.cosmiccannon/brains and connects it to every Minecraft folder that has the mod. It deletes nothing and needs no password.
+
+main() {
+	set -eu
+	FROM="${COSMIC_FROM:-https://raw.githubusercontent.com/danmark-gd/titan-brain}"
+	PART=83886080
+	BOOST=cosmic-cannon-titan-boost-1.0.0.jar
+	BOOST_SUM=4c0fb0d1cbfdd61d71c8836d5f41defb2fe069500df1cada7fb771e31a1800ea
+	case "${LANG:-}${LC_ALL:-}" in *ru_* | *ru-*) RU=1 ;; *) RU=0 ;; esac
+	if [ "$(uname -s)" = Darwin ] && [ "$RU" = 0 ]; then
+		case "$(defaults read -g AppleLocale 2>/dev/null || true)" in ru*) RU=1 ;; esac
+	fi
+
+	want="${1:-auto}"
+	if [ "$want" = auto ]; then
+		gb=$(memory)
+		if [ "$gb" -ge 8 ]; then want=medium; elif [ "$gb" -ge 6 ]; then want=min; else want=tiny; fi
+		say "Памяти в компьютере: $gb ГБ. Беру размер: $want." "This computer has $gb GB of memory. Taking the size: $want."
+	fi
+	case "$want" in
+		tiny) branch=tiny name=cosmic-cannon-titanchik-brain-tiny-3.0.0.jar parts=7 total=530488145 need=3.3.0
+			sum=6c7407473512ef8737325f883924c9c26115908ccbe8e4cca0c64e123c9f452e ;;
+		min) branch=min name=cosmic-cannon-titanchik-brain-min-3.0.0.jar parts=8 total=658479959 need=3.3.0
+			sum=cd3490fb41a907bd7d9323677ae10ca46dbdfa63280edad5cbd39612a6c8af5c ;;
+		medium) branch=medium name=cosmic-cannon-titanchik-brain-medium-3.0.0.jar parts=16 total=1327099735 need=3.3.0
+			sum=4ec5db36a7816443d2db84b02e7f266ebce5e3d16d5357b3e4610c17a252b570 ;;
+		extra) branch=extra-3.4 name=cosmic-cannon-titanchik-brain-extra-3.4.0.jar parts=38 total=3172319618 need=3.4.0
+			sum=9786515fa5983750c743c9ce8c4ce4634258abc47d5081110b2496c7f235384a ;;
+		*) say "Не знаю размера «$want». Есть: tiny, min, medium, extra." "There is no size \"$want\". There are: tiny, min, medium, extra."; exit 1 ;;
+	esac
+
+	store="$HOME/.cosmiccannon/brains"
+	mkdir -p "$store"
+	brain="$store/$name"
+	if [ "$(size "$brain")" = "$total" ]; then
+		say "Мозг уже скачан, скачивать заново не нужно." "The brain is here already, nothing to download."
+	else
+		download
+	fi
+
+	n=0
+	if [ -n "${2:-}" ]; then
+		connect "$2"
+	else
+		folders | sort -u > "$store/.folders"
+		while IFS= read -r d; do connect "$d"; done < "$store/.folders"
+		rm -f "$store/.folders"
+	fi
+	echo
+	if [ "$n" = 0 ]; then
+		say "Мозг скачан, но сборку с модом Cosmic Cannon я не нашёл." "The brain is downloaded, but I found no Minecraft folder with the Cosmic Cannon mod."
+		say "Он лежит здесь: $brain" "It is here: $brain"
+		say "В игре нажми U, потом «Мозг», «Папка» и положи этот файл туда. Или запусти команду ещё раз и допиши в конце папку игры в кавычках." \
+			"In the game press U, then \"Brain\", \"Folder\", and put this file there. Or run the command again with the game's folder in quotes at the end."
+	else
+		say "Готово! Запусти игру заново, нажми U и спроси Титанчика о чём угодно." "Done! Start the game again, press U and ask Titanchik anything."
+	fi
+}
+
+say() {
+	if [ "$RU" = 1 ]; then echo "$1"; else echo "$2"; fi
+}
+
+memory() {
+	if [ "$(uname -s)" = Darwin ]; then b=$(sysctl -n hw.memsize 2>/dev/null || echo 0); echo $(((b + 536870912) / 1073741824))
+	else k=$(awk '/^MemTotal/ {print $2}' /proc/meminfo 2>/dev/null || echo 0); echo $(((${k:-0} + 786432) / 1048576)); fi
+}
+
+size() {
+	if [ -f "$1" ]; then wc -c < "$1" | tr -d ' '; else echo 0; fi
+}
+
+sha() {
+	if command -v shasum > /dev/null 2>&1; then LC_ALL=C shasum -a 256 "$1" | cut -d' ' -f1
+	elif command -v sha256sum > /dev/null 2>&1; then LC_ALL=C sha256sum "$1" | cut -d' ' -f1
+	else openssl dgst -sha256 "$1" | sed 's/.*= *//'; fi
+}
+
+# the pieces are joined as they come, so no more than one of them lies beside the brain
+download() {
+	tmp="$brain.tmp" piece="$brain.piece"
+	free=$(df -Pk "$store" | awk 'NR == 2 {print $4}')
+	left=$(((total - $(size "$tmp") + 2 * PART) / 1024))
+	if [ "${free:-0}" -lt "$left" ]; then
+		say "Мало места на диске: нужно ещё $((left / 1024)) МБ, свободно $((free / 1024)) МБ." "Not enough free space: $((left / 1024)) MB more needed, $((free / 1024)) MB free."
+		exit 1
+	fi
+	k=$(($(size "$tmp") / PART))
+	[ -f "$tmp" ] && dd if=/dev/null of="$tmp" bs=$PART seek=$k count=0 2> /dev/null
+	say "Скачиваю мозг «$want»: $((total / 1048576)) МБ, $parts кусков." "Downloading the brain \"$want\": $((total / 1048576)) MB in $parts pieces."
+	while [ "$k" -lt "$parts" ]; do
+		k=$((k + 1))
+		if [ "$k" -lt 10 ]; then nn=0$k; else nn=$k; fi
+		if [ "$k" = "$parts" ]; then full=$((total - PART * (parts - 1))); else full=$PART; fi
+		[ "$(size "$piece")" -gt "$full" ] && rm -f "$piece"
+		say "  кусок $k из $parts" "  piece $k of $parts"
+		tries=0
+		while [ "$(size "$piece")" != "$full" ]; do
+			curl -fL --retry 5 --retry-delay 2 --connect-timeout 20 -C - -# -o "$piece" "$FROM/$branch/$name.p$nn" || true
+			tries=$((tries + 1))
+			if [ "$(size "$piece")" != "$full" ] && [ "$tries" -ge 4 ]; then
+				say "Не получается скачать. Проверь интернет и запусти ту же команду ещё раз: продолжу с этого места." \
+					"The download does not work. Check the internet and run the same command again: it goes on from here."
+				exit 1
+			fi
+		done
+		cat "$piece" >> "$tmp"
+		rm -f "$piece"
+	done
+	say "Проверяю мозг..." "Checking the brain..."
+	if [ "$(sha "$tmp")" != "$sum" ]; then
+		rm -f "$tmp"
+		say "Мозг скачался с ошибкой. Запусти команду ещё раз." "The brain did not download right. Run the command again."
+		exit 1
+	fi
+	mv "$tmp" "$brain"
+}
+
+# every folder of a game that may have the mod: Millida, the official launcher, Prism, Modrinth, CurseForge
+folders() {
+	for base in "$HOME/Library/Application Support" "$HOME/.local/share" "$HOME/.var/app/org.prismlauncher.PrismLauncher/data" "$HOME/Documents" "$HOME"; do
+		for d in "$base"/net.millida.launcher/minecraft/profiles/* "$base"/net.millida.launcher/minecraft "$base"/minecraft "$base"/.minecraft \
+			"$base"/PrismLauncher/instances/*/.minecraft "$base"/PrismLauncher/instances/*/minecraft "$base"/ModrinthApp/profiles/* \
+			"$base"/com.modrinth.theseus/profiles/* "$base"/curseforge/minecraft/Instances/*; do
+			[ -d "$d/mods" ] && mod_version "$d" > /dev/null && echo "$d"
+		done
+	done
+	return 0
+}
+
+# the newest Cosmic Cannon in a game's mods folder, as 3.4.2: from the file names, or (renamed) from what the jars say of themselves
+mod_version() {
+	v=$(for j in "$1"/mods/*.jar; do basename "$j"; done | sed -n 's/^[Cc]osmic[-_ ]*[Cc]annon[-_ ]\([0-9][0-9]*[._][0-9][0-9]*[._][0-9][0-9]*\).*/\1/p' \
+		| tr _ . | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)
+	if [ -z "$v" ] && command -v unzip > /dev/null 2>&1; then
+		for j in "$1"/mods/*.jar; do
+			t=$(unzip -p "$j" fabric.mod.json 2> /dev/null | tr -d ' \n\r\t')
+			case "$t" in *'"id":"cosmiccannon"'*) v=$(printf '%s' "$t" | sed -n 's/.*"version":"\([0-9][0-9.]*\).*/\1/p') ;; esac
+		done
+	fi
+	[ -n "$v" ] && echo "$v"
+}
+
+# $1 at least $2
+newer() {
+	[ "$(printf '%s\n%s\n' "$1" "$2" | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)" = "$1" ]
+}
+
+connect() {
+	v=$(mod_version "$1" || true)
+	if [ -z "$v" ]; then
+		say "В папке $1/mods нет мода Cosmic Cannon." "There is no Cosmic Cannon in $1/mods."
+		return 0
+	fi
+	if ! newer "$v" "$need"; then
+		say "Сборка «$(basename "$1")»: мод $v старый, этому мозгу нужен $need или новее. Обнови мод и запусти команду ещё раз." \
+			"\"$(basename "$1")\": the mod $v is too old, this brain needs $need or newer. Update the mod and run the command again."
+		return 0
+	fi
+	to="$1/config/cosmiccannon/titanchik/brains"
+	mkdir -p "$to"
+	if [ "$(size "$to/$name")" != "$total" ]; then
+		rm -f "$to/$name"
+		ln "$brain" "$to/$name" 2> /dev/null || cp "$brain" "$to/$name"
+	fi
+	n=$((n + 1))
+	say "Подключил к сборке «$(basename "$1")» (мод $v)." "Connected to \"$(basename "$1")\" (mod $v)."
+	newer "$v" 3.4.2 || return 0
+	for j in "$1"/mods/cosmic-cannon-titan-boost*.jar; do [ -f "$j" ] && return 0; done
+	b="$store/$BOOST"
+	if [ ! -f "$b" ]; then
+		curl -fsL --retry 5 --connect-timeout 20 -o "$b.tmp" "$FROM/main/$BOOST" || true
+		if [ -f "$b.tmp" ] && [ "$(sha "$b.tmp")" = "$BOOST_SUM" ]; then mv "$b.tmp" "$b"; else rm -f "$b.tmp"; fi
+	fi
+	if [ -f "$b" ]; then
+		cp "$b" "$1/mods/$BOOST"
+		say "  и положил ускоритель в mods" "  and put the booster into mods"
+	else
+		say "  ускоритель скачать не вышло, Титанчик будет думать медленнее" "  the booster did not download, Titanchik will think slower"
+	fi
+}
+
+main "$@"

@@ -1,5 +1,5 @@
 // About: the authors, where to download, the site's achievements, and two places the site never links to.
-import { el, t, L, lang, data, store, toast, achieve, reduced, css } from '../core.js';
+import { el, t, L, lang, data, store, toast, achieve, reduced, css, copyText } from '../core.js';
 import { ACHIEVEMENTS } from '../words.js';
 import { beep, found } from '../eggs.js';
 import { EGGS } from '../secrets.js';
@@ -87,23 +87,57 @@ export async function download(view) {
       step('При обновлении сначала удали старый jar Cosmic Cannon, чтобы в папке был только один.', 'When updating, first remove the old Cosmic Cannon jar so that there is only one in the folder.', 'Güncellerken önce eski Cosmic Cannon jar dosyasını sil; klasörde yalnızca bir tane olsun.'),
       step('Запусти игру. На сервере мод нужен и серверу, и каждому игроку.', 'Start the game. On a server, the server and every player need the mod.', 'Oyunu başlat. Sunucuda modu hem sunucu hem her oyuncu kurmalı.')),
     el('h2', S('Мозг Титанчика', 'Titanchik\'s brain', 'Titançik\'in beyni')),
-    el('p', S('Титанчик — маленький титан-нейросеть внутри мода. Его мозг лежит отдельно, на GitHub, и бывает разных размеров: Тайни (0,5 ГБ), Минимум (0,7 ГБ), Медиум (1,3 ГБ) и Экстра (2,9 ГБ). Для мощных компьютеров есть Макс, Мега и Ультра в бесплатной программе Ollama. Скачай zip своего размера, в игре нажми U → «Мозг» → «Папка» и положи его туда: Титанчик соберёт мозг сам. Без мозга он спит, но подсчёты и подсказки на экране работают.',
-      'Titanchik is the little neural-network titan inside the mod. His brain lives separately, on GitHub, in several sizes: Tiny (0.5 GB), Minimum (0.7 GB), Medium (1.3 GB) and Extra (2.9 GB). For strong computers there are Max, Mega and Ultra in the free program Ollama. Download the zip of your size, in the game press U → Brain → Folder and put it there: Titanchik joins the brain himself. Without a brain he sleeps, but the sums and hints on the screen work.',
-      'Titançik modun içindeki küçük sinir ağı titanıdır. Beyni ayrı, GitHub\'da durur: Minik (0,5 GB), Minimum (0,7 GB), Orta (1,3 GB) ve Ekstra (2,9 GB). Güçlü bilgisayarlar için ücretsiz Ollama programıyla Maks, Mega ve Ultra. Zip dosyasını indir, oyunda U → Beyin → Klasör\'e koy.')),
-    el('p.row', [['tiny', S('Тайни', 'Tiny', 'Minik'), '0,5'], ['min', S('Минимум', 'Minimum', 'Minimum'), '0,7'], ['medium', S('Медиум', 'Medium', 'Orta'), '1,3'], ['extra-3.4', S('Экстра', 'Extra', 'Ekstra'), '3,0']]
-      .map(([branch, name, gb]) => el('a.btn', { href: `${BRAIN}/archive/refs/heads/${branch}.zip`, rel: 'noopener' }, el('img', { src: 'img/icon/titanchik.png', alt: '' }), `${name} · ${gb} ${S('ГБ', 'GB', 'GB')}`)),
-      el('a.btn.ghost', { href: '#/titanchik' }, S('Поговорить на сайте', 'Talk to him here', 'Burada konuş'))),
+    el('p', S('Титанчик — маленький титан-нейросеть внутри мода. Его мозг лежит отдельно, на GitHub, и бывает разных размеров. Без мозга Титанчик спит, но подсчёты и подсказки на экране работают.',
+      'Titanchik is the little neural-network titan inside the mod. His brain lives separately, on GitHub, in several sizes. Without a brain he sleeps, but the sums and hints on the screen work.',
+      'Titançik modun içindeki küçük sinir ağı titanıdır. Beyni ayrı, GitHub\'da durur ve birkaç boyu vardır. Beyinsiz uyur ama hesaplar ve ekrandaki ipuçları çalışır.')),
+    brainCommand(),
+    el('div.panel', el('h3', { style: { marginTop: 0 } }, S('Или закинь мозг прямо в игру', 'Or throw the brain straight into the game', 'Ya da beyni doğrudan oyuna at')),
+      el('p', S('Скачай zip и перетащи его на окно игры: в главном меню, в паузе или в окне Титанчика (мод 3.4.3 и новее). Распаковывать не нужно. Если Mac распаковал его сам, перетащи папку. Титанчик соберёт мозг и проснётся.',
+        'Download a zip and drop it on the game\'s window: in the main menu, the pause menu or Titanchik\'s window (mod 3.4.3 or newer). No need to unpack it. If your Mac unpacked it by itself, drop the folder. Titanchik joins the brain and wakes up.',
+        'Zip dosyasını indir ve oyun penceresine bırak: ana menüde, duraklatmada ya da Titançik\'in penceresinde (mod 3.4.3 veya yenisi). Açmana gerek yok. Mac kendisi açtıysa klasörü bırak.')),
+      el('p.row', { style: { marginBottom: 0 } }, BRAINS.map(([branch, , ru, en, tr, gb]) => el('a.btn', { href: `${BRAIN}/archive/refs/heads/${branch}.zip`, rel: 'noopener' },
+        el('img', { src: 'img/icon/titanchik.png', alt: '' }), `${S(ru, en, tr)} · ${gb} ${S('ГБ', 'GB', 'GB')}`)))),
+    el('p.row', el('a.btn.ghost', { href: '#/titanchik' }, S('Поговорить с ним на сайте', 'Talk to him here', 'Burada konuş'))),
     booster(),
     el('p.small.muted', S(`Модели мозгов: ${site.books.map(b => `${b.v} — ${b.model}`).join(', ')}. Модели Qwen3 — от команды Qwen (лицензия Apache 2.0), дообучены на справке мода.`,
       `Brain models: ${site.books.map(b => `${b.v}: ${b.model}`).join(', ')}. The Qwen3 models are by the Qwen team (Apache 2.0 license), fine-tuned on the mod's guide.`,
       `Beyin modelleri: ${site.books.map(b => `${b.v}: ${b.model}`).join(', ')}. Qwen3 modelleri Qwen ekibinindir (Apache 2.0), modun rehberiyle eğitildi.`)));
 }
 
+// the sizes of the brain: the branch on GitHub, the word for the command, the names, gigabytes
+const BRAINS = [['tiny', 'tiny', 'Тайни', 'Tiny', 'Minik', '0,5'], ['min', 'min', 'Минимум', 'Minimum', 'Minimum', '0,7'],
+  ['medium', 'medium', 'Медиум', 'Medium', 'Orta', '1,3'], ['extra-3.4', 'extra', 'Экстра', 'Extra', 'Ekstra', '3,0']];
+
+// 3.4.3: one command that downloads the brain and connects it to the game (brain.sh and brain.ps1 at the root of the site)
+function brainCommand() {
+  const at = 'https://danmark-gd.github.io/';
+  let win = /Windows/.test(navigator.userAgent), size = '';
+  const line = el('pre.cmdline'), how = el('p'), sizes = el('div.row'), os = el('span.seg');
+  const command = () => win ? size ? `& ([scriptblock]::Create((irm ${at}brain.ps1))) ${size}` : `irm ${at}brain.ps1 | iex`
+    : `curl -fsSL ${at}brain.sh | sh${size ? ' -s ' + size : ''}`;
+  const draw = () => {
+    line.textContent = command();
+    how.replaceChildren(win
+      ? S('Закрой игру. Открой «PowerShell» (кнопка «Пуск», напиши powershell), вставь команду и нажми Enter.', 'Close the game. Open PowerShell (the Start button, type powershell), paste the command and press Enter.', 'Oyunu kapat. PowerShell\'i aç (Başlat düğmesi, powershell yaz), komutu yapıştır ve Enter\'a bas.')
+      : S('Закрой игру. Открой «Терминал» (Cmd + пробел, напиши «Терминал»), вставь команду и нажми Enter.', 'Close the game. Open the Terminal (Cmd + space, type Terminal), paste the command and press Enter.', 'Oyunu kapat. Terminal\'i aç (Cmd + boşluk, Terminal yaz), komutu yapıştır ve Enter\'a bas.'));
+    os.replaceChildren(...[[false, 'Mac, Linux'], [true, 'Windows']].map(([w, name]) => el('button', { type: 'button', 'aria-pressed': String(win === w), onclick: () => { win = w; draw(); } }, name)));
+    sizes.replaceChildren(...[['', S('Сам выберет', 'Chooses itself', 'Kendisi seçer'), ''], ...BRAINS.map(([, word, ru, en, tr, gb]) => [word, S(ru, en, tr), ` ${gb} ${S('ГБ', 'GB', 'GB')}`])]
+      .map(([word, name, gb]) => el('button.chip', { type: 'button', 'aria-pressed': String(size === word), onclick: () => { size = word; draw(); } }, name, gb && el('small', gb))));
+  };
+  const copy = el('button.btn.lum', { type: 'button', onclick: () => copyText(command(), copy) }, S('Скопировать', 'Copy', 'Kopyala'));
+  draw();
+  return el('div.panel', el('div.cmdhead', el('h3', S('Поставить одной командой', 'Install with one command', 'Tek komutla kur')), os), how, sizes, line, el('p.row', copy),
+    el('p.small.muted', S('Команда скачает мозг с GitHub, проверит его, найдёт сборки с модом (Millida, обычный лаунчер, Prism, Modrinth, CurseForge), подключит к ним мозг и положит ускоритель. Оборвался интернет? Запусти её ещё раз, она продолжит. Пароль она не просит и ничего не удаляет. ',
+      'The command downloads the brain from GitHub, checks it, finds the game folders with the mod (Millida, the usual launcher, Prism, Modrinth, CurseForge), connects the brain to them and adds the booster. The internet broke off? Run it again, it goes on. It asks for no password and deletes nothing. ',
+      'Komut beyni GitHub\'dan indirir, kontrol eder, modun olduğu oyun klasörlerini bulur, beyni bağlar ve hızlandırıcıyı ekler. İnternet kesilirse yeniden çalıştır, kaldığı yerden sürer. Parola istemez, hiçbir şey silmez. '),
+      el('a', { href: `${BRAIN}/blob/main/brain.sh`, target: '_blank', rel: 'noopener' }, S('Что внутри', 'What is inside', 'İçinde ne var'))));
+}
+
 // 3.4.2: Titanchik's quick sums and the link to Ollama, an add-on of its own (the mod holds no such code)
 function booster() {
   const box = el('div.panel', el('h3', { style: { marginTop: 0 } }, S('Ускоритель Титанчика', 'Titanchik Booster', 'Titançik Hızlandırıcı')),
-    el('p', S('С ним Титанчик отвечает в несколько раз быстрее. Скачай файл и положи его в папку mods рядом с модом (нужен мод 3.4.2 или новее). Один файл подходит для Minecraft 26.4 и 26.3.',
-      'With it Titanchik answers several times faster. Download the file and put it into the mods folder beside the mod (mod 3.4.2 or newer). One file fits Minecraft 26.4 and 26.3.',
+    el('p', S('С ним Титанчик отвечает в несколько раз быстрее. Команда выше ставит его сама. Без неё скачай файл и положи в папку mods рядом с модом (нужен мод 3.4.2 или новее). Один файл подходит для Minecraft 26.4 и 26.3.',
+      'With it Titanchik answers several times faster. The command above adds it by itself. Without the command, download the file and put it into the mods folder beside the mod (mod 3.4.2 or newer). One file fits Minecraft 26.4 and 26.3.',
       'Bununla Titançik birkaç kat hızlı cevap verir. Dosyayı indir ve mods klasörüne, modun yanına koy (mod 3.4.2 veya daha yenisi). Tek dosya Minecraft 26.4 ve 26.3 için uygundur.')),
     el('p.small.muted', S('Внутри маленькая программа, которая только складывает и умножает числа. Она ничего не скачивает и не выходит в интернет. Для мозгов Макс, Мега и Ультра ещё нужна бесплатная программа ',
       'Inside is a little program that only adds and multiplies numbers. It downloads nothing and does not go online. The brains Max, Mega and Ultra also need the free program ',
