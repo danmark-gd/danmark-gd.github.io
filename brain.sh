@@ -6,7 +6,8 @@
 #   curl -fsSL https://danmark-gd.github.io/brain.sh | sh -s medium ПАПКА   своя папка игры (в ней лежит mods)
 #
 # Что делает: скачивает мозг кусками с github.com/danmark-gd/titan-brain, проверяет контрольную сумму, кладёт его в
-# ~/.cosmiccannon/brains и подключает к каждой сборке, где есть мод Cosmic Cannon; ускоритель кладёт в mods.
+# ~/.cosmiccannon/brains и подключает к каждой сборке, где есть мод Cosmic Cannon; ускоритель кладёт в mods. Если мозг уже
+# лежит в папке игры или в этой папке, берёт его и не скачивает.
 # Ничего не удаляет, пароля не просит, ничего больше не меняет. Оборвалось: запусти ещё раз, продолжит с того же места.
 #
 # Titanchik's brain for the Cosmic Cannon mod: downloads it from github.com/danmark-gd/titan-brain, checks its SHA-256, keeps it
@@ -36,14 +37,16 @@ main() {
 			sum=cd3490fb41a907bd7d9323677ae10ca46dbdfa63280edad5cbd39612a6c8af5c ;;
 		medium) branch=medium name=cosmic-cannon-titanchik-brain-medium-3.0.0.jar parts=16 total=1327099735 need=3.3.0
 			sum=4ec5db36a7816443d2db84b02e7f266ebce5e3d16d5357b3e4610c17a252b570 ;;
-		extra) branch=extra-3.4 name=cosmic-cannon-titanchik-brain-extra-3.4.0.jar parts=38 total=3172319618 need=3.4.0
-			sum=9786515fa5983750c743c9ce8c4ce4634258abc47d5081110b2496c7f235384a ;;
+		extra) branch=extra-3.4 name=cosmic-cannon-titanchik-brain-extra-3.4.1.jar parts=38 total=3172319618 need=3.4.0
+			sum=3670a707e76d2e309f7072cff56c79fbff1957100cbe9e2e6e46454754dc28ec ;;
 		*) say "Не знаю размера «${want}». Есть: tiny, min, medium, extra." "There is no size \"${want}\". There are: tiny, min, medium, extra."; exit 1 ;;
 	esac
 
 	store="$HOME/.cosmiccannon/brains"
 	mkdir -p "$store"
 	brain="$store/$name"
+	if [ -n "${2:-}" ]; then echo "$2"; else folders | sort -u; fi > "$store/.folders"
+	[ "$(size "$brain")" = "$total" ] || borrow
 	if [ "$(size "$brain")" = "$total" ]; then
 		say "Мозг уже скачан, скачивать заново не нужно." "The brain is here already, nothing to download."
 	else
@@ -51,13 +54,8 @@ main() {
 	fi
 
 	n=0
-	if [ -n "${2:-}" ]; then
-		connect "$2"
-	else
-		folders | sort -u > "$store/.folders"
-		while IFS= read -r d; do connect "$d"; done < "$store/.folders"
-		rm -f "$store/.folders"
-	fi
+	while IFS= read -r d; do connect "$d"; done < "$store/.folders"
+	rm -f "$store/.folders"
 	echo
 	if [ "$n" = 0 ]; then
 		say "Мозг скачан, но сборку с модом Cosmic Cannon я не нашёл." "The brain is downloaded, but I found no Minecraft folder with the Cosmic Cannon mod."
@@ -87,6 +85,45 @@ sha() {
 	if command -v shasum > /dev/null 2>&1; then LC_ALL=C shasum -a 256 "$1" | cut -d' ' -f1
 	elif command -v sha256sum > /dev/null 2>&1; then LC_ALL=C sha256sum "$1" | cut -d' ' -f1
 	else openssl dgst -sha256 "$1" | sed 's/.*= *//'; fi
+}
+
+# 26.12.2026: the first "extra" (3.4.0) had its size written in a way the game did not read (zip64), so the game passed the brain by.
+# The brain itself is the same: ten bytes of the list at the end of the file are put right in place, and it is 3.4.1.
+mend() {
+	[ "$want" = extra ] && [ "$(size "$1")" = "$total" ] || return 0
+	[ "$(dd if="$1" bs=1 skip=3172319459 count=8 2> /dev/null | od -An -tx1 | tr -d ' \n')" = ffffffffffffffff ] || return 0
+	printf '\204\260\024\275\204\260\024\275' | dd of="$1" bs=1 seek=3172319459 conv=notrunc 2> /dev/null
+	printf 'CC' | dd of="$1" bs=1 seek=3172319500 conv=notrunc 2> /dev/null
+}
+
+# the brain is on this computer already: kept by this command under its old name, or put into the game's folder by hand (the game may have
+# joined it from its pieces). It is taken from there, mended and checked, and nothing is downloaded again
+borrow() {
+	old="$store/$(echo "$name" | sed 's/extra-3.4.1/extra-3.4.0/')"
+	if [ "$old" != "$brain" ]; then
+		if [ -f "$old.tmp" ] && [ ! -f "$brain.tmp" ]; then mv "$old.tmp" "$brain.tmp"; fi
+		rm -f "$old.piece"
+	fi
+	{
+		echo "$old"
+		while IFS= read -r d; do
+			for f in "$d"/config/cosmiccannon/titanchik/brains/* "$d"/config/cosmiccannon/titanchik/* "$d"/mods/* "$d"/*; do echo "$f"; done
+		done < "$store/.folders"
+		for f in "$PWD"/*; do echo "$f"; done
+	} | grep -i "brain-$want-" > "$store/.here" || true
+	while IFS= read -r f; do
+		[ "$f" != "$brain" ] && [ "$(size "$f")" = "$total" ] || continue
+		say "Мозг уже есть на компьютере: ${f}" "The brain is on this computer already: ${f}"
+		say "Проверяю его, скачивать заново не нужно..." "Checking it, nothing to download again..."
+		mend "$f"
+		if [ "$(sha "$f")" != "$sum" ]; then
+			say "Этот файл испорчен, беру другой." "This file is spoiled, taking another."
+			continue
+		fi
+		if [ "$f" = "$old" ]; then mv "$f" "$brain"; else ln "$f" "$brain" 2> /dev/null || cp "$f" "$brain"; fi
+		break
+	done < "$store/.here"
+	rm -f "$store/.here"
 }
 
 # the pieces are joined as they come, so no more than one of them lies beside the brain
@@ -138,6 +175,14 @@ folders() {
 			[ -d "$d/mods" ] && mod_version "$d" > /dev/null && echo "$d"
 		done
 	done
+	# any other launcher: wherever a folder "mods" lies among the programs' data
+	for base in "$HOME/Library/Application Support" "$HOME/.local/share"; do
+		[ -d "$base" ] || continue
+		find "$base" -maxdepth 7 -type d -name mods 2> /dev/null | while IFS= read -r d; do
+			d="${d%/mods}"
+			mod_version "$d" > /dev/null && echo "$d"
+		done || true
+	done
 	return 0
 }
 
@@ -175,6 +220,11 @@ connect() {
 	if [ "$(size "$to/$name")" != "$total" ]; then
 		rm -f "$to/$name"
 		ln "$brain" "$to/$name" 2> /dev/null || cp "$brain" "$to/$name"
+	fi
+	if [ "$want" = extra ]; then
+		was="$to/cosmic-cannon-titanchik-brain-extra-3.4.0.jar"
+		if [ "$was" -ef "$brain" ]; then rm -f "$was"; fi                  # a second name of the same file, given by this command
+		for f in "$to"/*brain-extra-3.4.0*; do mend "$f"; done
 	fi
 	n=$((n + 1))
 	say "Подключил к сборке «$(basename "${1}")» (мод ${v})." "Connected to \"$(basename "${1}")\" (mod ${v})."

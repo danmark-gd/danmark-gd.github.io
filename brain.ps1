@@ -22,7 +22,7 @@ param([string]$Size = 'auto', [string]$Folder = '')
 		'tiny'   = @('tiny', 'cosmic-cannon-titanchik-brain-tiny-3.0.0.jar', 7, 530488145, '3.3.0', '6c7407473512ef8737325f883924c9c26115908ccbe8e4cca0c64e123c9f452e')
 		'min'    = @('min', 'cosmic-cannon-titanchik-brain-min-3.0.0.jar', 8, 658479959, '3.3.0', 'cd3490fb41a907bd7d9323677ae10ca46dbdfa63280edad5cbd39612a6c8af5c')
 		'medium' = @('medium', 'cosmic-cannon-titanchik-brain-medium-3.0.0.jar', 16, 1327099735, '3.3.0', '4ec5db36a7816443d2db84b02e7f266ebce5e3d16d5357b3e4610c17a252b570')
-		'extra'  = @('extra-3.4', 'cosmic-cannon-titanchik-brain-extra-3.4.0.jar', 38, 3172319618, '3.4.0', '9786515fa5983750c743c9ce8c4ce4634258abc47d5081110b2496c7f235384a')
+		'extra'  = @('extra-3.4', 'cosmic-cannon-titanchik-brain-extra-3.4.1.jar', 38, 3172319618, '3.4.0', '3670a707e76d2e309f7072cff56c79fbff1957100cbe9e2e6e46454754dc28ec')
 	}
 	function Length([string]$path) { if (Test-Path -LiteralPath $path -PathType Leaf) { return (Get-Item -LiteralPath $path).Length } return [long]0 }
 	function Hash([string]$path) { return (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLower() }
@@ -41,6 +41,22 @@ param([string]$Size = 'auto', [string]$Folder = '')
 		}
 		return $best
 	}
+	# 26.12.2026: the first "extra" (3.4.0) had its size written in a way the game did not read (zip64), so the game passed the brain by.
+	# The brain itself is the same: ten bytes of the list at the end of the file are put right in place, and it is 3.4.1.
+	function Mend([string]$path) {
+		if ($Size -ne 'extra' -or (Length $path) -ne $total) { return }
+		$f = [IO.File]::Open($path, 'Open', 'ReadWrite')
+		try {
+			$b = New-Object byte[] 8
+			[void]$f.Seek(3172319459, 'Begin'); [void]$f.Read($b, 0, 8)
+			if (@($b | Where-Object { $_ -ne 255 }).Count) { return }
+			[void]$f.Seek(3172319459, 'Begin'); $f.Write([byte[]](0x84, 0xB0, 0x14, 0xBD, 0x84, 0xB0, 0x14, 0xBD), 0, 8)
+			[void]$f.Seek(3172319500, 'Begin'); $f.Write([byte[]](0x43, 0x43), 0, 2)
+		} finally { $f.Dispose() }
+	}
+	function Link([string]$path, [string]$to) {
+		try { New-Item -ItemType HardLink -Path $to -Value $path | Out-Null } catch { Copy-Item -LiteralPath $path -Destination $to }
+	}
 
 	if ($Size -eq 'auto') {
 		$gb = 8
@@ -53,6 +69,41 @@ param([string]$Size = 'auto', [string]$Folder = '')
 	$store = Join-Path (Join-Path $HOME '.cosmiccannon') 'brains'
 	New-Item -ItemType Directory -Force -Path $store | Out-Null
 	$brain = Join-Path $store $name
+
+	$games = @()
+	if ($Folder) { $games = @($Folder) }
+	else {
+		$app = $env:APPDATA
+		if (-not $app) { $app = Join-Path $HOME '.local/share' }
+		$look = @("$app/net.millida.launcher/minecraft/profiles/*", "$app/net.millida.launcher/minecraft", "$env:LOCALAPPDATA/net.millida.launcher/minecraft/profiles/*", "$app/.minecraft",
+			"$app/PrismLauncher/instances/*/.minecraft", "$app/PrismLauncher/instances/*/minecraft", "$app/ModrinthApp/profiles/*", "$app/com.modrinth.theseus/profiles/*",
+			"$HOME/curseforge/minecraft/Instances/*", "$HOME/Documents/curseforge/minecraft/Instances/*")
+		foreach ($l in $look) { foreach ($d in Get-Item -Path $l -Force -ErrorAction SilentlyContinue) { if ($d.PSIsContainer -and (ModVersion $d.FullName)) { $games += $d.FullName } } }
+	}
+	# the brain is on this computer already (kept under its old name, or put into the game's folder by hand): it is mended, checked and taken from there
+	if ((Length $brain) -ne $total) {
+		$old = Join-Path $store ($name -replace 'extra-3\.4\.1', 'extra-3.4.0')
+		if ($old -ne $brain) {
+			if ((Test-Path -LiteralPath "$old.tmp") -and -not (Test-Path -LiteralPath "$brain.tmp")) { Move-Item -LiteralPath "$old.tmp" -Destination "$brain.tmp" }
+			if (Test-Path -LiteralPath "$old.piece") { Remove-Item -LiteralPath "$old.piece" }
+		}
+		$here = @($old)
+		foreach ($g in $games) {
+			foreach ($d in @('config/cosmiccannon/titanchik/brains', 'config/cosmiccannon/titanchik', 'mods', '.')) {
+				foreach ($f in Get-ChildItem -LiteralPath (Join-Path $g $d) -Filter "*brain-$Size-*" -ErrorAction SilentlyContinue) { $here += $f.FullName }
+			}
+		}
+		foreach ($f in Get-ChildItem -Filter "*brain-$Size-*" -ErrorAction SilentlyContinue) { $here += $f.FullName }
+		foreach ($f in $here) {
+			if ($f -eq $brain -or (Length $f) -ne $total) { continue }
+			Write-Host "The brain is on this computer already: $f"
+			Write-Host 'Checking it, nothing to download again...'
+			Mend $f
+			if ((Hash $f) -ne $sum) { Write-Host 'This file is spoiled, taking another.'; continue }
+			if ($f -eq $old) { Move-Item -LiteralPath $f -Destination $brain } else { Link $f $brain }
+			break
+		}
+	}
 	if ((Length $brain) -eq $total) { Write-Host 'The brain is here already, nothing to download.' }
 	else {
 		$tmp = "$brain.tmp"; $piece = "$brain.piece"
@@ -87,16 +138,6 @@ param([string]$Size = 'auto', [string]$Folder = '')
 		Move-Item -LiteralPath $tmp -Destination $brain
 	}
 
-	$games = @()
-	if ($Folder) { $games = @($Folder) }
-	else {
-		$app = $env:APPDATA
-		if (-not $app) { $app = Join-Path $HOME '.local/share' }
-		$look = @("$app/net.millida.launcher/minecraft/profiles/*", "$app/net.millida.launcher/minecraft", "$env:LOCALAPPDATA/net.millida.launcher/minecraft/profiles/*", "$app/.minecraft",
-			"$app/PrismLauncher/instances/*/.minecraft", "$app/PrismLauncher/instances/*/minecraft", "$app/ModrinthApp/profiles/*", "$app/com.modrinth.theseus/profiles/*",
-			"$HOME/curseforge/minecraft/Instances/*", "$HOME/Documents/curseforge/minecraft/Instances/*")
-		foreach ($l in $look) { foreach ($d in Get-Item -Path $l -Force -ErrorAction SilentlyContinue) { if ($d.PSIsContainer -and (ModVersion $d.FullName)) { $games += $d.FullName } } }
-	}
 	$n = 0
 	foreach ($g in ($games | Select-Object -Unique)) {
 		$v = ModVersion $g
@@ -108,8 +149,9 @@ param([string]$Size = 'auto', [string]$Folder = '')
 		$file = Join-Path $to $name
 		if ((Length $file) -ne $total) {
 			if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file }
-			try { New-Item -ItemType HardLink -Path $file -Value $brain | Out-Null } catch { Copy-Item -LiteralPath $brain -Destination $file }
+			Link $brain $file
 		}
+		if ($Size -eq 'extra') { foreach ($f in Get-ChildItem -LiteralPath $to -Filter '*brain-extra-3.4.0*') { Mend $f.FullName } }
 		$n++
 		Write-Host "Connected to ""$short"" (mod $v)."
 		$mods = Join-Path $g 'mods'
