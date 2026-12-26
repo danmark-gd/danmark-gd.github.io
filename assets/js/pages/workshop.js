@@ -2,7 +2,9 @@
 import { el, t, L, lang, data, achieve, store, reduced } from '../core.js';
 
 const ORDER = ['titan_golem', 'little_titan', 'meteor_thrower', 'radioactive_zombie', 'irradiated_brute', 'wastes_stalker', 'frost_skeleton',
-  'radioactive_creeper', 'radioactive_spider', 'radioactive_rat', 'glowhorn', 'temple_guardian', 'void_tyrant', 'enderlord', 'infected_drowned'];
+  'radioactive_creeper', 'radioactive_spider', 'radioactive_rat', 'glowhorn', 'temple_guardian', 'void_tyrant', 'enderlord', 'infected_drowned',
+  // 3.5.0: the winter wastes, and the mannequin
+  'frozen_zombie_villager', 'zombie_vindicator', 'zombie_pillager', 'zombie_evoker', 'frost_vex', 'training_dummy'];
 const ANIMS = ['none', 'idle', 'walk', 'run', 'attack', 'dance', 'jump', 'sleep'];
 const BGS = { studio: null, wastes: [0x2a1a4a, 0x9be04f], night: [0x0d0a20, 0x5fb8f0], day: [0xbfe3ff, 0x6fb422] };
 
@@ -19,7 +21,7 @@ export async function workshop(view, id) {
   const viewer = el('div.viewer', canvas, el('div.hint', t('ws.hint')));
   const controls = el('div.controls');
   view.append(el('div.workshop', list, viewer, controls));
-  const egg = m => (w.mobs[m] && w.mobs[m].egg ? `img/icon/${w.mobs[m].egg.slice(13)}.png` : 'img/icon/figurine_titan.png');
+  const egg = m => (w.mobs[m] && w.mobs[m].egg ? `img/icon/${w.mobs[m].egg.slice(13)}.png` : m === 'training_dummy' ? 'img/icon/training_dummy.png' : 'img/icon/figurine_titan.png');
   function drawList() {
     list.replaceChildren(...ORDER.map(m => el('button', { 'aria-pressed': String(m === cur), onclick: () => { location.hash = '#/workshop/' + m; } },
       el('img', { src: egg(m), alt: '' }), L((w.mobs[m] || {}).name) || m)));
