@@ -27,7 +27,7 @@ main() {
 	if [ "$want" = auto ]; then
 		gb=$(memory)
 		if [ "$gb" -ge 8 ]; then want=medium; elif [ "$gb" -ge 6 ]; then want=min; else want=tiny; fi
-		say "Памяти в компьютере: $gb ГБ. Беру размер: $want." "This computer has $gb GB of memory. Taking the size: $want."
+		say "Памяти в компьютере: ${gb} ГБ. Беру размер: ${want}." "This computer has ${gb} GB of memory. Taking the size: ${want}."
 	fi
 	case "$want" in
 		tiny) branch=tiny name=cosmic-cannon-titanchik-brain-tiny-3.0.0.jar parts=7 total=530488145 need=3.3.0
@@ -38,7 +38,7 @@ main() {
 			sum=4ec5db36a7816443d2db84b02e7f266ebce5e3d16d5357b3e4610c17a252b570 ;;
 		extra) branch=extra-3.4 name=cosmic-cannon-titanchik-brain-extra-3.4.0.jar parts=38 total=3172319618 need=3.4.0
 			sum=9786515fa5983750c743c9ce8c4ce4634258abc47d5081110b2496c7f235384a ;;
-		*) say "Не знаю размера «$want». Есть: tiny, min, medium, extra." "There is no size \"$want\". There are: tiny, min, medium, extra."; exit 1 ;;
+		*) say "Не знаю размера «${want}». Есть: tiny, min, medium, extra." "There is no size \"${want}\". There are: tiny, min, medium, extra."; exit 1 ;;
 	esac
 
 	store="$HOME/.cosmiccannon/brains"
@@ -61,7 +61,7 @@ main() {
 	echo
 	if [ "$n" = 0 ]; then
 		say "Мозг скачан, но сборку с модом Cosmic Cannon я не нашёл." "The brain is downloaded, but I found no Minecraft folder with the Cosmic Cannon mod."
-		say "Он лежит здесь: $brain" "It is here: $brain"
+		say "Он лежит здесь: ${brain}" "It is here: ${brain}"
 		say "В игре нажми U, потом «Мозг», «Папка» и положи этот файл туда. Или запусти команду ещё раз и допиши в конце папку игры в кавычках." \
 			"In the game press U, then \"Brain\", \"Folder\", and put this file there. Or run the command again with the game's folder in quotes at the end."
 	else
@@ -69,6 +69,7 @@ main() {
 	fi
 }
 
+# names in messages always stand in braces: to the sh of a Mac (bash 3.2) the first byte of « or … is a letter of the name
 say() {
 	if [ "$RU" = 1 ]; then echo "$1"; else echo "$2"; fi
 }
@@ -99,13 +100,13 @@ download() {
 	fi
 	k=$(($(size "$tmp") / PART))
 	[ -f "$tmp" ] && dd if=/dev/null of="$tmp" bs=$PART seek=$k count=0 2> /dev/null
-	say "Скачиваю мозг «$want»: $((total / 1048576)) МБ, $parts кусков." "Downloading the brain \"$want\": $((total / 1048576)) MB in $parts pieces."
+	say "Скачиваю мозг «${want}»: $((total / 1048576)) МБ, ${parts} кусков." "Downloading the brain \"${want}\": $((total / 1048576)) MB in ${parts} pieces."
 	while [ "$k" -lt "$parts" ]; do
 		k=$((k + 1))
 		if [ "$k" -lt 10 ]; then nn=0$k; else nn=$k; fi
 		if [ "$k" = "$parts" ]; then full=$((total - PART * (parts - 1))); else full=$PART; fi
 		[ "$(size "$piece")" -gt "$full" ] && rm -f "$piece"
-		say "  кусок $k из $parts" "  piece $k of $parts"
+		say "  кусок ${k} из ${parts}" "  piece ${k} of ${parts}"
 		tries=0
 		while [ "$(size "$piece")" != "$full" ]; do
 			curl -fL --retry 5 --retry-delay 2 --connect-timeout 20 -C - -# -o "$piece" "$FROM/$branch/$name.p$nn" || true
@@ -132,8 +133,8 @@ download() {
 folders() {
 	for base in "$HOME/Library/Application Support" "$HOME/.local/share" "$HOME/.var/app/org.prismlauncher.PrismLauncher/data" "$HOME/Documents" "$HOME"; do
 		for d in "$base"/net.millida.launcher/minecraft/profiles/* "$base"/net.millida.launcher/minecraft "$base"/minecraft "$base"/.minecraft \
-			"$base"/PrismLauncher/instances/*/.minecraft "$base"/PrismLauncher/instances/*/minecraft "$base"/ModrinthApp/profiles/* \
-			"$base"/com.modrinth.theseus/profiles/* "$base"/curseforge/minecraft/Instances/*; do
+			"${base}"/PrismLauncher/instances/*/.minecraft "${base}"/PrismLauncher/instances/*/minecraft "${base}"/ModrinthApp/profiles/* \
+			"${base}"/com.modrinth.theseus/profiles/* "${base}"/curseforge/minecraft/Instances/*; do
 			[ -d "$d/mods" ] && mod_version "$d" > /dev/null && echo "$d"
 		done
 	done
@@ -161,12 +162,12 @@ newer() {
 connect() {
 	v=$(mod_version "$1" || true)
 	if [ -z "$v" ]; then
-		say "В папке $1/mods нет мода Cosmic Cannon." "There is no Cosmic Cannon in $1/mods."
+		say "В папке ${1}/mods нет мода Cosmic Cannon." "There is no Cosmic Cannon in ${1}/mods."
 		return 0
 	fi
 	if ! newer "$v" "$need"; then
-		say "Сборка «$(basename "$1")»: мод $v старый, этому мозгу нужен $need или новее. Обнови мод и запусти команду ещё раз." \
-			"\"$(basename "$1")\": the mod $v is too old, this brain needs $need or newer. Update the mod and run the command again."
+		say "Сборка «$(basename "${1}")»: мод ${v} старый, этому мозгу нужен ${need} или новее. Обнови мод и запусти команду ещё раз." \
+			"\"$(basename "${1}")\": the mod ${v} is too old, this brain needs ${need} or newer. Update the mod and run the command again."
 		return 0
 	fi
 	to="$1/config/cosmiccannon/titanchik/brains"
@@ -176,7 +177,7 @@ connect() {
 		ln "$brain" "$to/$name" 2> /dev/null || cp "$brain" "$to/$name"
 	fi
 	n=$((n + 1))
-	say "Подключил к сборке «$(basename "$1")» (мод $v)." "Connected to \"$(basename "$1")\" (mod $v)."
+	say "Подключил к сборке «$(basename "${1}")» (мод ${v})." "Connected to \"$(basename "${1}")\" (mod ${v})."
 	newer "$v" 3.4.2 || return 0
 	for j in "$1"/mods/cosmic-cannon-titan-boost*.jar; do [ -f "$j" ] && return 0; done
 	b="$store/$BOOST"
