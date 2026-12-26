@@ -35,7 +35,9 @@ export async function updates(view) {
   const releases = el('div.chips', rel.map((v, i) => el('span.chip', i === rel.length - 1 ? { 'data-oldest': '1', style: { cursor: 'pointer' } } : null, v)));
   const list = el('ol.timeline', h.timeline.slice().reverse().map(v => {
     const text = L(v.text);
-    const m = text.match(/^([^:]+):\s*(.*)$/s);
+    // "Beta 3.5.0 — a name: what is new", or just "Beta 3.5.1 — what is new"
+    const m = text.match(/^([^:]{3,110}):\s*(.*)$/s) || text.match(/^(Beta [\d.]+)\s*[—–-]\s*(.*)$/s);
+    if (m) m[2] = m[2].charAt(0).toUpperCase() + m[2].slice(1);
     return el('li', el('b', m ? m[1] : v.id), el('p', m ? m[2] : text));
   }));
   view.append(list, el('h2', { ru: 'Все выпуски с исходниками', en: 'Every release with sources', tr: 'Kaynaklı tüm sürümler' }[lang()]), releases);
