@@ -1,6 +1,5 @@
 // The shell: splash, theme, language, navigation, search, the sky, and the router that loads each page.
-import { $, $$, el, t, tPlain, L, lang, setLang, data, store, toast, achieve, isDark, reduced, rand } from './core.js';
-import { siteJoke, setSiteJoke } from './joketext.js';
+import { $, $$, el, t, L, lang, setLang, data, store, toast, achieve, isDark, reduced, rand } from './core.js';
 import { ACHIEVEMENTS } from './words.js';
 import { startSky, skyMeteorShower } from './world.js';
 import { initEggs } from './eggs.js';
@@ -72,7 +71,7 @@ function markNav() {
   if (best) best.setAttribute('aria-current', 'page');
   else if (h === '#/' || h === '') $('#nav a').setAttribute('aria-current', 'page');
 }
-$$('#lang-seg button').forEach(b => b.addEventListener('click', () => { setLang(b.dataset.lang); renderNav(); route(); jokeChip(); }));
+$$('#lang-seg button').forEach(b => b.addEventListener('click', () => { setLang(b.dataset.lang); renderNav(); route(); }));
 
 const rail = $('#rail');
 $('#menu-btn').addEventListener('click', () => {
@@ -98,7 +97,7 @@ const ROUTES = [
   [/^world$/, 'cworld', 'world'],
   [/^play$/, 'play', 'hub'], [/^play\/(\w+)$/, 'play', 'game'],
   [/^authors$/, 'about', 'authors'], [/^download$/, 'about', 'download'], [/^achievements$/, 'about', 'achievements'],
-  [/^jokes$/, 'home', 'home'],          // 24.12.2026: the joke update's page is gone, old links open the home page
+  [/^(?:april|jokes)$/, 'april', 'april'],   // 26.12.2026: the April 1st mobs; no menu, list or search leads here, only the link
   [/^anymod$/, 'anymod', 'anymod'], [/^bucket$/, 'bucket', 'bucket'], [/^loadstudio$/, 'loadstudio', 'loadstudio'], [/^loadstudio\/edit$/, 'loadstudio', 'edit'],
   [/^void$/, 'about', 'voidPage'], [/^cosmo$/, 'about', 'cosmo'], [/^radio$/, 'radio', 'radio'],
 ];
@@ -213,16 +212,6 @@ addEventListener('keydown', e => {
 });
 
 // ------------------------------------------------------------------ start
-// 3.1.0: a joke language for the whole site (joketext.js); "upside down" turns the page, the button to stop stays upright
-function jokeChip() {
-  $$('.jk-chip').forEach(n => n.remove());
-  const j = siteJoke();
-  document.documentElement.classList.toggle('jk-upside', j === 'upside');
-  if (!j) return;
-  document.body.append(el('button.jk-chip', { type: 'button', onclick: () => setSiteJoke(null) },
-    el('img', { src: 'img/icon/capybara_spawn_egg.png', alt: '' }), tPlain('joke.chip').replace('{name}', tPlain('joke.' + j))));
-}
-jokeChip();
 renderNav();
 route();
 startSky($('#sky'));

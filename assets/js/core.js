@@ -41,22 +41,16 @@ export function L(obj) {
   if (obj == null) return '';
   if (typeof obj === 'string') return obj;
   const l = lang();
-  return jokeFx(obj[l] ?? obj.en ?? obj.ru ?? Object.values(obj)[0] ?? '', l);
+  return obj[l] ?? obj.en ?? obj.ru ?? Object.values(obj)[0] ?? '';
 }
 
 import { WORDS } from './words.js';
-import { jokeFx } from './joketext.js';
-/** A word of the interface; {name} places are filled from vars. In a joke language (3.1.0) it is passed through it. */
+/** A word of the interface; {name} places are filled from vars. */
 export function t(key, vars) {
   const w = WORDS[key];
   let s = w ? (w[lang()] ?? w.en ?? w.ru) : key;
   if (vars) s = s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
-  return w ? jokeFx(s, lang()) : s;
-}
-/** The same word without the joke language (the button that turns it off must stay readable). */
-export function tPlain(key) {
-  const w = WORDS[key];
-  return w ? (w[lang()] ?? w.en ?? w.ru) : key;
+  return s;
 }
 export function plural(n, forms) {
   // forms: {ru: [one, few, many], en: [one, many], tr: [one]}

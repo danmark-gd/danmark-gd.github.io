@@ -28,11 +28,8 @@ export const WORDS = {
   'nav.workshop': W('3D-мастерская', '3D workshop', '3D atölye'), 'nav.ai': W('ИИ мобов', 'Mob AI lab', 'Yaratık YZ laboratuvarı'),
   'nav.launcher': W('Лаунчер 26.4', 'Launcher 26.4', 'Başlatıcı 26.4'),
   'nav.world': W('Космический мир', 'Cosmic World', 'Kozmik Dünya'),
-  'nav.games': W('Игры и инструменты', 'Games and tools', 'Oyunlar ve araçlar'), 'nav.jokes': W('Шуточное обновление', 'Joke update', 'Şaka güncellemesi'),
-  'joke.chip': W('Шуточный язык сайта: {name}. Выключить', 'The site\'s joke language: {name}. Turn off', 'Sitenin şaka dili: {name}. Kapat'),
-  'joke.baboon': W('бабуинский', 'Baboon', 'Babunca'), 'joke.uwu': W('uwu', 'uwu', 'uwu'), 'joke.backwards': W('задом наперёд', 'backwards', 'tersten'),
-  'joke.caps': W('КАПС', 'CAPS', 'BÜYÜK HARF'), 'joke.pirate': W('пиратский', 'pirate', 'korsanca'), 'joke.upside': W('вверх ногами', 'upside down', 'baş aşağı'),
-  'joke.runes': W('руны', 'runes', 'runlar'), 'nav.about': W('О моде', 'About', 'Hakkında'),
+  'nav.games': W('Игры и инструменты', 'Games and tools', 'Oyunlar ve araçlar'),
+  'nav.about': W('О моде', 'About', 'Hakkında'),
   'nav.authors': W('Авторы', 'Authors', 'Yapımcılar'), 'nav.download': W('Скачать', 'Download', 'İndir'),
   'nav.achievements': W('Достижения сайта', 'Site achievements', 'Site başarımları'),
 
@@ -165,8 +162,6 @@ export const ACHIEVEMENTS = [
   { id: 'collector', icon: 'img/icon/bunker_chest.png', name: W('Коллекционер', 'Collector', 'Koleksiyoncu'), desc: W('Добавить 5 предметов в избранное', 'Add 5 items to favourites', 'Favorilere 5 eşya ekle') },
   { id: 'artist', icon: 'img/icon/photo_camera.png', name: W('Художник', 'Artist', 'Sanatçı'), desc: W('Нарисовать свой предмет', 'Draw your own item', 'Kendi eşyanı çiz') },
   { id: 'night', icon: 'img/icon/sleepy_moon_block.png', name: W('Сова', 'Night owl', 'Gece kuşu'), desc: W('Включить ночную тему', 'Switch on the night theme', 'Gece temasını aç') },
-  { id: 'jackpot', icon: 'img/icon/capybara_spawn_egg.png', name: W('Джекпот', 'Jackpot', 'Büyük ikramiye'), desc: W('Дёрнуть рычаг казино мира', 'Pull the lever of the world casino', 'Dünya kumarhanesinin kolunu çek') },
-  { id: 'rather', icon: 'img/icon/raised_eyebrow.png', name: W('Что выберешь?', 'Would you rather?', 'Hangisini seçersin?'), desc: W('Ответить на 10 шуточных вопросов', 'Answer 10 joke questions', '10 şaka sorusunu cevapla') },
   // hidden ones: their names show only once found
   { id: 'h_starfall', hidden: true, icon: 'img/icon/starfall_signal.png', name: W('Звездопад', 'Starfall', 'Yıldız yağmuru'), desc: W('Вызвать звездопад', 'Call a star shower', 'Yıldız yağmuru çağır') },
   { id: 'h_cosmo', hidden: true, icon: 'img/icon/communicator.png', name: W('Я слышу, Космо', 'I hear you, Cosmo', 'Seni duyuyorum, Cosmo'), desc: W('Ответить станции Морзе', 'Answer the Morse station', 'Mors istasyonuna cevap ver') },

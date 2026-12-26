@@ -2,8 +2,7 @@
 import { el, t, L, lang, data, achieve, store, reduced } from '../core.js';
 
 const ORDER = ['titan_golem', 'little_titan', 'meteor_thrower', 'radioactive_zombie', 'irradiated_brute', 'wastes_stalker', 'frost_skeleton',
-  'radioactive_creeper', 'radioactive_spider', 'radioactive_rat', 'glowhorn', 'temple_guardian', 'void_tyrant', 'enderlord', 'infected_drowned',
-  'spinning_cat', 'knife_duck', 'capybara', 'eyebrow_rock'];  // 3.1.0: the joke update's meme creatures
+  'radioactive_creeper', 'radioactive_spider', 'radioactive_rat', 'glowhorn', 'temple_guardian', 'void_tyrant', 'enderlord', 'infected_drowned'];
 const ANIMS = ['none', 'idle', 'walk', 'run', 'attack', 'dance', 'jump', 'sleep'];
 const BGS = { studio: null, wastes: [0x2a1a4a, 0x9be04f], night: [0x0d0a20, 0x5fb8f0], day: [0xbfe3ff, 0x6fb422] };
 
@@ -13,7 +12,7 @@ export async function workshop(view, id) {
   view.classList.add('wide');
   const mods = await import('../mc3d.js');
   const { THREE, stage, loadModel, buildCreature, MOODS, POSES, move } = mods;
-  let cur = ORDER.includes(id) ? id : store.get('ws.mob', 'titan_golem');
+  let cur = [id, store.get('ws.mob', '')].find(m => ORDER.includes(m)) || 'titan_golem';
   view.append(el('h1', t('ws.title')), el('p.lead', t('ws.lead')));
   const list = el('div.mob-list', { role: 'listbox', 'aria-label': t('nav.mobs') });
   const canvas = el('canvas', { 'aria-label': '3D', role: 'img' });
@@ -49,7 +48,7 @@ export async function workshop(view, id) {
     mob = await buildCreature(model);
     st.scene.add(mob.root);
     const h = mob.height();
-    // 3.1.0: wide, low creatures (the capybara, the rock) are framed by their width too, not only by their height
+    // wide, low creatures are framed by their width too, not only by their height
     const size = new THREE.Box3().setFromObject(mob.root).getSize(new THREE.Vector3());
     const tv = Math.tan(st.camera.fov * Math.PI / 360), th = tv * Math.max(0.3, st.camera.aspect || 1);
     const dist = Math.max((h * 1.3 / 2) / tv, (Math.max(size.x, size.z) * 1.2 / 2) / th) + h * 0.3;

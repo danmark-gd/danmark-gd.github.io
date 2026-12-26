@@ -124,7 +124,7 @@ export async function item(view, id) {
   const d = await data('items');
   const ident = 'cosmiccannon:' + id;
   const it = d.items[ident];
-  if (!it) return notFound(view);
+  if (!it) return aprilOr(view, 'items', 'cosmiccannon:' + id);
   const n = remember(id);
   if (n >= 30) achieve('explorer');
   const names = LANGS_OTHER().map(l => it.name[l]).filter(Boolean);
@@ -202,7 +202,7 @@ export async function mobs(view) {
 export async function mob(view, id) {
   const w = await data('world');
   const m = w.mobs[id];
-  if (!m) return notFound(view);
+  if (!m) return aprilOr(view, 'mobs', id);
   remember('mob_' + id);
   view.append(el('div.crumbs', el('a', { href: '#/mobs' }, t('nav.mobs'))),
     el('div.hero-item', el('div.slot.big', m.egg ? el('img', { src: `img/icon/${m.egg.slice(13)}.png`, alt: '' }) : null),
@@ -327,6 +327,12 @@ function jumpToHash() {
   if (id) setTimeout(() => { const n = document.getElementById(id); if (n) { n.scrollIntoView({ block: 'center' }); n.style.outline = '2px solid var(--gold-bright)'; } }, 60);
 }
 
+// an old link to an April 1st creature or thing opens their hidden page; anything else is not found
+async function aprilOr(view, kind, id) {
+  const A = await data('april').catch(() => null);
+  if (A && A[kind][id]) { location.replace('#/april'); return null; }
+  return notFound(view);
+}
 export function notFound(view) {
   view.append(el('h1', '404'), el('p.lead', t('notfound')), el('a.btn', { href: '#/' }, t('nav.home')));
 }
