@@ -35,8 +35,8 @@ main() {
 			sum=b886cff15f6630864cc35950b3b3bcf1b9950f23e418599fb8043ae877e15529 ;;
 		min) branch=min-3.1 name=cosmic-cannon-titanchik-brain-min-3.1.0.jar parts=8 total=658485492 need=3.3.0
 			sum=b71138866e67249a03893995e15346cf44bc2dd76368045d5fb90ce67a5563e6 ;;
-		medium) branch=medium name=cosmic-cannon-titanchik-brain-medium-3.0.0.jar parts=16 total=1327099735 need=3.3.0
-			sum=4ec5db36a7816443d2db84b02e7f266ebce5e3d16d5357b3e4610c17a252b570 ;;
+		medium) branch=medium-3.1 name=cosmic-cannon-titanchik-brain-medium-3.1.0.jar parts=16 total=1327105268 need=3.3.0
+			sum=028f884ccc9c63618386339301429d86689034eb3620f57edd9c1d10c659f9e1 ;;
 		extra) branch=extra-3.4 name=cosmic-cannon-titanchik-brain-extra-3.4.1.jar parts=38 total=3172319618 need=3.4.0
 			sum=3670a707e76d2e309f7072cff56c79fbff1957100cbe9e2e6e46454754dc28ec ;;
 		*) say "Не знаю размера «${want}». Есть: tiny, min, medium, extra." "There is no size \"${want}\". There are: tiny, min, medium, extra."; exit 1 ;;

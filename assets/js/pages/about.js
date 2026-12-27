@@ -106,7 +106,7 @@ export async function download(view) {
 
 // the sizes of the brain: the branch on GitHub, the word for the command, the names, gigabytes
 const BRAINS = [['tiny-3.1', 'tiny', 'Тайни', 'Tiny', 'Minik', '0,5'], ['min-3.1', 'min', 'Минимум', 'Minimum', 'Minimum', '0,7'],
-  ['medium', 'medium', 'Медиум', 'Medium', 'Orta', '1,3'], ['extra-3.4', 'extra', 'Экстра', 'Extra', 'Ekstra', '3,0']];
+  ['medium-3.1', 'medium', 'Медиум', 'Medium', 'Orta', '1,3'], ['extra-3.4', 'extra', 'Экстра', 'Extra', 'Ekstra', '3,0']];
 
 // 3.4.3: one command that downloads the brain and connects it to the game (brain.sh and brain.ps1 at the root of the site)
 function brainCommand() {

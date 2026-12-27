@@ -21,7 +21,7 @@ param([string]$Size = 'auto', [string]$Folder = '')
 	$all = @{
 		'tiny'   = @('tiny-3.1', 'cosmic-cannon-titanchik-brain-tiny-3.1.0.jar', 7, 530493678, '3.3.0', 'b886cff15f6630864cc35950b3b3bcf1b9950f23e418599fb8043ae877e15529')
 		'min'    = @('min-3.1', 'cosmic-cannon-titanchik-brain-min-3.1.0.jar', 8, 658485492, '3.3.0', 'b71138866e67249a03893995e15346cf44bc2dd76368045d5fb90ce67a5563e6')
-		'medium' = @('medium', 'cosmic-cannon-titanchik-brain-medium-3.0.0.jar', 16, 1327099735, '3.3.0', '4ec5db36a7816443d2db84b02e7f266ebce5e3d16d5357b3e4610c17a252b570')
+		'medium' = @('medium-3.1', 'cosmic-cannon-titanchik-brain-medium-3.1.0.jar', 16, 1327105268, '3.3.0', '028f884ccc9c63618386339301429d86689034eb3620f57edd9c1d10c659f9e1')
 		'extra'  = @('extra-3.4', 'cosmic-cannon-titanchik-brain-extra-3.4.1.jar', 38, 3172319618, '3.4.0', '3670a707e76d2e309f7072cff56c79fbff1957100cbe9e2e6e46454754dc28ec')
 	}
 	function Length([string]$path) { if (Test-Path -LiteralPath $path -PathType Leaf) { return (Get-Item -LiteralPath $path).Length } return [long]0 }

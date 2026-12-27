@@ -23,12 +23,17 @@ class Echo {
     this.rules = {};
     for (const [lang, list] of Object.entries(rules)) this.rules[lang] = list.map(([after, on, sure, says]) => ({ after: after && compile(after), on: on && compile(on), sure, says }));
     this.lately = [];
+    this.her = false;
   }
-  /** about: beginnings of words one of which a tale should have; found.is: whether one had. */
+  /** Listens how the player speaks of themselves ("я нашла"), and says "Долго делал[а]?" accordingly. */
+  hears(q) { if (this.HER.test(q)) this.her = true; else if (this.HIM.test(q)) this.her = false; }
+  forms(s) { return s.includes('[') ? s.replace(this.FORMS, (_, a, b) => (this.her ? b ?? a : b !== undefined ? a : '')) : s; }
+  /** about: beginnings of words one of which a tale should have; found.is: 1 when one had, 2 when he told all of those lately. */
   say(message, lang, his = '', about = [], found = {}) {
     const all = this.rules[lang];
     if (!all) return null;
-    const m = strip(message).replace(/^(?:титанчик|titanchik)[,!\s]+|[,\s]+(?:титанчик|titanchik)(?!\p{L})/giu, '');
+    let m = strip(message).replace(/^(?:титанчик|titanchik)[,!\s]+|[,\s]+(?:титанчик|titanchik)(?!\p{L})/giu, '');
+    if (lang === 'tr') m = m.replace(/[ıİşŞğĞüÜöÖçÇâÂîÎ]/g, c => 'iisSgGuUoOcCaAiI'['ıİşŞğĞüÜöÖçÇâÂîÎ'.indexOf(c)]);
     for (const r of all) {
       if (r.after && !r.after.test(his)) continue;
       const t = r.on ? r.on.exec(m) : null;
@@ -40,12 +45,16 @@ class Echo {
       if (!can.length) continue;
       if (about.length) {
         const w = new RegExp('(?<!\\p{L})(?:' + about.map(a => a.replace(/[^\p{L}\d]/gu, '\\$&') + '\\p{L}{0,' + (a.length < 4 ? 2 : 5) + '}').join('|') + ')(?!\\p{L})', 'iu'), has = can.filter(s => w.test(s));
-        found.is = has.length > 0;
-        if (has.length) can = has;
+        if (has.length) {
+          const left = has.some(s => !this.lately.includes(s)), other = can.some(s => !this.lately.includes(s));
+          found.is = left || !other ? 1 : 2;
+          if (left || !other) can = has;
+        }
       }
       const fresh = can.filter(s => !this.lately.includes(s));
       let s = any(fresh.length ? fresh : can);
       this.lately = this.lately.filter(o => o !== s).concat(s).slice(-24);
+      s = this.forms(s);
       if (x) s = s.replaceAll('{x}', x).replaceAll('{X}', big(x));
       if (p) s = s.replaceAll('{p}', p.toLowerCase()).replaceAll('{P}', big(p));
       return { text: s.replaceAll('{his}', his), sure: r.sure };
@@ -57,9 +66,12 @@ class Echo {
 export class Titanchik {
   constructor(kb, t) {
     this.book = new Book(kb);
+    this.says = new Map();                                    // a fact as a sentence of his own (TitanBook.sentence)
+    for (const f of kb.facts) if (f.say) { this.says.set(f.lang + f.text, f.say); if (f.say_de) this.says.set('de' + f.text, f.say_de); }
     this.t = t;
     this.re = {};
     this.echo = new Echo(t.echo);
+    for (const n of ['HER', 'HIM', 'FORMS']) this.echo[n] = compile(t.static['TitanEcho.' + n], n === 'FORMS' ? 'g' : '');
     this.riddles = {}; this.groups = {}; this.jokes = {}; this.talks = {};
     this.toldRiddles = new Set(); this.toldJokes = new Set(); this.notes = [];
     let lang = 'ru', cur = null;
@@ -145,10 +157,12 @@ export class Titanchik {
   bored(q) { return this.is('TitanTalk.BORED', q) && !this.is('TitanTalk.ABOUT_HIM', q); }
   answers(his, message) { return his.trim().replace(/[\s):=xXDp;(]+$/, '').endsWith('?') && message.length < 120 && !this.is('TitanTalk.WANTS', message); }
   follows(q) { return q.length < 50 && this.is('TitanTalk.FOLLOWS', q) && !this.is('TitanTalk.ABOUT_HIM', q) && !new RegExp(`${EDGE}(?:ты|you|du)${EDGE}`, 'iu').test(q); }
+  wonders(q) { q = q.trim(); return q.length > 6 && (q.endsWith('?') || this.is('TitanTalk.WONDERS', q)) && !this.is('TitanTalk.HOW_TO', q); }
   kind(question, facts, before) {
     const q = question.trim(), told = this.is('TitanTalk.TOLD', q), wish = this.is('TitanTalk.WISH', q);
     if (['STORY', 'LONG_STORY', 'IDEA'].includes(before) && q.length < 60 && this.is('TitanTalk.MORE', q)) return before;
     if (this.is('TitanMood.JOKE', q) || before === 'JOKE' && q.length < 40 && this.is('TitanTalk.ANOTHER', q)) return 'JOKE';
+    if (this.is('TitanTalk.WHO', q)) return facts ? 'FACTS' : 'CHAT';
     if (this.is('TitanTalk.STORY', q) && !this.is('TitanTalk.MOD_HISTORY', q) && (!told || wish)) return this.is('TitanTalk.LONG', q) ? 'LONG_STORY' : 'STORY';
     if (this.is('TitanTalk.IDEA', q) && (!told || wish || q.endsWith('?'))) return 'IDEA';
     return facts ? 'FACTS' : 'CHAT';
@@ -173,9 +187,15 @@ export class Titanchik {
       const thing = question.replace(this.R('TitanChat.NEED'), ' ').trim();
       if (this.sight(thing, lang).names > 0.99) { asks = Math.max(asks, 0.7); question = (lang === 'ru' ? 'рецепт ' : 'recipe ') + thing; }
     }
+    // "где живут кенгуру?" is no question about shulkers, though they live somewhere too
+    if (asks >= 0.42 && !(before === 'FACTS' && last && this.follows(question)) && question && this.wonders(question) && (!b.intent(question) || this.is('TitanTalk.WHO_DID', question))) {
+      const S = b.shelves[lang === 'ru' ? 'ru' : 'en'], follows = before === 'CHAT' && last && this.follows(question) && this.wonders(last[0]);
+      if (follows || this.is('TitanTalk.WHO_DID', question) || this.is('TitanTalk.WORLD', question)
+        || lang !== 'de' && this.sight(question, lang).names === 0 && b.stems(question, lang).some(s => s.length > 3 && !S.vocab.some(v => Book.same(s, v)))) asks = 0.1;
+    }
     const play = this.riddle(question, lang, history, asks);
     if (play) return { question, lang, facts: [], kind: 'CHAT', honest: play };
-    const count = this.care(question, lang) || this.count(question, lang);
+    const count = this.care(question, lang) || this.count(question, lang) || this.grownUps(question, lang);
     if (count) return { question, lang, facts: [], kind: 'CHAT', honest: count };
     const on = !!last && (!before || before === 'FACTS') && this.is('TitanTalk.GOES_ON', question);
     let facts = [];
@@ -274,8 +294,8 @@ export class Titanchik {
     let best = null, most = 0.74;
     for (const g of this.groups[lang] || []) for (const f of g.forms) { const k = this.alike(f, q); if (k > most) { most = k; best = g; } }
     if (!best) return null;
-    const fresh = best.answers.filter(a => !history.some(t => t[1] === a));
-    return fresh.length ? any(fresh) : best.answers.length === 1 ? this.text('TitanPlay.TWICE')[li(lang)] + best.answers[0] : null;
+    const forms = a => this.echo.forms(a), fresh = best.answers.filter(a => !history.some(t => t[1] === forms(a)));
+    return fresh.length ? forms(any(fresh)) : best.answers.length === 1 ? this.text('TitanPlay.TWICE')[li(lang)] + forms(best.answers[0]) : null;
   }
   lesson(question, lang, history) {
     const q = open(question), his = history.length ? history[history.length - 1][1] : '';
@@ -311,14 +331,33 @@ export class Titanchik {
       return s && s.sure ? s.text : null;
     }
     const about = question.toLowerCase().split(/[^\p{L}-]+/u).filter(w => w.length > 2 && !this.whole('TitanPlay.NO_PLOT', w)).map(w => (w.length > 5 ? w.slice(0, -2) : w.length === 5 || w.length === 4 && this.is('TitanPlay.VOWEL_END', w) ? w.slice(0, -1) : w)), found = {};
-    const s = this.echo.say(wish[this.is('TitanPlay.POEM', question) ? 2 : 0], lang, '', about, found);
-    return s && s.sure ? (!about.length || found.is || question.length < 14 ? '' : this.text('TitanPlay.OTHER')[li(lang)]) + s.text : null;
+    let s = this.echo.say(wish[this.is('TitanPlay.POEM', question) ? 2 : 0], lang, '', about, found);
+    if (s && s.sure && kind === 'LONG_STORY') {
+      const more = this.echo.say(wish[0], lang, '');
+      if (more && more.sure && more.text !== s.text) s = { text: s.text + '\n\n' + this.text('TitanPlay.TWO')[li(lang)] + more.text, sure: true };
+    }
+    return s && s.sure ? (!about.length || found.is === 1 || question.length < 14 ? '' : this.text(found.is === 2 ? 'TitanPlay.TOLD_THAT' : 'TitanPlay.OTHER')[li(lang)]) + s.text : null;
   }
 
   // ------------------------------------------------------------------ care, sums, what he remembers (TitanGuard, TitanMath)
-  care(q, lang) { return this.is('TitanGuard.CARE', q) && !this.is('TitanGuard.GAME', q) ? this.t.care[li(lang)] : null; }
+  care(q, lang) { return this.is('TitanGuard.CARE', q) && !this.is('TitanGuard.GAME', q) ? this.t.care[this.is('TitanGuard.CARE_TR', q) ? 3 : li(lang)] : null; }
+  /** What a child better asks a grown-up. */
+  grownUps(q, lang) {
+    if (!this.is('TitanGuard.ASKED', q) || this.is('TitanGuard.GAME', q)) return null;
+    const which = ['HARM', 'GROWN', 'BIG'].findIndex(n => this.is('TitanGuard.' + n, q));
+    return which < 0 ? null : this.text('TitanGuard.GROWN_UPS')[li(lang)][which];
+  }
+  /** Numbers as words: "семью восемь", "двадцать пять плюс три". */
+  digits(q) {
+    this.numbers ||= new Map(this.text('TitanMath.NUMBERS'));
+    let any = false;
+    let t = q.split(/(?<=[^\p{L}])|(?=[^\p{L}])/u).map(w => { const d = this.numbers.get(w); any ||= d !== undefined; return d ?? w; }).join('');
+    if (!any) return q;
+    for (let i = 0; i < 2; i++) t = t.replace(/(?<!\d)(\d{1,3})[ -](\d{1,2})(?![\d*])/g, (m, a, b) => { const x = +a, y = +b; return x > 0 && (x % 100 === 0 && y < 100 || x % 10 === 0 && y < 10) && y > 0 ? String(x + y) : m; });
+    return t;
+  }
   count(question, lang) {
-    const q = question.toLowerCase().replace(/умножить на|умножь на|\btimes\b|multiplied by|\bmal\b/g, '*').replace(/разделить на|делить на|поделить на|divided by|geteilt durch/g, '/').replace(/плюс|\bplus\b/g, '+').replace(/минус|\bminus\b/g, '-').trim();
+    const q = this.digits(question.toLowerCase()).replace(/умножить на|умножь на|\btimes\b|multiplied by|\bmal\b/g, '*').replace(/разделить на|делить на|поделить на|divided by|geteilt durch/g, '/').replace(/плюс|\bplus\b/g, '+').replace(/минус|\bminus\b/g, '-').trim();
     const m = this.whole('TitanMath.PLAIN', q);
     if (!m) return null;
     const e = m[1].replace(/,/g, '.').replace(/[x×]/g, '*').replace(/[:÷]/g, '/').replace(/ /g, '');
@@ -398,7 +437,7 @@ export class Titanchik {
     }
     if (this.is('TitanSimple.COMMANDS', question) && this.topic(question, lang).length < 2)
       return this.book.shelves[lang === 'ru' ? 'ru' : 'en'].facts.filter(f => f.kind === 'command').map(f => f.text.replace(this.R('TitanSimple.COMMAND'), '')).join('\n');
-    const before = history.length ? history[history.length - 1][1] : '', said = f => { const m = parse(f), t = m ? this.recipe(m) : this.clean(f); return before.includes(t.length > 60 ? t.slice(0, 60) : t); };
+    const before = history.length ? history[history.length - 1][1] : '', said = f => { const m = parse(f), t = m ? this.recipe(m) : this.says.get(this.book.language(before) + f) || this.clean(f); return before.includes(t.length > 60 ? t.slice(0, 60) : t); };
     let order = [...facts];
     if (!this.book.intent(question)) {
       order = facts.filter(f => !said(f) || this.is('TitanSimple.HIGH', question) && this.is('TitanSimple.HEIGHTS', f));
@@ -430,7 +469,13 @@ export class Titanchik {
       if (!this.holds(order[0], topic, lang)) order = order.map((f, i) => [this.holds(f, topic, lang), i, f]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(x => x[2]);
     }
     let out = '';
+    if (!this.is('TitanSimple.BLOCK', question)) {
+      const f = order.find(f => this.says.has(lang + f));
+      if (f && this.holds(f, topic, lang) >= this.holds(order[0], topic, lang)) order = [f, ...order.filter(x => x !== f)];
+    }
     for (const f of order) {
+      const own = this.says.get(lang + f);
+      if (own && !out) return lang === 'de' ? own : begin + own;
       const m = parse(f), t = m ? this.recipe(m) : this.clean(f), w = new Set(words(t)), o = new Set(words(out));
       if (out && (out.length + t.length > LONG || m || [...w].filter(x => o.has(x)).length > w.size * 0.6 || this.holds(f, topic, lang) * 2 < topic.length)) continue;
       out += (out ? '\n\n' : '') + (t.length > LONG + 120 ? this.cut(t, LONG) : t);
@@ -443,6 +488,7 @@ export class Titanchik {
   /** His answer: { text, kind, facts, lang }. history: [[question, answer], ...]; before: the kind of his last answer. */
   answer(asked, history = [], before = null) {
     history = history.slice(-3);
+    this.echo.hears(asked);
     const o = this.look(asked, history, before), { question, lang } = o, chat = text => ({ text, kind: 'CHAT', facts: [], lang });
     if (o.honest) return { text: o.honest, kind: o.kind, facts: [], lang };
     const own = this.ready(asked, lang);
@@ -455,6 +501,7 @@ export class Titanchik {
     if (o.kind === 'FACTS') return { ...facts, text: this.tell(question, lang, o.facts, history) };
     const made = o.kind.endsWith('STORY') || o.kind === 'IDEA' ? this.made(question, lang, o.kind) : null;
     if (made) return { text: made, kind: o.kind, facts: [], lang };
+    if (o.kind === 'CHAT' && !o.unsure && this.wonders(question)) { const a = this.text('TitanTalk.NO_SUCH')[li(lang)]; return chat(a[(history.length + question.length) % a.length]); }
     const s = this.echo.say(question, lang, history.length ? history[history.length - 1][1] : '');
     return { text: s ? s.text : this.unknown(lang, history.length + question.length), kind: o.kind, facts: [], lang };
   }
