@@ -78,7 +78,10 @@ export const WORDS = {
 
   // Titanchik
   'titan.title': W('Титанчик', 'Titanchik', 'Titançik'),
-  'titan.lead': W('Маленький титан-помощник из мода. Здесь можно поговорить со всеми версиями его мозга.', 'The mod\'s little titan helper. Talk to every version of his brain here.', 'Modun küçük titan yardımcısı. Burada beyninin tüm sürümleriyle konuşabilirsin.'),
+  'titan.lead': W('Маленький титан-помощник из мода. Здесь он болтает, шутит и отвечает так же, как в моде 3.6.1 без мозга. А ещё можно поговорить со старыми мозгами.', 'The mod\'s little titan helper. Here he chats, jokes and answers just as in the mod 3.6.1 without a brain. You can talk to his older brains, too.', 'Modun küçük titan yardımcısı. Burada 3.6.1 modunda beyni olmadan konuştuğu gibi konuşur. Eski beyinleriyle de konuşabilirsin.'),
+  'titan.bare': W('Без мозга', 'No brain', 'Beyin yok'),
+  'titan.v36': W('Мод 3.6.1', 'Mod 3.6.1', 'Mod 3.6.1'),
+  'titan.v.3.6': W('мод 3.6.1: болтает, шутит, знает весь справочник', 'mod 3.6.1: chats, jokes, knows the whole guide', 'mod 3.6.1: sohbet eder, şaka yapar, rehberi bilir'),
   'titan.honest': W('Честно: на сайте нет нейросети — она весит от 500 МБ до 1,3 ГБ и работает в игре. Здесь Титанчик ищет ответ в своей книге фактов (той же, что в игре, у каждой версии своя) и в своих выученных фразах.',
     'Honestly: there is no neural network on the site; it weighs 500 MB to 1.3 GB and runs in the game. Here Titanchik looks for the answer in his book of facts (the same as in the game, each version its own) and in the phrases he learned.',
     'Açıkçası: sitede sinir ağı yok; 500 MB ile 1,3 GB arası tutuyor ve oyunda çalışıyor. Burada Titançik cevabı bilgi kitabında (oyundakiyle aynı, her sürümün kendi kitabı) ve öğrendiği cümlelerde arıyor.'),
@@ -95,7 +98,7 @@ export const WORDS = {
   'titan.none': W('Не знаю такого. Спроси про руды, рецепты, биомы или титанов Cosmic Cannon.', 'I do not know that. Ask about the ores, recipes, biomes or titans of Cosmic Cannon.', 'Bunu bilmiyorum. Cosmic Cannon\'un cevherleri, tarifleri, biyomları ya da titanları hakkında sor.'),
   'titan.fact': W('Вот что в моей книге:', 'Here is what my book says:', 'Kitabımda şunlar yazıyor:'),
   'titan.how': W('Как он устроен', 'How he works', 'Nasıl çalışır'),
-  'titan.chips': W('хочу построить базу|где искать лунный камень?|как приручить титана?|что нового?|расскажи шутку|)', 'i want to build a base|where is moonstone?|how do i tame a titan?|what is new?|tell me a joke|:)', 'bir üs kurmak istiyorum|ay taşı nerede?|titan nasıl evcilleştirilir?|yenilikler neler?|bir şaka anlat|:)'),
+  'titan.chips': W('как дела?|расскажи шутку|мне скучно|где искать лунный камень?|как сделать сани?|расскажи сказку|что нового?', 'how are you?|tell me a joke|i am bored|where is moonstone?|how do i make a sledge?|tell me a story|what is new?', 'bir üs kurmak istiyorum|ay taşı nerede?|titan nasıl evcilleştirilir?|yenilikler neler?|bir şaka anlat|:)'),
   'titan.chatter.start': W('Ты меня почти уговорил… и теперь я буду говорить. Всегда. Удали чат, если устанешь.', 'You almost talked me into it… and now I will talk. Forever. Delete the chat if you get tired.', 'Neredeyse ikna ettin… ve şimdi konuşacağım. Sonsuza kadar. Yorulursan sohbeti sil.'),
 
   // workshop

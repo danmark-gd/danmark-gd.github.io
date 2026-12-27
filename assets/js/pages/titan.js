@@ -1,11 +1,19 @@
-// Titanchik on the site: every version of his brain answers from its own book of facts and its learned phrases.
+// Titanchik on the site: every version of his brain answers from its own book of facts and its learned phrases; since 27.12.2026 also
+// the Titanchik of the mod 3.6.1 without a brain, who talks by the same rules as in the game (talk36.js).
 import { $, el, t, L, lang, data, store, achieve, count, pick, reduced } from '../core.js';
 import { Book, words } from '../book.js';
 import { found } from '../eggs.js';
 
-const VERSIONS = ['1.0', '1.1', '1.2', '2.0'];
+const BARE = '3.6', VERSIONS = [BARE, '2.0', '1.2', '1.1', '1.0'];
 const books = {};
+let talker = null;
+/** The Titanchik without a brain, as in the mod. */
+function bare() {
+  return talker || (talker = Promise.all([import('../talk36.js'), fetch('data/kb/kb_2.0.json').then(r => r.json()), fetch('data/talk36.json').then(r => r.json())])
+    .then(([m, kb, t36]) => { const x = new m.Titanchik(kb, t36); x.notes = store.get('titan.notes', []); return x; }).catch(e => { talker = null; throw e; }));
+}
 async function book(v) {
+  if (v === BARE) return (await bare()).book;
   if (!books[v]) books[v] = fetch(`data/kb/kb_${v}.json`).then(r => r.json()).then(kb => new Book(kb));
   return books[v];
 }
@@ -131,7 +139,7 @@ function followUp(q, last) {
 export async function chat(view) {
   const talk = await data('titan');
   view.classList.add('wide');
-  let version = store.get('titan.v', '2.0');
+  let version = store.get('titan.v36', BARE);
   let thoughts = store.get('titan.thoughts', false);
   let log = store.get('titan.log', []);
   let codeTries = 0, chatterTimer = 0, chatterN = 0, lastSubject = '';
@@ -177,23 +185,39 @@ export async function chat(view) {
     }
   });
   function drawVersions() {
-    vbtns.replaceChildren(...VERSIONS.map(v => el('button', { 'aria-pressed': String(v === version), onclick: () => { version = v; store.set('titan.v', v); drawVersions(); achieveBrains(v); } },
-      el('b', t('titan.version', { v })), el('span', t('titan.v.' + v)))));
+    vbtns.replaceChildren(...VERSIONS.map(v => el('button', { 'aria-pressed': String(v === version), onclick: () => { version = v; store.set('titan.v36', v); drawVersions(); achieveBrains(v); } },
+      el('b', v === BARE ? t('titan.bare') : t('titan.version', { v })), el('span', t('titan.v.' + v)))));
   }
   const asked = new Set(store.get('titan.asked', []));
   function achieveBrains(v) { asked.add(v); store.set('titan.asked', [...asked]); if (asked.size >= 4) achieve('all_brains'); }
   function draw() {
     logBox.replaceChildren(...log.map(m => {
       const who = m.sys ? null : m.me ? (lang() === 'en' ? 'You' : lang() === 'tr' ? 'Sen' : 'Ты') : (lang() === 'en' ? 'Titanchik' : lang() === 'tr' ? 'Titançik' : 'Титанчик');
-      const box = el('div.msg.' + (m.sys ? 'sys' : m.me ? 'me' : 'him'), who ? el('span.who', `<${who}${!m.me && m.v ? ' ' + m.v : ''}> `) : null, m.text);
-      if (!m.me && thoughts && m.facts && m.facts.length) box.append(el('ul.facts', el('li', t('titan.facts')), m.facts.map(f => el('li', `${f.score.toFixed(1)} · ${f.text.slice(0, 160)}${f.text.length > 160 ? '…' : ''}`))));
+      const box = el('div.msg.' + (m.sys ? 'sys' : m.me ? 'me' : 'him'), who ? el('span.who', `<${who}${!m.me && m.v && m.v !== BARE ? ' ' + m.v : ''}> `) : null, m.text);
+      if (!m.me && thoughts && m.facts && m.facts.length) box.append(el('ul.facts', el('li', t('titan.facts')), m.facts.map(f => el('li', `${f.score ? f.score.toFixed(1) + ' · ' : ''}${f.text.slice(0, 160)}${f.text.length > 160 ? '…' : ''}`))));
       return box;
     }));
     logBox.scrollTop = logBox.scrollHeight;
   }
   function push(m) { log.push(m); log = log.slice(-80); store.set('titan.log', log.filter(x => !x.chatter && typeof x.text === 'string').slice(-60)); draw(); }
 
+  /** The mod's own talk without a brain: it looks at the last three turns, as in the game. */
+  async function answerBare(msg) {
+    const emo = emoKind(msg, talk);
+    if (emo) return { text: pick((talk.emotes.answers[lang()] || talk.emotes.answers.en)[emo]), mood: EMO_MOOD[emo] ?? 2, facts: [], cat: 'emote', kind: 'CHAT' };
+    const x = await bare(), hist = [];
+    let kind = null;
+    for (let i = 0; i < log.length; i++) {
+      const him = log[i + 1];
+      if (log[i].me && him && !him.me && !him.sys && him.v === BARE && typeof him.text === 'string') { hist.push([log[i].text, him.text]); kind = him.kind || null; }
+    }
+    const a = x.answer(msg, hist, kind);
+    store.set('titan.notes', x.notes);
+    const code = x.t.nocode.includes(a.text);
+    return { text: a.text, mood: code ? 1 : a.kind === 'FACTS' ? 0 : 2, facts: a.facts.map(text => ({ score: 0, text })), cat: code ? 'code' : a.kind, kind: a.kind };
+  }
   async function answer(msg, v) {
+    if (v === BARE) return answerBare(msg);
     const lg = (await book(v)).language(msg);
     const tl = lg === 'de' ? 'de' : lg;
     const groups = talk.talk.filter(g => g.lang === tl && (v === '2.0' || g.from === '1.0'));
@@ -242,7 +266,7 @@ export async function chat(view) {
     const a = await answer(msg, version);
     await new Promise(r => setTimeout(r, reduced() ? 0 : 350 + Math.min(900, a.text.length * 4)));
     typing.remove();
-    push({ me: false, text: a.text, v: version, facts: a.facts });
+    push({ me: false, text: a.text, v: version, facts: a.facts, kind: a.kind });
     setMood(a.mood);
     // three requests for the code in one chat: he gives in and gives no code, he just never stops talking
     if (a.cat === 'code' && ++codeTries >= 3) startChatter();
@@ -253,7 +277,7 @@ export async function chat(view) {
     if (!msg || chatterTimer) return;
     input.value = '';
     push({ me: true, text: msg });
-    for (const v of VERSIONS) { const a = await answer(msg, v); push({ me: false, text: a.text, v, facts: a.facts }); achieveBrains(v); }
+    for (const v of VERSIONS) { const a = await answer(msg, v); push({ me: false, text: a.text, v, facts: a.facts, kind: a.kind }); achieveBrains(v); }
   }
 
   // ---------------------------------------------------------------- the trap: push for the code three times
@@ -307,7 +331,7 @@ export async function chat(view) {
   })();
 
   drawVersions();
-  if (!log.length) log = [{ me: false, text: { ru: 'Привет! Я Титанчик. Спроси меня о Cosmic Cannon.', en: 'Hi! I am Titanchik. Ask me about Cosmic Cannon.', tr: 'Selam! Ben Titançik. Bana Cosmic Cannon\'u sor.' }[lang()], v: version }];
+  if (!log.length) log = [{ me: false, text: { ru: 'Привет! Я Титанчик. Поболтаем? А ещё я знаю шутки, загадки, сказки и всё про Cosmic Cannon.', en: 'Hi! I am Titanchik. Shall we chat? I also know jokes, riddles, tales and all about Cosmic Cannon.', tr: 'Selam! Ben Titançik. Sohbet edelim mi? Fıkra da bilirim, Cosmic Cannon\'u da (en iyi İngilizce ve Rusça).' }[lang()], v: version }];
   draw();
   // the trap outlives the page: he goes on talking until the chat is deleted
   if (store.get('titan.trap', false)) startChatter(); else input.focus({ preventScroll: true });
@@ -320,7 +344,7 @@ export async function how(view) {
   view.append(el('h1', t('titan.how')),
     el('p.lead', { ru: 'В игре Титанчик — нейросеть на твоём компьютере. Перед каждым ответом он ищет факты в своей книге, а нейросеть отвечает, глядя на них. Здесь можно увидеть этот поиск вживую — на настоящей книге.', en: 'In the game Titanchik is a neural network on your computer. Before each answer he looks up facts in his book, and the network answers looking at them. Here you can watch that search live, on the real book.', tr: 'Oyunda Titançik bilgisayarındaki bir sinir ağıdır. Her cevaptan önce kitabında bilgi arar, ağ da onlara bakarak cevap verir. Bu aramayı burada gerçek kitapla canlı izleyebilirsin.' }[lang()]));
   const input = el('input', { type: 'text', value: { ru: 'хочу построить базу', en: 'i want to build a base', tr: 'how do i tame a titan?' }[lang()], 'aria-label': t('titan.ph') });
-  const sel = el('select', VERSIONS.map(v => el('option', { value: v, selected: v === '2.0' || null }, t('titan.version', { v }))));
+  const sel = el('select', VERSIONS.map(v => el('option', { value: v, selected: v === BARE || null }, v === BARE ? t('titan.v36') : t('titan.version', { v }))));
   const out = el('div');
   view.append(el('div.panel', el('div.row', input, sel, el('button.btn.lum.small', { onclick: run }, t('titan.send')))), out);
   async function run() {

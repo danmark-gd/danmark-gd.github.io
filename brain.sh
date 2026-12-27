@@ -31,10 +31,10 @@ main() {
 		say "Памяти в компьютере: ${gb} ГБ. Беру размер: ${want}." "This computer has ${gb} GB of memory. Taking the size: ${want}."
 	fi
 	case "$want" in
-		tiny) branch=tiny name=cosmic-cannon-titanchik-brain-tiny-3.0.0.jar parts=7 total=530488145 need=3.3.0
-			sum=6c7407473512ef8737325f883924c9c26115908ccbe8e4cca0c64e123c9f452e ;;
-		min) branch=min name=cosmic-cannon-titanchik-brain-min-3.0.0.jar parts=8 total=658479959 need=3.3.0
-			sum=cd3490fb41a907bd7d9323677ae10ca46dbdfa63280edad5cbd39612a6c8af5c ;;
+		tiny) branch=tiny-3.1 name=cosmic-cannon-titanchik-brain-tiny-3.1.0.jar parts=7 total=530493678 need=3.3.0
+			sum=b886cff15f6630864cc35950b3b3bcf1b9950f23e418599fb8043ae877e15529 ;;
+		min) branch=min-3.1 name=cosmic-cannon-titanchik-brain-min-3.1.0.jar parts=8 total=658485492 need=3.3.0
+			sum=b71138866e67249a03893995e15346cf44bc2dd76368045d5fb90ce67a5563e6 ;;
 		medium) branch=medium name=cosmic-cannon-titanchik-brain-medium-3.0.0.jar parts=16 total=1327099735 need=3.3.0
 			sum=4ec5db36a7816443d2db84b02e7f266ebce5e3d16d5357b3e4610c17a252b570 ;;
 		extra) branch=extra-3.4 name=cosmic-cannon-titanchik-brain-extra-3.4.1.jar parts=38 total=3172319618 need=3.4.0
@@ -113,6 +113,7 @@ borrow() {
 	} | grep -i "brain-$want-" > "$store/.here" || true
 	while IFS= read -r f; do
 		[ "$f" != "$brain" ] && [ "$(size "$f")" = "$total" ] || continue
+		case "$f" in *"-$want-3.0."*) continue ;; esac                       # the older one may be just as large
 		say "Мозг уже есть на компьютере: ${f}" "The brain is on this computer already: ${f}"
 		say "Проверяю его, скачивать заново не нужно..." "Checking it, nothing to download again..."
 		mend "$f"
@@ -225,6 +226,14 @@ connect() {
 		was="$to/cosmic-cannon-titanchik-brain-extra-3.4.0.jar"
 		if [ "$was" -ef "$brain" ]; then rm -f "$was"; fi                  # a second name of the same file, given by this command
 		for f in "$to"/*brain-extra-3.4.0*; do mend "$f"; done
+	else
+		# 27.12.2026: an older brain of this size would lie beside the new one, and the game might wake the old one. What this command put there
+		# is only a second name of the file in ~/.cosmiccannon/brains: that name goes, the file stays
+		for f in "$to"/cosmic-cannon-titanchik-brain-"$want"-*.jar; do
+			[ -f "$f" ] && [ "$f" != "$to/$name" ] || continue
+			if [ "$f" -ef "$store/$(basename "$f")" ]; then rm -f "$f"
+			else say "  рядом лежит старый мозг $(basename "$f"): удали его, чтобы проснулся новый" "  an older brain lies beside it, $(basename "$f"): delete it so that the new one wakes up"; fi
+		done
 	fi
 	n=$((n + 1))
 	say "Подключил к сборке «$(basename "${1}")» (мод ${v})." "Connected to \"$(basename "${1}")\" (mod ${v})."

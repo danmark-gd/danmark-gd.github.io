@@ -19,8 +19,8 @@ param([string]$Size = 'auto', [string]$Folder = '')
 	$boost = 'cosmic-cannon-titan-boost-1.0.0.jar'
 	$boostSum = '4c0fb0d1cbfdd61d71c8836d5f41defb2fe069500df1cada7fb771e31a1800ea'
 	$all = @{
-		'tiny'   = @('tiny', 'cosmic-cannon-titanchik-brain-tiny-3.0.0.jar', 7, 530488145, '3.3.0', '6c7407473512ef8737325f883924c9c26115908ccbe8e4cca0c64e123c9f452e')
-		'min'    = @('min', 'cosmic-cannon-titanchik-brain-min-3.0.0.jar', 8, 658479959, '3.3.0', 'cd3490fb41a907bd7d9323677ae10ca46dbdfa63280edad5cbd39612a6c8af5c')
+		'tiny'   = @('tiny-3.1', 'cosmic-cannon-titanchik-brain-tiny-3.1.0.jar', 7, 530493678, '3.3.0', 'b886cff15f6630864cc35950b3b3bcf1b9950f23e418599fb8043ae877e15529')
+		'min'    = @('min-3.1', 'cosmic-cannon-titanchik-brain-min-3.1.0.jar', 8, 658485492, '3.3.0', 'b71138866e67249a03893995e15346cf44bc2dd76368045d5fb90ce67a5563e6')
 		'medium' = @('medium', 'cosmic-cannon-titanchik-brain-medium-3.0.0.jar', 16, 1327099735, '3.3.0', '4ec5db36a7816443d2db84b02e7f266ebce5e3d16d5357b3e4610c17a252b570')
 		'extra'  = @('extra-3.4', 'cosmic-cannon-titanchik-brain-extra-3.4.1.jar', 38, 3172319618, '3.4.0', '3670a707e76d2e309f7072cff56c79fbff1957100cbe9e2e6e46454754dc28ec')
 	}
@@ -95,7 +95,7 @@ param([string]$Size = 'auto', [string]$Folder = '')
 		}
 		foreach ($f in Get-ChildItem -Filter "*brain-$Size-*" -ErrorAction SilentlyContinue) { $here += $f.FullName }
 		foreach ($f in $here) {
-			if ($f -eq $brain -or (Length $f) -ne $total) { continue }
+			if ($f -eq $brain -or (Length $f) -ne $total -or $f -like "*-$Size-3.0.*") { continue }
 			Write-Host "The brain is on this computer already: $f"
 			Write-Host 'Checking it, nothing to download again...'
 			Mend $f
@@ -152,6 +152,16 @@ param([string]$Size = 'auto', [string]$Folder = '')
 			Link $brain $file
 		}
 		if ($Size -eq 'extra') { foreach ($f in Get-ChildItem -LiteralPath $to -Filter '*brain-extra-3.4.0*') { Mend $f.FullName } }
+		else {
+			# an older brain of this size would lie beside the new one, and the game might wake the old one. What this command put there is only a
+			# second name of the file in the store: that name goes, the file stays
+			foreach ($f in Get-ChildItem -LiteralPath $to -Filter "cosmic-cannon-titanchik-brain-$Size-*.jar") {
+				if ($f.Name -eq $name) { continue }
+				$kept = Join-Path $store $f.Name
+				if ($f.LinkType -eq 'HardLink' -and (Length $kept) -eq $f.Length) { Remove-Item -LiteralPath $f.FullName }
+				else { Write-Host "  an older brain lies beside it, $($f.Name): delete it so that the new one wakes up" }
+			}
+		}
 		$n++
 		Write-Host "Connected to ""$short"" (mod $v)."
 		$mods = Join-Path $g 'mods'

@@ -56,7 +56,7 @@ export class Book {
     const t = fold(text);
     let c = 0, l = 0;
     for (const ch of t) { if (cyr(ch)) c++; else if (ch >= 'a' && ch <= 'z') l++; }
-    if (c > l) return 'ru';
+    if (c > l || words(text).filter(w => cyr(w[0])).length >= 2) return 'ru';
     if (/[äöüß]/.test(String(text).toLowerCase())) return 'de';
     const ws = words(text);
     const hits = ws.filter(x => this.deHints.has(x)).length;

@@ -87,9 +87,9 @@ export async function download(view) {
       step('При обновлении сначала удали старый jar Cosmic Cannon, чтобы в папке был только один.', 'When updating, first remove the old Cosmic Cannon jar so that there is only one in the folder.', 'Güncellerken önce eski Cosmic Cannon jar dosyasını sil; klasörde yalnızca bir tane olsun.'),
       step('Запусти игру. На сервере мод нужен и серверу, и каждому игроку.', 'Start the game. On a server, the server and every player need the mod.', 'Oyunu başlat. Sunucuda modu hem sunucu hem her oyuncu kurmalı.')),
     el('h2', S('Мозг Титанчика', 'Titanchik\'s brain', 'Titançik\'in beyni')),
-    el('p', S('Титанчик — маленький титан-нейросеть внутри мода. Его мозг лежит отдельно, на GitHub, и бывает разных размеров. Без мозга Титанчик спит, но подсчёты и подсказки на экране работают.',
-      'Titanchik is the little neural-network titan inside the mod. His brain lives separately, on GitHub, in several sizes. Without a brain he sleeps, but the sums and hints on the screen work.',
-      'Titançik modun içindeki küçük sinir ağı titanıdır. Beyni ayrı, GitHub\'da durur ve birkaç boyu vardır. Beyinsiz uyur ama hesaplar ve ekrandaki ipuçları çalışır.')),
+    el('p', S('Титанчик — маленький титан-нейросеть внутри мода. С мода 3.6.1 он разговаривает и без мозга: отвечает по справочнику, шутит и болтает. С мозгом он понимает больше и придумывает сам. Мозг лежит отдельно, на GitHub, и бывает разных размеров.',
+      'Titanchik is the little neural-network titan inside the mod. Since the mod 3.6.1 he talks without a brain, too: he answers by the guide, jokes and chats. With a brain he understands more and makes things up himself. The brain lives separately, on GitHub, in several sizes.',
+      'Titançik modun içindeki küçük sinir ağı titanıdır. 3.6.1 modundan beri beyni olmadan da konuşur: rehbere göre cevap verir, şaka yapar ve sohbet eder. Beyinle daha çok anlar ve kendisi uydurur. Beyni ayrı, GitHub\'da durur ve birkaç boyu vardır.')),
     brainCommand(),
     el('div.panel', el('h3', { style: { marginTop: 0 } }, S('Или закинь мозг прямо в игру', 'Or throw the brain straight into the game', 'Ya da beyni doğrudan oyuna at')),
       el('p', S('Скачай zip и перетащи его на окно игры: в главном меню, в паузе или в окне Титанчика (мод 3.4.3 и новее). Распаковывать не нужно. Если Mac распаковал его сам, перетащи папку. Титанчик соберёт мозг и проснётся.',
@@ -105,7 +105,7 @@ export async function download(view) {
 }
 
 // the sizes of the brain: the branch on GitHub, the word for the command, the names, gigabytes
-const BRAINS = [['tiny', 'tiny', 'Тайни', 'Tiny', 'Minik', '0,5'], ['min', 'min', 'Минимум', 'Minimum', 'Minimum', '0,7'],
+const BRAINS = [['tiny-3.1', 'tiny', 'Тайни', 'Tiny', 'Minik', '0,5'], ['min-3.1', 'min', 'Минимум', 'Minimum', 'Minimum', '0,7'],
   ['medium', 'medium', 'Медиум', 'Medium', 'Orta', '1,3'], ['extra-3.4', 'extra', 'Экстра', 'Extra', 'Ekstra', '3,0']];
 
 // 3.4.3: one command that downloads the brain and connects it to the game (brain.sh and brain.ps1 at the root of the site)
