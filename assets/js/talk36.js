@@ -18,6 +18,14 @@ for (let i = 0; i < BIG_YOURS.length; i += 2) YOURS.set(BIG_YOURS[i], BIG_YOURS[
 const big = s => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
 /** Rules by hand: what the player says, what he answers (TitanEcho). */
+/** A number out of the letters and digits of a text, as TitanEcho.number counts it. */
+function number(text) {
+  const t = text.toLowerCase();
+  let h = 0;
+  for (let i = 0; i < t.length; i++) if (/[\p{L}\p{Nd}]/u.test(t[i])) h = (Math.imul(h, 31) + t.charCodeAt(i)) | 0;
+  return h & 0x7fffffff;
+}
+
 class Echo {
   constructor(rules) {
     this.rules = {};
@@ -53,6 +61,7 @@ class Echo {
       }
       const fresh = can.filter(s => !this.lately.includes(s));
       let s = any(fresh.length ? fresh : can);
+      if (g.j && strip(g.j)) s = can[number(strip(g.j)) % can.length];        // the player's joke: the same joke, the same mark (TitanEcho.number)
       this.lately = this.lately.filter(o => o !== s).concat(s).slice(-24);
       s = this.forms(s);
       if (x) s = s.replaceAll('{x}', x).replaceAll('{X}', big(x));
@@ -158,6 +167,8 @@ export class Titanchik {
   answers(his, message) { return his.trim().replace(/[\s):=xXDp;(]+$/, '').endsWith('?') && message.length < 120 && !this.is('TitanTalk.WANTS', message); }
   follows(q) { return q.length < 50 && this.is('TitanTalk.FOLLOWS', q) && !this.is('TitanTalk.ABOUT_HIM', q) && !new RegExp(`${EDGE}(?:ты|you|du)${EDGE}`, 'iu').test(q); }
   wonders(q) { q = q.trim(); return q.length > 6 && (q.endsWith('?') || this.is('TitanTalk.WONDERS', q)) && !this.is('TitanTalk.HOW_TO', q); }
+  // 1.0.1: the player's own joke ("оцени шутку: ...", or what follows his "я весь внимание"): he gives it a mark
+  hisJoke(question, his) { return this.is('TitanMood.HIS_JOKE', question) || his != null && question.trim().length >= 12 && this.is('TitanMood.LISTENS', his); }
   kind(question, facts, before) {
     const q = question.trim(), told = this.is('TitanTalk.TOLD', q), wish = this.is('TitanTalk.WISH', q);
     if (['STORY', 'LONG_STORY', 'IDEA'].includes(before) && q.length < 60 && this.is('TitanTalk.MORE', q)) return before;
@@ -193,6 +204,8 @@ export class Titanchik {
       if (follows || this.is('TitanTalk.WHO_DID', question) || this.is('TitanTalk.WORLD', question)
         || lang !== 'de' && this.sight(question, lang).names === 0 && b.stems(question, lang).some(s => s.length > 3 && !S.vocab.some(v => Book.same(s, v)))) asks = 0.1;
     }
+    const hisJoke = this.hisJoke(question, last ? last[1] : null);
+    if (hisJoke) asks = Math.min(asks, 0.1);
     const play = this.riddle(question, lang, history, asks);
     if (play) return { question, lang, facts: [], kind: 'CHAT', honest: play };
     const count = this.care(question, lang) || this.count(question, lang) || this.grownUps(question, lang);
@@ -212,6 +225,7 @@ export class Titanchik {
       facts = this.onlyKnown(question, lang, facts);
     }
     if (this.is('TitanMood.JOKE', question) || this.is('TitanMood.FEELING', question)) facts = [];
+    if (hisJoke) return { question, lang, facts: [], kind: 'CHAT', honest: null, unsure: true };
     const sum = this.shot(question, lang);
     if (sum) return { question, lang, facts: [sum], kind: 'FACTS', honest: null, unsure: false };
     if (this.is('TitanTalk.MAKER', question)) return { question, lang, facts: ['.'], kind: 'FACTS', honest: this.t.me[li(lang)] };
@@ -318,7 +332,14 @@ export class Titanchik {
   talk(question, lang, history) {
     const his = history.length ? history[history.length - 1][1] : '';
     if (lang !== 'ru' && this.turkish(question)) return this.echo.say(question, 'tr', his).text;
-    const s = this.small(question, lang, history) || this.lesson(question, lang, history);
+    let s = null;
+    if (this.hisJoke(question, his)) {                         // whatever the joke sounds like, it gets its mark
+      if (!this.is('TitanMood.LISTENS', his)) s = this.small(question, lang, history);
+      if (s) return s;
+      const joke = this.echo.say(question, lang, his);
+      if (joke && joke.sure) return joke.text;
+    }
+    s = s || this.small(question, lang, history) || this.lesson(question, lang, history);
     if (s) return s;
     const e = this.echo.say(question, lang, his);
     return e && e.sure ? e.text : null;
