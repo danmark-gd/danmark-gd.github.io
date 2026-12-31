@@ -136,9 +136,9 @@ function brainCommand() {
 // 3.4.2: Titanchik's quick sums and the link to Ollama, an add-on of its own (the mod holds no such code)
 function booster() {
   const box = el('div.panel', el('h3', { style: { marginTop: 0 } }, S('Ускоритель Титанчика', 'Titanchik Booster', 'Titançik Hızlandırıcı')),
-    el('p', S('С ним Титанчик отвечает в несколько раз быстрее. Команда выше ставит его сама. Без неё скачай файл и положи в папку mods рядом с модом (нужен мод 3.4.2 или новее). Один файл подходит для Minecraft 26.4 и 26.3.',
-      'With it Titanchik answers several times faster. The command above adds it by itself. Without the command, download the file and put it into the mods folder beside the mod (mod 3.4.2 or newer). One file fits Minecraft 26.4 and 26.3.',
-      'Bununla Titançik birkaç kat hızlı cevap verir. Dosyayı indir ve mods klasörüne, modun yanına koy (mod 3.4.2 veya daha yenisi). Tek dosya Minecraft 26.4 ve 26.3 için uygundur.')),
+    el('p', S('С ним Титанчик отвечает в несколько раз быстрее. Команда выше ставит его сама. Без неё скачай файл и положи в папку mods рядом с модом (мод 1.0.0 или бета 3.4.2 и новее). Старый ускоритель 1.0.0 из mods удали: с модом 1.0.0 игра с ним не запустится. Один файл подходит для Minecraft 26.4 и 26.3.',
+      'With it Titanchik answers several times faster. The command above adds it by itself. Without the command, download the file and put it into the mods folder beside the mod (mod 1.0.0, or a beta from 3.4.2 on). Delete the old booster 1.0.0 from mods: the game will not start with it and the mod 1.0.0. One file fits Minecraft 26.4 and 26.3.',
+      'Bununla Titançik birkaç kat hızlı cevap verir. Dosyayı indir ve mods klasörüne, modun yanına koy (mod 1.0.0 ya da 3.4.2 ve sonrası betalar). Eski hızlandırıcı 1.0.0 dosyasını mods klasöründen sil: mod 1.0.0 ile oyun onunla açılmaz. Tek dosya Minecraft 26.4 ve 26.3 için uygundur.')),
     el('p.small.muted', S('Внутри маленькая программа, которая только складывает и умножает числа. Она ничего не скачивает и не выходит в интернет. Для мозгов Макс, Мега и Ультра ещё нужна бесплатная программа ',
       'Inside is a little program that only adds and multiplies numbers. It downloads nothing and does not go online. The brains Max, Mega and Ultra also need the free program ',
       'İçinde yalnızca toplayıp çarpan küçük bir program var. Hiçbir şey indirmez, internete çıkmaz. Maks, Mega ve Ultra için ücretsiz şu program da gerekir: '),
