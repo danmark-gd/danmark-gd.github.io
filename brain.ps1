@@ -5,7 +5,7 @@
 #
 # It downloads the brain in pieces from github.com/danmark-gd/titan-brain, checks its SHA-256, keeps it in
 # %USERPROFILE%\.cosmiccannon\brains and connects it to every Minecraft folder that has the mod; the booster goes into mods.
-# It deletes nothing (but an older booster, which the new one replaces), needs no password and no administrator. If it stops, run it again: it goes on from the same place.
+# It deletes nothing (but an older booster, which the new one replaces; a brain in mods moves to the brains folder), needs no password and no administrator. If it stops, run it again: it goes on from the same place.
 # (The words are English only: Windows PowerShell reads a script from the internet without its Russian letters.)
 param([string]$Size = 'auto', [string]$Folder = '')
 
@@ -172,7 +172,16 @@ param([string]$Size = 'auto', [string]$Folder = '')
 		Write-Host "Connected to ""$short"" (mod $(Shown $v))."
 		$mods = Join-Path $g 'mods'
 		# a brain's jar that lies in mods is a mod to the game and asks for a beta's number: with a release the game would not start
-		if ($v.Major -ge 1000) { foreach ($old in Get-ChildItem -LiteralPath $mods -Filter 'cosmic-cannon-titanchik-brain*.jar') { Write-Host "  IMPORTANT: a brain lies in mods, $($old.Name). The game will not start with it and this mod: move it to $to" } }
+		if ($v.Major -ge 1000) {
+			foreach ($old in Get-ChildItem -LiteralPath $mods -Filter 'cosmic-cannon-titanchik-brain*.jar') {
+				$t = Join-Path $to $old.Name
+				if (-not (Test-Path -LiteralPath $t)) {
+					Move-Item -LiteralPath $old.FullName -Destination $t
+					Write-Host "  moved the brain $($old.Name) from mods to the brains folder: in mods it would keep the game with this mod from starting"
+				}
+				else { Write-Host "  IMPORTANT: a brain lies in mods, $($old.Name). The game will not start with it and this mod: take it out of mods (it is in the brains folder already)." }
+			}
+		}
 		if ($v -lt [version]'3.4.2' -or (Test-Path -LiteralPath (Join-Path $mods $boost))) { continue }
 		$b = Join-Path $store $boost
 		if ((Length $b) -eq 0 -or (Hash $b) -ne $boostSum) { if (Test-Path -LiteralPath $b) { Remove-Item -LiteralPath $b }; Fetch "$from/main/$boost" $b }
