@@ -8,10 +8,10 @@
 # Что делает: скачивает мозг кусками с github.com/danmark-gd/titan-brain, проверяет контрольную сумму, кладёт его в
 # ~/.cosmiccannon/brains и подключает к каждой сборке, где есть мод Cosmic Cannon; ускоритель кладёт в mods. Если мозг уже
 # лежит в папке игры или в этой папке, берёт его и не скачивает.
-# Ничего не удаляет (кроме старого ускорителя: его заменяет новым), пароля не просит, ничего больше не меняет. Оборвалось: запусти ещё раз, продолжит с того же места.
+# Ничего не удаляет (кроме старого ускорителя: его заменяет новым; мозг из mods переносит в папку мозгов), пароля не просит. Оборвалось: запусти ещё раз, продолжит с того же места.
 #
 # Titanchik's brain for the Cosmic Cannon mod: downloads it from github.com/danmark-gd/titan-brain, checks its SHA-256, keeps it
-# in ~/.cosmiccannon/brains and connects it to every Minecraft folder that has the mod. It deletes nothing (but an older booster, which the new one replaces) and needs no password.
+# in ~/.cosmiccannon/brains and connects it to every Minecraft folder that has the mod. It deletes nothing (but an older booster, which the new one replaces; a brain in mods moves to the brains folder) and needs no password.
 
 main() {
 	set -eu
@@ -245,6 +245,25 @@ connect() {
 			else say "  рядом лежит старый мозг $(basename "$f"): удали его, чтобы проснулся новый" "  an older brain lies beside it, $(basename "$f"): delete it so that the new one wakes up"; fi
 		done
 	fi
+	# 1.0.0: a brain's jar that lies in mods is a mod to the game, and it asks for "Cosmic Cannon 3.3.0-beta or newer": with the
+	# release (a lower number) the game would not start. A release reads its brains from the brains folder, so they move there
+	case "$v" in r*)
+		for f in "$1"/mods/cosmic-cannon-titanchik-brain*.jar; do
+			[ -f "$f" ] || continue
+			t="$to/$(basename "$f")"
+			if [ ! -e "$t" ]; then
+				mv "$f" "$t" && say "  перенёс мозг $(basename "$f") из mods в папку мозгов: в mods игра с модом ${v#r} из-за него не запустилась бы" \
+					"  moved the brain $(basename "$f") from mods to the brains folder: in mods it would keep the game with the mod ${v#r} from starting"
+			elif [ "$f" -ef "$t" ]; then
+				rm -f "$f"                                                         # a second name of the same file
+				say "  убрал из mods второе имя мозга $(basename "$f"): сам мозг лежит в папке мозгов" \
+					"  took the second name of the brain $(basename "$f") out of mods: the brain itself lies in the brains folder"
+			else
+				say "  ВАЖНО: в mods лежит мозг $(basename "$f"). С модом ${v#r} игра с ним не запустится: убери его из mods." \
+					"  IMPORTANT: a brain lies in mods, $(basename "$f"). The game will not start with it and the mod ${v#r}: take it out of mods."
+			fi
+		done ;;
+	esac
 	n=$((n + 1))
 	say "Подключил к сборке «$(basename "${1}")» (мод ${v#r})." "Connected to \"$(basename "${1}")\" (mod ${v#r})."
 	newer "$v" 3.4.2 || return 0

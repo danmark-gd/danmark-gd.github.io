@@ -171,6 +171,8 @@ param([string]$Size = 'auto', [string]$Folder = '')
 		$n++
 		Write-Host "Connected to ""$short"" (mod $(Shown $v))."
 		$mods = Join-Path $g 'mods'
+		# a brain's jar that lies in mods is a mod to the game and asks for a beta's number: with a release the game would not start
+		if ($v.Major -ge 1000) { foreach ($old in Get-ChildItem -LiteralPath $mods -Filter 'cosmic-cannon-titanchik-brain*.jar') { Write-Host "  IMPORTANT: a brain lies in mods, $($old.Name). The game will not start with it and this mod: move it to $to" } }
 		if ($v -lt [version]'3.4.2' -or (Test-Path -LiteralPath (Join-Path $mods $boost))) { continue }
 		$b = Join-Path $store $boost
 		if ((Length $b) -eq 0 -or (Hash $b) -ne $boostSum) { if (Test-Path -LiteralPath $b) { Remove-Item -LiteralPath $b }; Fetch "$from/main/$boost" $b }
