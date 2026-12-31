@@ -59,7 +59,7 @@ param([string]$Size = 'auto', [string]$Folder = '')
 	}
 
 	if ($Size -eq 'auto') {
-		$gb = 8
+		$gb = 0      # (1.0.0: memory unknown: the smallest brain, as brain.sh does; it was 8, so the 1.3 GB one)
 		try { $gb = [int][math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB) } catch { }
 		if ($gb -ge 8) { $Size = 'medium' } elseif ($gb -ge 6) { $Size = 'min' } else { $Size = 'tiny' }
 		Write-Host "This computer has $gb GB of memory. Taking the size: $Size."
@@ -100,7 +100,7 @@ param([string]$Size = 'auto', [string]$Folder = '')
 			Write-Host 'Checking it, nothing to download again...'
 			Mend $f
 			if ((Hash $f) -ne $sum) { Write-Host 'This file is spoiled, taking another.'; continue }
-			if ($f -eq $old) { Move-Item -LiteralPath $f -Destination $brain } else { Link $f $brain }
+			if ($f -eq $old) { Move-Item -Force -LiteralPath $f -Destination $brain } else { Link $f $brain }
 			break
 		}
 	}
@@ -135,7 +135,7 @@ param([string]$Size = 'auto', [string]$Folder = '')
 		} finally { $out.Dispose() }
 		Write-Host 'Checking the brain...'
 		if ((Hash $tmp) -ne $sum) { Remove-Item -LiteralPath $tmp; Write-Host 'The brain did not download right. Run the command again.'; return }
-		Move-Item -LiteralPath $tmp -Destination $brain
+		Move-Item -Force -LiteralPath $tmp -Destination $brain      # (1.0.0: -Force: a spoiled file of that name stopped it after the whole download)
 	}
 
 	$n = 0

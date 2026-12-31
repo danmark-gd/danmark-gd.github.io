@@ -125,7 +125,7 @@ async function host(canvas) {
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-  return { pose(p) { pose = p; poseAt = performance.now(); }, stop() { alive = false; st.renderer.dispose(); } };
+  return { pose(p) { pose = p; poseAt = performance.now(); }, stop() { alive = false; st.renderer.dispose(); try { st.renderer.forceContextLoss(); } catch (e) { /* fine */ } } };
 }
 
 // ------------------------------------------------------------------ the show

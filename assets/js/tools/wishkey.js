@@ -19,6 +19,8 @@ export async function tool(view) {
     const pAny = n => 1 - Math.pow(0.75, n);
     const sentence = want <= have
       ? [S('Ключей уже хватает: ', 'You already have enough keys: ', 'Yeterince anahtarın var: '), el('b', nf(have)), S(' — это столько же желаний.', ', as many wishes.', ' dilek.')]
+      : missing && copies === 0      // (1.0.0: with no key and one wanted it went on: "then make 0 copies, that is 0 meteorites")
+      ? [S('Найди один ключ в сундуке заброшенной лаборатории (в среднем 4 сундука): первый ключ не сделать, его можно только найти.', 'Find one key in a chest of an abandoned lab (4 chests on average): the first key cannot be made, only found.', 'Terk edilmiş laboratuvarın sandığında bir anahtar bul (ortalama 4 sandık): ilk anahtar yapılamaz, yalnızca bulunur.')]
       : [missing ? [S('Сначала найди один ключ в сундуке заброшенной лаборатории (в среднем 4 сундука). Потом сделай ', 'First find one key in a chest of an abandoned lab (4 chests on average). Then make ', 'Önce terk edilmiş laboratuvarda bir anahtar bul. Sonra yap: ')] : S('Сделай ', 'Make ', 'Yap: '), el('b', nf(copies) + ' ' + S(ruN(copies, 'копию', 'копии', 'копий'), copies === 1 ? 'copy' : 'copies', 'kopya')),
         S(' — это ', ': that is ', ': '), el('b', nf(comp) + ' ' + S(ruN(comp, 'сжатый метеорит', 'сжатых метеорита', 'сжатых метеоритов'), 'compressed meteorites', 'sıkıştırılmış göktaşı')), S(', то есть ', ', or ', ', yani '), el('b', nf(met) + ' ' + S(ruN(met, 'метеорит', 'метеорита', 'метеоритов'), 'meteorites', 'göktaşı')),
         S('. Каждый лишний ключ стоит 72 метеорита.', '. Every extra key costs 72 meteorites.', '. Her ek anahtar 72 göktaşı.')];

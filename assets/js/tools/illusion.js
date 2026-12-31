@@ -16,7 +16,7 @@ export async function tool(view) {
   const c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
   const out = el('div'), score = el('p.small', { 'aria-live': 'polite' });
   view.append(el('div.tl-wrap',
-    el('div.tl-card', chips([1, 2, 3, 4].map(n => [n, S('Уровень ', 'Level ', 'Seviye ') + roman(n)]), lvl, v => { lvl = v; reset(); draw(); }, S('Иллюзификация', 'Illusification', 'İllüzifikasyon')),
+    el('div.tl-card', chips([1, 2, 3, 4].map(n => [n, S('Уровень ', 'Level ', 'Seviye ') + roman(n)]), lvl, v => { lvl = v; reset(); }, S('Иллюзификация', 'Illusification', 'İllüzifikasyon')),
       cv, el('div.row', { style: { marginTop: '10px' } }, toggle(S('Показать настоящего', 'Show the real one', 'Gerçeğini göster'), false, v => { reveal = v; }),
         el('span.small.muted', S('Или нажми на того, кто, по-твоему, настоящий.', 'Or tap the one you think is real.', 'Ya da sence gerçek olana dokun.'))), score),
     out, src2(S('Числа из Content217.java мода: копий 1 / 2 / 6 / 8, дальше всего 1,5 / 2,5 / 5 / 7 блоков, настоящего не видно 0 / 5 / 30 / 70 % времени; мобы теряют цель раз в 2 с с шансом 10 % за уровень. Здесь копии ходят сами — в игре так же.',

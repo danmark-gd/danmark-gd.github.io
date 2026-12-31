@@ -1731,6 +1731,7 @@ function newGame(mode, seedText) {
   g.p = newPlayer(g.spawn.x, 100, g.spawn.z);
   g.p.fresh = true;
   g.back = null; g.titanSaved = null; g.bossDown = 0; g.stats = { mined: 0, killed: 0, launches: 0, wishes: 0, tables: 0 }; g.goals = {};
+  forgetDrops(); g.arena = null;
   setDim('earth');
   g.needPad = true;
   if (mode === 'creative') { give('cc:cannon', 1); give('cc:meteor_hammer'); give('cc:titan_god_chestplate'); give('cc:little_titan_spawn_egg', 4); give('cc:wish_key', 8); give('torch', 64); give('cc:luminite_block', 64); give('glass', 64); give('firework_rocket', 64); }
@@ -1739,11 +1740,24 @@ function newPlayer(x, y, z) {
   return { x, y, z, vx: 0, vy: 0, vz: 0, w: 0.3, h: 1.8, yaw: Math.PI * 0.75, pitch: -0.1, ground: false, fly: false, hp: 20, food: 20, sat: 5, exh: 0, xp: 0, lvl: 0, air: 10,
     rad: 0, fallY: y, hurtT: 0, regenT: 0, swing: 0, sprint: false, sneak: false, inWater: 0, glide: false, fire: 0, eating: 0 };
 }
+/** Nothing lies on the ground any more, in either world: a new or a loaded game starts clean (1.0.0). */
+function forgetDrops() {
+  const g = G;
+  for (const d of [...g.drops, ...Object.values(g.dropsBy || {}).flat()]) { if (g.scene) g.scene.remove(d.obj); d.obj.material.dispose(); }
+  g.drops = []; g.dropsBy = {}; g.dim = null;
+}
 function setDim(dim) {
   const g = G;
   if (g.world) for (const ch of [...g.world.chunks.values()]) unloadChunk(ch);
   for (const m of g.mobs) removeMob(m, true);
-  g.mobs = []; for (const d of g.drops) g.scene.remove(d.obj); g.drops = [];
+  g.mobs = [];
+  // 1.0.0: what lies on the ground waits in its own world. It was wiped with every change of world, so whoever died on
+  // the Moon was reborn on Earth with the things he had dropped ("10 minutes") already gone
+  g.dropsBy = g.dropsBy || {};
+  for (const d of g.drops) g.scene.remove(d.obj);
+  if (g.dim) g.dropsBy[g.dim] = g.drops;
+  g.drops = g.dropsBy[dim] || []; delete g.dropsBy[dim];
+  for (const d of g.drops) g.scene.add(d.obj);
   for (const f of g.fx) { if (f.obj) g.scene.remove(f.obj); if (f.st) f.st.away = false; } g.fx = [];
   if (g.inv) for (const st of g.inv.slots) if (st && st.away) st.away = false;
   g.dim = dim; g.world = g.worlds[dim];
@@ -1776,7 +1790,11 @@ function loadGame() {
     for (const st of g.inv.slots) if (st && st.away) delete st.away;
     g.p = Object.assign(newPlayer(s.p.x, s.p.y, s.p.z), s.p);
     g.p.fallY = g.p.y; g.p.vx = g.p.vy = g.p.vz = 0;
+    forgetDrops();
     setDim(s.dim || 'earth');
+    // 1.0.0: the Void Tyrant's ring is remembered with the Moon, but only a flight there looked it up: after "Continue"
+    // on the Moon the Tyrant never woke until the cannon was fired again
+    g.arena = g.worlds.moon.tiles.__arena || null;
     g.titanSaved = s.titan || null;
     g.needPad = false;
     return true;
@@ -3165,7 +3183,11 @@ function frameUpdate(dt) {
   // radiation from what you hold
   const st = held(); p.radItem = st && st.k === 'cc:atomic_shard';
   g.autosave = (g.autosave || 0) + dt;
-  if (g.autosave > 45) { g.autosave = 0; saveGame(true); }
+  if (g.autosave > 45) {
+    g.autosave = 0;
+    // (1.0.0: a save that no longer fits in the browser's storage failed in silence, every 45 seconds, until the page was closed)
+    if (!saveGame(true) && !g.saveWarned) { g.saveWarned = true; msg(S('Мир не сохраняется: память браузера закрыта или полна', 'The world is not being saved: the browser storage is closed or full', 'Dünya kaydedilemiyor: tarayıcı belleği kapalı ya da dolu'), 8); }
+  }
   if (g.hurtFlash > 0) g.hurtFlash -= dt;
   if (g.shake > 0) g.shake = Math.max(0, g.shake - dt * 1.5);
   p.swing = Math.max(0, p.swing - dt * 3.5);
@@ -3530,6 +3552,7 @@ function slotClick(c, i, btn, shift, after) {
   let cur = inv.cursor, s = c.get(i);
   if (c.output) {
     if (!s) return;
+    if (c.can && !c.can()) return;      // (1.0.0: the anvil handed its result out and only then found there were too few levels)
     if (shift) { let n = 0; while (c.get(i) && n < 64) { const st = c.get(i); give(st.k, st.n, st); c.take(); n++; if (!c.repeat) break; } after(); return; }
     if (!cur) { inv.cursor = { ...s }; c.take(); }
     else if (same(cur, s) && cur.n + s.n <= maxStack(cur)) { cur.n += s.n; c.take(); }
@@ -3822,7 +3845,8 @@ function openAnvil() {
   const out = { get: () => { const r = res(); return r && r.st; }, n: 1, accept: () => false, output: true, set: () => {},
     take: () => { const r = res(); if (!r || !r.st) return; if (G.mode !== 'creative') { if (G.p.lvl < r.cost) { msg(S(`Нужно ${r.cost} уровней опыта`, `You need ${r.cost} experience levels`, `${r.cost} seviye gerekli`)); throw new Error('lvl'); } G.p.lvl -= r.cost; } t.a.n -= r.useA; if (t.a.n <= 0) t.a = null; t.b.n -= r.useB; if (t.b.n <= 0) t.b = null; snd('stone'); snd('wish', 0.5); } };
   const ga = slotGrid(mk('a'), 1, '', () => G.redraw()), gb = slotGrid(mk('b'), 1, '', () => G.redraw());
-  const outWrap = { ...out, take: () => { try { out.take(); } catch (e) { /* not enough levels */ } } };
+  const can = () => { const r = res(); if (r && r.st && G.mode !== 'creative' && G.p.lvl < r.cost) { msg(S(`Нужно ${r.cost} уровней опыта`, `You need ${r.cost} experience levels`, `${r.cost} seviye gerekli`)); return false; } return true; };
+  const outWrap = { ...out, can, take: () => { try { out.take(); } catch (e) { /* not enough levels */ } } };
   const go = slotGrid(outWrap, 1, 'cw-out', () => G.redraw());
   const note = el('div.cw-small');
   const node = el('div', el('div.cw-craftrow', ga, el('div.cw-arrow', '+'), gb, el('div.cw-arrow', '➜'), go), note,
@@ -4010,7 +4034,7 @@ function startMenu() {
     el('img.cw-logo', { src: 'img/icon/cannon.png', alt: '' }),
     el('h2', S('Космический мир', 'Cosmic World', 'Kozmik Dünya')),
     el('p.cw-small', S('Собственный движок сайта в духе Майнкрафта — не сам Minecraft. Блоки, мобы, руды и рецепты мода Cosmic Cannon — настоящие.', 'The site\'s own engine in the spirit of Minecraft — not Minecraft itself. The Cosmic Cannon mod\'s blocks, mobs, ores and recipes are the real ones.', 'Minecraft ruhunda sitenin kendi motoru — Minecraft\'ın kendisi değil.')),
-    save ? el('button.cw-btn.big', { onclick: () => { if (loadGame()) begin(); else msg('×'); } }, S('▶ Продолжить мир', '▶ Continue the world', '▶ Dünyaya devam et'), el('small', ` (${save.mode === 'creative' ? S('творческий', 'creative', 'yaratıcı') : S('выживание', 'survival', 'hayatta kalma')})`)) : null,
+    save ? el('button.cw-btn.big', { onclick: e => { if (loadGame()) begin(); else { const b = e.currentTarget; b.disabled = true; b.textContent = S('Сохранение не читается. Начни новый мир', 'The save cannot be read. Start a new world', 'Kayıt okunamıyor. Yeni bir dünya başlat'); } } }, S('▶ Продолжить мир', '▶ Continue the world', '▶ Dünyaya devam et'), el('small', ` (${save.mode === 'creative' ? S('творческий', 'creative', 'yaratıcı') : S('выживание', 'survival', 'hayatta kalma')})`)) : null,
     el('div.cw-row2',
       el('button.cw-btn', { onclick: () => { newGame('survival', seedIn.value); begin(); } }, S('Новый мир: выживание', 'New world: survival', 'Yeni dünya: hayatta kalma')),
       el('button.cw-btn', { onclick: () => { newGame('creative', seedIn.value); begin(); } }, S('Новый мир: творческий', 'New world: creative', 'Yeni dünya: yaratıcı'))),

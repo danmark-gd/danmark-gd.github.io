@@ -306,7 +306,7 @@ async function who(view) {
   st.resize();
   round();
   requestAnimationFrame(frame);
-  return () => { alive = false; ro.disconnect(); if (mob) mob.dispose(); st.renderer.dispose(); };
+  return () => { alive = false; ro.disconnect(); if (mob) mob.dispose(); st.renderer.dispose(); try { st.renderer.forceContextLoss(); } catch (e) { /* fine */ } };
 }
 
 // ===================================================================== memory
@@ -361,7 +361,9 @@ async function memory(view) {
     say.textContent = S('Ш-ш-ш… БУМ! Крипер перемешал закрытые карты.', 'Hsss… BOOM! The creeper shuffled the closed cards.', 'Tsss… BUM! Creeper kapalı kartları karıştırdı.');
     sfx('boom');
     box.classList.remove('egg-shake'); void box.offsetWidth; box.classList.add('egg-shake');
+    const mine = cards;
     setTimeout(() => {
+      if (cards !== mine) return;      // (1.0.0: dealt anew in these 0.9 s: the new board, the board of the day too, was shuffled)
       a.btn.classList.remove('open'); b.btn.classList.remove('open'); open = [];
       const closed = cards.filter(c => !c.done);
       const xs = shuffle(closed.map(c => c.x));

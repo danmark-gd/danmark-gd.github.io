@@ -21,7 +21,11 @@ function self(t) {
 async function part(cache, url, size, onBytes) {
   if (cache) {
     const hit = await cache.match(url).catch(() => null);
-    if (hit) { const b = await hit.blob(); onBytes(b.size); return b; }
+    if (hit) {
+      const b = await hit.blob();
+      if (!size || b.size === size) { onBytes(b.size); return b; }
+      await cache.delete(url).catch(() => {});      // (1.0.0: a part of the wrong size stayed in the cache and was glued in again on every visit)
+    }
   }
   const r = await fetch(url);
   if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + url);
@@ -34,6 +38,7 @@ async function part(cache, url, size, onBytes) {
     chunks.push(value); got += value.length; onBytes(value.length);
   }
   const blob = new Blob(chunks);
+  if (size && blob.size !== size) throw new Error('a part of the brain came incomplete');
   if (cache) cache.put(url, new Response(blob)).catch(() => {});
   return blob;
 }

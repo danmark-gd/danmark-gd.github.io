@@ -156,5 +156,5 @@ async function startStage(canvas, sayBox) {
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-  return () => { alive = false; ro.disconnect(); io.disconnect(); clearTimeout(sayTimer); canvas.removeEventListener('click', onClick); built.forEach(b => b.dispose()); st.renderer.dispose(); };
+  return () => { alive = false; ro.disconnect(); io.disconnect(); clearTimeout(sayTimer); canvas.removeEventListener('click', onClick); built.forEach(b => b.dispose()); st.renderer.dispose(); try { st.renderer.forceContextLoss(); } catch (e) { /* fine */ } };
 }

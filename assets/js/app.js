@@ -104,7 +104,11 @@ const ROUTES = [
 let cleanup = null, routeNo = 0;
 export async function route() {
   const no = ++routeNo;
-  const path = decodeURIComponent((location.hash || '#/').replace(/^#\/?/, '')).replace(/\/$/, '');
+  // (1.0.0: an address with a broken % in it threw here, before anything was drawn, and the page stayed empty)
+  const raw = (location.hash || '#/').replace(/^#\/?/, '');
+  let path;
+  try { path = decodeURIComponent(raw); } catch (e) { path = raw; }
+  path = path.replace(/\/$/, '');
   const view = $('#view');
   if (typeof cleanup === 'function') { try { cleanup(); } catch (e) { console.warn(e); } }
   cleanup = null;

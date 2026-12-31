@@ -325,7 +325,7 @@ export function startZond(greet = false) {
     if (brainLoading) return brainLoading;
     st.think = true; cloud.hidden = false;
     brainLoading = import('./zond-brain.js').then(m => m.loadBrain(p => { cloud.textContent = S('скачиваю мозг: ', 'downloading the brain: ', 'beyin iniyor: ') + Math.round(p * 100) + '%'; }))
-      .then(b => { brain = b; addLog('him', S('Нейросеть готова. Спрашивай!', 'The network is ready. Ask!', 'Ağ hazır. Sor!')); return b; })
+      .then(b => { if (!alive) { try { b.exit(); } catch (e) { /* fine */ } return null; } brain = b; addLog('him', S('Нейросеть готова. Спрашивай!', 'The network is ready. Ask!', 'Ağ hazır. Sor!')); return b; })
       .catch(e => { addLog('him', S('Не вышло включить нейросеть: ', 'Could not start the network: ', 'Ağ açılamadı: ') + (e && e.message || e)); store.set('zond.brain', false); labels(); brainLoading = null; return null; })
       .finally(() => { st.think = false; cloud.hidden = true; });
     return brainLoading;
@@ -377,7 +377,9 @@ export function startZond(greet = false) {
     let facts = [];
     try { const b = await getBook(); facts = b.pick(q) || []; } catch (e) { facts = []; }
     const texts = facts.map(f => (typeof f === 'string' ? f : f.text)).filter(Boolean).slice(0, 3);
-    if (neural() && !brain) await loadBrain();
+    // (1.0.0: the first question used to wait for the whole half gigabyte; now the brain goes on downloading by itself
+    // and this answer comes from the guide at once)
+    if (neural() && !brain) loadBrain();
     if (neural() && brain) {
       cloud.textContent = thinking() ? S('думаю…', 'thinking…', 'düşünüyorum…') : S('отвечаю…', 'answering…', 'cevaplıyorum…');
       let thought = '';
@@ -413,7 +415,7 @@ export function startZond(greet = false) {
       : S('Сколько ты всего упускаешь! Ты ещё Космо не спас.', 'You are missing so much! You have not saved Cosmo yet.', 'Ne çok şey kaçırıyorsun! Cosmo\'yu kurtarmadın.'),
     store.get('cosmo.free', false) ? '' : S('Ой… кажется, я сказал лишнее. Меня убьёт Создатель.', 'Oops… I think I said too much. The Creator will kill me.', 'Eyvah… Yaratıcı beni öldürecek.'),
   ];
-  setInterval(() => {
+  const nagTimer = setInterval(() => {
     if (!alive || st.sleep || reading || !panel.hidden) return;
     const now = performance.now();
     if (!NAG_PAGES.test(location.hash || '#/')) { nagStep = 0; return; }
@@ -428,13 +430,19 @@ export function startZond(greet = false) {
     say(line, 4800);
   }, 1000);
   // he falls asleep by himself after a long quiet anywhere
-  setInterval(() => { if (alive && !reading && !st.sleep && performance.now() - lastAct > 6 * 60000 && panel.hidden) sleep(); }, 15000);
+  const sleepTimer = setInterval(() => { if (alive && !reading && !st.sleep && performance.now() - lastAct > 6 * 60000 && panel.hidden) sleep(); }, 15000);
 
   function stopZond() {
     alive = false; started = false; reading = false;
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     store.set('zond.on', false);
     root.remove();
+    // 1.0.0: switched off, he kept his two timers, his four listeners and the whole network (half a gigabyte) in memory,
+    // and switched on again he loaded a second one
+    clearInterval(nagTimer); clearInterval(sleepTimer);
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => removeEventListener(ev, touch));
+    if (brain) { try { brain.exit(); } catch (e) { /* fine */ } }
+    brain = null; brainLoading = null;
   }
   window.__zond = { say, ask, doDeed, st, sleep, wake, readPage, stop: stopZond };
   if (greet) {

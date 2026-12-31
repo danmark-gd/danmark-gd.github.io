@@ -62,7 +62,7 @@ export async function tool(view) {
       : [S(`За ${mins} мин здесь радиация начнётся через `, `In ${mins} min here radiation starts after `, `Burada ${mins} dk içinde radyasyon `), el('b', mmss(tOn)), S(`, II — через ${mmss(t2)}, III — через ${mmss(t3)}. `, `, II after ${mmss(t2)}, III after ${mmss(t3)}. `, ` sonra başlar, II ${mmss(t2)}, III ${mmss(t3)}. `),
         S('В среднем ты потеряешь ', 'On average you lose ', 'Ortalama kaybın: '), el('b', nf(lost / 2, 1) + ' ♥'),
         died > 0.05 ? [S(' — без лечения при 20 здоровья это смерть ', ': without healing, with 20 health, that is death ', ': iyileşmeden 20 canla ölüm '), el('b', died > 0.95 ? S(`на ${mmss(med)}`, `at ${mmss(med)}`, `${mmss(med)}`) : S(`в ${nf(died * 100)} % случаев`, `${nf(died * 100)} % of the time`, `%${nf(died * 100)} ihtimalle`))] : '',
-        prot > 0 && prot < 4 ? S(`. Химзащита (${prot}/4) не спасает целиком: эффект держится 6 с, а пропускается каждое ${prot === 3 ? '4-е' : prot === 2 ? '2-е' : '4-е из 3'} облучение.`, `. Partial hazmat (${prot}/4) is no full cure: the effect lasts 6 s and ${4 - prot} in 4 exposures get through.`, `. Kısmi hazmat (${prot}/4) tam korumaz.`) : '.'];
+        prot > 0 && prot < 4 ? S(`. Химзащита (${prot}/4) не спасает целиком: эффект держится 6 с, а из 4 облучений в среднем проходит ${4 - prot}.`, `. Partial hazmat (${prot}/4) is no full cure: the effect lasts 6 s and ${4 - prot} in 4 exposures get through.`, `. Kısmi hazmat (${prot}/4) tam korumaz: her 4 ışınlamadan ortalama ${4 - prot} tanesi geçer.`) : '.'];
     // the chart: the dose and the health lost over the minutes
     const c = cv.getContext('2d'), W = 640, H = 220, L = 40, B = 24;
     c.clearRect(0, 0, W, H);

@@ -68,9 +68,9 @@ export async function download(view) {
   const last = h.releases[h.releases.length - 1];
   const step = (ru, en, trk) => el('li', el('div', S(ru, en, trk)));
   view.append(el('h1', t('dl.title')),
-    el('p.lead', S(`Последняя версия — Beta ${last}. Мод выкладывается на CurseForge: найди там «Cosmic Cannon» и возьми файл для своей версии Minecraft.`,
-      `The latest version is Beta ${last}. The mod is published on CurseForge: search for “Cosmic Cannon” there and take the file for your Minecraft version.`,
-      `Son sürüm Beta ${last}. Mod CurseForge\'da yayınlanıyor: orada “Cosmic Cannon” ara ve Minecraft sürümüne uygun dosyayı al.`)),
+    el('p.lead', S(`Последняя версия — ${last}. Мод выкладывается на CurseForge: найди там «Cosmic Cannon» и возьми файл для своей версии Minecraft.`,
+      `The latest version is ${last}. The mod is published on CurseForge: search for “Cosmic Cannon” there and take the file for your Minecraft version.`,
+      `Son sürüm ${last}. Mod CurseForge\'da yayınlanıyor: orada “Cosmic Cannon” ara ve Minecraft sürümüne uygun dosyayı al.`)),
     el('p.row', el('a.btn.lum', { href: CURSEFORGE, target: '_blank', rel: 'noopener' }, el('img', { src: 'img/icon/cannon.png', alt: '' }), S('Найти на CurseForge', 'Find it on CurseForge', 'CurseForge\'da bul')),
       el('a.btn.ghost', { href: '#/updates' }, S('Что нового', 'What\'s new', 'Yenilikler'))),
     siteCopy(),
@@ -188,7 +188,11 @@ export function achievements(view) {
   let armed = false;
   const reset = el('button.btn.ghost.small', { onclick: () => {
     if (!armed) { armed = true; reset.textContent = S('Точно сбросить?', 'Really reset?', 'Gerçekten sıfırlansın mı?'); setTimeout(() => { armed = false; reset.textContent = S('Сбросить прогресс', 'Reset progress', 'İlerlemeyi sıfırla'); }, 3000); return; }
-    store.set('ach', {}); store.set('best', {}); view.replaceChildren(); achievements(view);
+    // 1.0.0: everything the achievements are counted from goes too. Only the list itself was cleared, so the ones that
+    // are worked out from a count (pages seen, chapters read, shards, days, games played) came straight back
+    store.set('ach', {}); store.set('best', {}); store.set('frag', {}); store.set('count', {}); store.set('seen', {}); store.set('read', {});
+    store.set('days', []); store.set('played', []);
+    view.replaceChildren(); achievements(view);
   } }, S('Сбросить прогресс', 'Reset progress', 'İlerlemeyi sıfırla'));
   view.append(el('h1', t('nav.achievements')), el('p.lead', t('ach.lead')),
     el('div.progress', { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': ACHIEVEMENTS.length, 'aria-valuenow': n }, el('i', { style: { width: (n / ACHIEVEMENTS.length * 100) + '%' } })),
@@ -238,7 +242,7 @@ export function voidPage(view) {
     const st = stage(c3);
     st.resize();
     const mob = await buildCreature(await loadModel('void_tyrant'));
-    if (!alive) { st.renderer.dispose(); return; }
+    if (!alive) { st.renderer.dispose(); try { st.renderer.forceContextLoss(); } catch (e) { /* fine */ } return; }
     st.scene.add(mob.root);
     const h = mob.height();
     st.camera.position.set(0, h * 0.6, (h * 1.4 / 2) / Math.tan(st.camera.fov * Math.PI / 360) + h * 0.3);
@@ -274,7 +278,7 @@ export function voidPage(view) {
   }
   ctx.fillStyle = '#04020c'; ctx.fillRect(0, 0, W, H);
   requestAnimationFrame(frame);
-  return () => { alive = false; ro.disconnect(); if (tyrant && tyrant.st) { tyrant.mob.dispose(); tyrant.st.renderer.dispose(); } };
+  return () => { alive = false; ro.disconnect(); if (tyrant && tyrant.st) { tyrant.mob.dispose(); tyrant.st.renderer.dispose(); try { tyrant.st.renderer.forceContextLoss(); } catch (e) { /* fine */ } } };
 }
 
 // ===================================================================== the Morse station (after answering it)

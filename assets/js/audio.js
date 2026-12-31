@@ -147,6 +147,12 @@ function startMusic(name) {
   dly.connect(fb).connect(dly); dly.connect(wet).connect(musicBus);
   const out = ac.createGain(); out.connect(musicBus); out.connect(dly);
   function sched() {
+    // 1.0.0: a hidden tab runs its timers late, and every note it missed was then played at once; now they are skipped
+    if (next < ac.currentTime - 0.3) {
+      const missed = Math.ceil((ac.currentTime - next) / step);
+      i += missed;
+      next += missed * step;
+    }
     while (next < ac.currentTime + 0.15) {
       const at = next - ac.currentTime + (i % 2 ? tr.swing * step : 0);
       const n = ch.lead[i % len];

@@ -1,18 +1,23 @@
 // The front page: the titan in the hero, what the site has, the latest update.
 import { el, t, L, lang, data, isDark, reduced, pick } from '../core.js';
 
+/** The Russian word for a count: ruN(5, 'глава', 'главы', 'глав'). */
+const ruN = (n, a, b, c) => { const x = n % 10, y = n % 100; return x === 1 && y !== 11 ? a : x >= 2 && x <= 4 && (y < 10 || y >= 20) ? b : c; };
+
+// 1.0.0: the numbers in these cards were typed by hand and had grown old (623 things for 747, 31 enchantments for 40, 68
+// chapters for 102, "to 2.15"); a card that names a number is now a function of the site's own counts
 const FEATURES = [
   ['#/weapons', 'meteor_hammer', { ru: 'Всё оружие', en: 'Every weapon', tr: 'Tüm silahlar' }, { ru: 'молоты, бластеры, перчатка, метеориты', en: 'hammers, blasters, the glove, meteorites', tr: 'çekiçler, blasterlar, eldiven, göktaşları' }],
-  ['#/wiki', 'bunker_chest', { ru: 'Каталог 623 вещей', en: 'Catalog of 623 things', tr: '623 şeyin kataloğu' }, { ru: 'фильтры по виду и обновлению', en: 'filters by kind and update', tr: 'türe ve güncellemeye göre süzgeç' }],
+  ['#/wiki', 'bunker_chest', N => ({ ru: `Каталог: ${N.things} ${ruN(N.things, 'вещь', 'вещи', 'вещей')}`, en: `Catalog of ${N.things} things`, tr: `${N.things} şeyin kataloğu` }), { ru: 'фильтры по виду и обновлению', en: 'filters by kind and update', tr: 'türe ve güncellemeye göre süzgeç' }],
   ['#/mobs', 'titan_golem_spawn_egg', { ru: 'Существа', en: 'Creatures', tr: 'Yaratıklar' }, { ru: 'добыча, яйца, модели', en: 'drops, eggs, models', tr: 'ganimet, yumurtalar, modeller' }],
   ['#/biomes', 'biome_locator', { ru: 'Биомы и руды', en: 'Biomes and ores', tr: 'Biyomlar ve cevherler' }, { ru: 'где что копать', en: 'where to mine what', tr: 'neyi nerede kazmalı' }],
   ['#/ores', 'metal_detector', { ru: 'Руды по высотам', en: 'Ores by height', tr: 'Yüksekliğe göre cevherler' }, { ru: 'ползунок Y', en: 'a Y slider', tr: 'Y kaydırıcısı' }],
-  ['#/enchants', 'star_bookshelf', { ru: '31 чара', en: '31 enchantments', tr: '31 büyü' }, { ru: 'уровни и где найти', en: 'levels and where to find', tr: 'seviyeler ve nerede bulunur' }],
-  ['#/guide', 'guide', { ru: 'Справочник мода', en: 'The guidebook', tr: 'Mod rehberi' }, { ru: '68 глав на трёх языках', en: '68 chapters in three languages', tr: 'üç dilde 68 bölüm' }],
-  ['#/updates', 'holiday_tree', { ru: 'История обновлений', en: 'Update history', tr: 'Güncelleme geçmişi' }, { ru: 'от первых бет до 2.15', en: 'from the first betas to 2.15', tr: 'ilk betalardan 2.15\'e' }],
+  ['#/enchants', 'star_bookshelf', N => ({ ru: `Чары: ${N.ench}`, en: `${N.ench} enchantments`, tr: `${N.ench} büyü` }), { ru: 'уровни и где найти', en: 'levels and where to find', tr: 'seviyeler ve nerede bulunur' }],
+  ['#/guide', 'guide', { ru: 'Справочник мода', en: 'The guidebook', tr: 'Mod rehberi' }, N => ({ ru: `${N.chapters} ${ruN(N.chapters, 'глава', 'главы', 'глав')} на трёх языках`, en: `${N.chapters} chapters in three languages`, tr: `üç dilde ${N.chapters} bölüm` })],
+  ['#/updates', 'holiday_tree', { ru: 'История обновлений', en: 'Update history', tr: 'Güncelleme geçmişi' }, N => ({ ru: `от первых бет до ${N.last}`, en: `from the first betas to ${N.last}`, tr: `ilk betalardan ${N.last} sürümüne` })],
   ['#/titanchik', 'titanchik', { ru: 'Чат с Титанчиком', en: 'Chat with Titanchik', tr: 'Titançik ile sohbet' }, { ru: 'все четыре мозга', en: 'all four brains', tr: 'dört beynin hepsi' }],
   ['#/titanchik/how', 'computer', { ru: 'Как думает Титанчик', en: 'How Titanchik thinks', tr: 'Titançik nasıl düşünür' }, { ru: 'поиск фактов по шагам', en: 'his search, step by step', tr: 'adım adım arama' }],
-  ['#/workshop', 'figurine_titan', { ru: '3D-мастерская', en: '3D workshop', tr: '3D atölye' }, { ru: '13 мобов, эмоции, позы, PNG', en: '13 mobs, feelings, poses, PNG', tr: '13 yaratık, duygular, pozlar, PNG' }],
+  ['#/workshop', 'figurine_titan', { ru: '3D-мастерская', en: '3D workshop', tr: '3D atölye' }, { ru: 'мобы, эмоции, позы, PNG', en: 'mobs, feelings, poses, PNG', tr: 'yaratıklar, duygular, pozlar, PNG' }],
   ['#/ai', 'computer', { ru: 'ИИ Титана', en: 'The titan\'s AI', tr: 'Titanın yapay zekâsı' }, { ru: 'цели, приоритеты, счёт врагов', en: 'goals, priorities, enemy scores', tr: 'hedefler, öncelikler, puanlar' }],
   ['#/ai/thrower', 'throwing_meteorite', { ru: 'ИИ метателя', en: 'The thrower\'s AI', tr: 'Fırlatıcının YZ\'si' }, { ru: 'дальний бой по тикам', en: 'ranged combat, tick by tick', tr: 'tik tik menzilli dövüş' }],
   ['#/play/quiz', 'star_candy', { ru: 'Викторина', en: 'Quiz', tr: 'Bilgi yarışması' }, { ru: 'проверь, как знаешь мод', en: 'how well do you know the mod', tr: 'modu ne kadar biliyorsun' }],
@@ -55,7 +60,7 @@ export async function home(view) {
   const minor = lastRel.split('.').slice(0, 2).join('.');
   const newest = Object.values(it.items).filter(x => String(x.since || '').startsWith(minor + '.')).slice(0, 9);
   const upd = [...hist.timeline].reverse().find(e => /^update/.test(e.id));
-  const words = upd ? L(upd.text).replace(/^Beta [\d.]+:\s*/, '') : '';
+  const words = upd ? L(upd.text).replace(/^(?:Beta )?[\d.]+\s*[:—-]\s*/, '') : '';
   const cut = words.length > 260 ? words.slice(0, words.lastIndexOf(' ', 250)) + '…' : words;
   const short = cut.charAt(0).toUpperCase() + cut.slice(1);
   const icons = newest.map(x => `img/icon/${x.id}.png`);
@@ -64,9 +69,11 @@ export async function home(view) {
     el('div.icons', icons.map(src => el('div.slot.sm', el('img', { src, alt: '' })))),
     el('div', el('b', { style: { fontFamily: 'var(--f-display)', fontSize: '20px' } }, t('home.latest') + ': ' + lastRel),
       el('p', { style: { margin: '6px 0 0' } }, short))));
+  const N = { things: c.items + c.blocks, ench: c.enchants, chapters: c.chapters, last: lastRel };
+  const val = x => typeof x === 'function' ? x(N) : x;
   view.append(el('h2', t('home.inside')),
     el('div.features', FEATURES.map(([href, ico, name, sub]) => el('a.feature', { href }, el('img', { src: `img/icon/${ico}.png`, alt: '', loading: 'lazy' }),
-      el('div', el('b', L(name)), el('span', L(sub)))))));
+      el('div', el('b', L(val(name))), el('span', L(val(sub))))))));
   return startTitan(stage);
 }
 
@@ -139,5 +146,5 @@ async function startTitan(stage) {
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-  return () => { alive = false; ro.disconnect(); removeEventListener('pointermove', onMove); titan.dispose(); st.renderer.dispose(); };
+  return () => { alive = false; ro.disconnect(); removeEventListener('pointermove', onMove); titan.dispose(); st.renderer.dispose(); try { st.renderer.forceContextLoss(); } catch (e) { /* fine */ } };
 }

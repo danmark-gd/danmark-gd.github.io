@@ -153,5 +153,5 @@ export async function workshop(view, id) {
   }
   await load(cur);
   requestAnimationFrame(frame);
-  return () => { alive = false; ro.disconnect(); orbit.dispose(); if (mob) mob.dispose(); st.renderer.dispose(); };
+  return () => { alive = false; ro.disconnect(); orbit.dispose(); if (mob) mob.dispose(); st.renderer.dispose(); try { st.renderer.forceContextLoss(); } catch (e) { /* fine */ } };
 }

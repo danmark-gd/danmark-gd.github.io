@@ -14,7 +14,8 @@ function bare() {
 }
 async function book(v) {
   if (v === BARE) return (await bare()).book;
-  if (!books[v]) books[v] = fetch(`data/kb/kb_${v}.json`).then(r => r.json()).then(kb => new Book(kb));
+  // (1.0.0: a book that failed to load stayed here as a failure, and every later question in that version failed with it)
+  if (!books[v]) books[v] = fetch(`data/kb/kb_${v}.json`).then(r => r.json()).then(kb => new Book(kb)).catch(e => { delete books[v]; throw e; });
   return books[v];
 }
 
@@ -117,8 +118,9 @@ const COMMANDS = [
   ['kill', W3('…', '…', '…'), ({ say, setMood }) => { setMood(4); say('Титанчик упал в пустоту… Шучу. Я бессмертный, у меня резервная копия :)', 'Titanchik fell into the void… Just kidding. I\'m immortal, I have a backup :)', 'Titançik boşluğa düştü… Şaka. Ölümsüzüm, yedeğim var :)'); }],
   ['tp', W3('<страница>: wiki, play, ai, workshop…', '<page>: wiki, play, ai, workshop…', '<sayfa>: wiki, play, ai, workshop…'), ({ args, say }) => { const p = (args[0] || '').replace(/[^a-z0-9/_-]/gi, ''); if (p) location.hash = '#/' + p; else say('/tp wiki', '/tp wiki', '/tp wiki'); }],
   ['me', W3('<действие>', '<action>', '<eylem>'), ({ args, push }) => push({ me: false, sys: true, text: '* ' + (lang() === 'en' ? 'You ' : lang() === 'tr' ? 'Sen ' : 'Ты ') + args.join(' ') })],
-  ['joke', W3('шутка', 'a joke', 'bir şaka'), async ({ say }) => { const t2 = await data('titan'); const g = t2.talk.find(x => x.cat === 'joke' && x.lang === (lang() === 'tr' ? 'tr' : lang() === 'en' ? 'en' : 'ru')); const j = g ? pick(g.a) : 'Почему титан не играет в прятки? Его всегда видно.'; say(j, j, j); }],
-  ['version', W3('версия мода', 'the mod\'s version', 'modun sürümü'), async ({ say }) => { const st = await data('site'); const v = (st.latest && st.latest.version) || '2.16.0'; say('Cosmic Cannon ' + v + ' · мозг Титанчика 2.0', 'Cosmic Cannon ' + v + ' · Titanchik\'s brain 2.0', 'Cosmic Cannon ' + v + ' · Titançik beyni 2.0'); }],
+  ['joke', W3('шутка', 'a joke', 'bir şaka'), async ({ say }) => { const t2 = await data('titan'); const of = l => { const gs = t2.talk.filter(x => x.cat === 'jokes' && x.lang === l); return gs.length ? pick(pick(gs).a) : null; };      // (1.0.0: the data says 'jokes'; 'joke' found none, so it was always the one line below, in Russian)
+    const ru = of('ru') || 'Почему титан не играет в прятки? Его всегда видно.', en = of('en') || 'Why does a titan never play hide and seek? You can always see it.'; say(ru, en, en); }],
+  ['version', W3('версия мода', 'the mod\'s version', 'modun sürümü'), async ({ say }) => { const h = await data('history'); const v = h.releases[h.releases.length - 1]; say('Cosmic Cannon ' + v + ' · мозг Титанчика 2.0', 'Cosmic Cannon ' + v + ' · Titanchik\'s brain 2.0', 'Cosmic Cannon ' + v + ' · Titançik beyni 2.0'); }],
   ['clear', W3('очистить чат', 'clear the chat', 'sohbeti temizle'), ({ clearLog }) => clearLog()],
 ];
 const mathOf = s => {
@@ -263,7 +265,14 @@ export async function chat(view) {
     const typing = el('div.msg.him.typing', el('span'), el('span'), el('span'));
     logBox.append(typing);
     logBox.scrollTop = logBox.scrollHeight;
-    const a = await answer(msg, version);
+    let a;
+    try { a = await answer(msg, version); } catch (e) {
+      // 1.0.0: a book that did not load (no connection for a moment) left the three dots there for ever
+      console.warn(e);
+      typing.remove();
+      push({ me: false, text: lang() === 'en' ? 'I could not open my book. Check the connection and ask me again.' : lang() === 'tr' ? 'Kitabımı açamadım. Bağlantını kontrol edip tekrar sor.' : 'Не смог открыть свою книгу. Проверь интернет и спроси ещё раз.', v: version });
+      return;
+    }
     await new Promise(r => setTimeout(r, reduced() ? 0 : 350 + Math.min(900, a.text.length * 4)));
     typing.remove();
     push({ me: false, text: a.text, v: version, facts: a.facts, kind: a.kind });
@@ -298,7 +307,10 @@ export async function chat(view) {
 
   // ---------------------------------------------------------------- the little titan with a face
   let setMood = () => {};
-  let dispose = () => {};
+  // (1.0.0: left before the model had loaded, the page was "disposed of" by this empty function, and the picture then
+  // started to turn for ever on a canvas nobody saw; now leaving is remembered and the late start gives everything back)
+  let closed = false;
+  let dispose = () => { closed = true; };
   (async () => {
     try {
       const { stage, loadModel, buildCreature } = await import('../mc3d.js');
@@ -306,6 +318,7 @@ export async function chat(view) {
       const st = stage(canvas);
       const model = await loadModel('little_titan');
       const tit = await buildCreature(model);
+      if (closed) { tit.dispose(); st.renderer.dispose(); try { st.renderer.forceContextLoss(); } catch (e) { /* fine */ } return; }
       st.scene.add(tit.root);
       const h = tit.height();
       const dist = (h * 1.25 / 2) / Math.tan(st.camera.fov * Math.PI / 360);
@@ -326,7 +339,7 @@ export async function chat(view) {
         requestAnimationFrame(frame);
       };
       requestAnimationFrame(frame);
-      dispose = () => { alive = false; tit.dispose(); st.renderer.dispose(); };
+      dispose = () => { alive = false; tit.dispose(); st.renderer.dispose(); try { st.renderer.forceContextLoss(); } catch (e) { /* fine */ } };
     } catch (e) { console.warn(e); }
   })();
 

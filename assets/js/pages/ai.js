@@ -607,5 +607,5 @@ export async function lab(view, which, opts = {}) {
     goTo: (x, z, run = false) => { me.goal = { x, z, run }; }, look: p => { camLook = p; }, clear: () => clearAll() };
   if (FILM) orbit.minDistance = 1;
   spawn('titan_golem', { x: SIZE / 2 + 2, z: SIZE / 2 + 2 });
-  return () => { running = false; ro.disconnect(); removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('keydown', sbKeys); clearAll(); renderer.dispose(); orbit.dispose(); };
+  return () => { running = false; ro.disconnect(); removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('keydown', sbKeys); clearAll(); renderer.dispose(); try { renderer.forceContextLoss(); } catch (e) { /* fine */ } orbit.dispose(); };
 }
