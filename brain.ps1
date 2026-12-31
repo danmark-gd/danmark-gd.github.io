@@ -5,7 +5,7 @@
 #
 # It downloads the brain in pieces from github.com/danmark-gd/titan-brain, checks its SHA-256, keeps it in
 # %USERPROFILE%\.cosmiccannon\brains and connects it to every Minecraft folder that has the mod; the booster goes into mods.
-# It deletes nothing, needs no password and no administrator. If it stops, run it again: it goes on from the same place.
+# It deletes nothing (but an older booster, which the new one replaces), needs no password and no administrator. If it stops, run it again: it goes on from the same place.
 # (The words are English only: Windows PowerShell reads a script from the internet without its Russian letters.)
 param([string]$Size = 'auto', [string]$Folder = '')
 
@@ -16,8 +16,8 @@ param([string]$Size = 'auto', [string]$Folder = '')
 	$from = 'https://raw.githubusercontent.com/danmark-gd/titan-brain'
 	if ($env:COSMIC_FROM) { $from = $env:COSMIC_FROM }
 	$part = [long]83886080
-	$boost = 'cosmic-cannon-titan-boost-1.0.0.jar'
-	$boostSum = '4c0fb0d1cbfdd61d71c8836d5f41defb2fe069500df1cada7fb771e31a1800ea'
+	$boost = 'cosmic-cannon-titan-boost-1.0.1.jar'
+	$boostSum = 'd5071a53b6352d2761b532f80c30f8bb54011e9ebfc5b04b2c825bfd0c6c6882'
 	$all = @{
 		'tiny'   = @('tiny-3.1', 'cosmic-cannon-titanchik-brain-tiny-3.1.0.jar', 7, 530493678, '3.3.0', 'b886cff15f6630864cc35950b3b3bcf1b9950f23e418599fb8043ae877e15529')
 		'min'    = @('min-3.1', 'cosmic-cannon-titanchik-brain-min-3.1.0.jar', 8, 658485492, '3.3.0', 'b71138866e67249a03893995e15346cf44bc2dd76368045d5fb90ce67a5563e6')
@@ -32,15 +32,21 @@ param([string]$Size = 'auto', [string]$Folder = '')
 		if ($curl) { $ErrorActionPreference = 'Continue'; & $curl.Source -fL --retry 5 --retry-delay 2 --connect-timeout 20 -C - '-#' -o $to $url; return }
 		try { $ProgressPreference = 'SilentlyContinue'; Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $to } catch { Write-Host "  $($_.Exception.Message)" }
 	}
+	# 1.0.0 (31.12.2026) is the first release that is no beta, and its numbers start again below the betas': a file without "beta" in its
+	# name is a release and counts as 1000.X.Y.Z here, above every beta (Shown gives it back as X.Y.Z)
 	function ModVersion([string]$game) {
 		$best = $null
 		foreach ($j in Get-ChildItem -LiteralPath (Join-Path $game 'mods') -Filter '*.jar' -ErrorAction SilentlyContinue) {
 			$v = $null
-			if ($j.Name -match '^cosmic[-_ ]*cannon[-_ ](\d+[._]\d+[._]\d+)') { $v = [version]($Matches[1] -replace '_', '.') }
+			if ($j.Name -match '^cosmic[-_ ]*cannon[-_ ](\d+[._]\d+[._]\d+)') {
+				$num = $Matches[1] -replace '_', '.'
+				if ($j.Name -match 'beta') { $v = [version]$num } else { $v = [version]"1000.$num" }
+			}
 			if ($v -and (-not $best -or $v -gt $best)) { $best = $v }
 		}
 		return $best
 	}
+	function Shown($v) { if ($v.Major -ge 1000) { return "$($v.Minor).$($v.Build).$($v.Revision)" } return "$v" }
 	# 26.12.2026: the first "extra" (3.4.0) had its size written in a way the game did not read (zip64), so the game passed the brain by.
 	# The brain itself is the same: ten bytes of the list at the end of the file are put right in place, and it is 3.4.1.
 	function Mend([string]$path) {
@@ -143,7 +149,7 @@ param([string]$Size = 'auto', [string]$Folder = '')
 		$v = ModVersion $g
 		$short = Split-Path $g -Leaf
 		if (-not $v) { Write-Host "There is no Cosmic Cannon in $g."; continue }
-		if ($v -lt [version]$need) { Write-Host """$short"": the mod $v is too old, this brain needs $need or newer. Update the mod and run the command again."; continue }
+		if ($v -lt [version]$need) { Write-Host """$short"": the mod $(Shown $v) is too old, this brain needs $need or newer. Update the mod and run the command again."; continue }
 		$to = Join-Path $g 'config/cosmiccannon/titanchik/brains'
 		New-Item -ItemType Directory -Force -Path $to | Out-Null
 		$file = Join-Path $to $name
@@ -163,13 +169,21 @@ param([string]$Size = 'auto', [string]$Folder = '')
 			}
 		}
 		$n++
-		Write-Host "Connected to ""$short"" (mod $v)."
+		Write-Host "Connected to ""$short"" (mod $(Shown $v))."
 		$mods = Join-Path $g 'mods'
-		if ($v -lt [version]'3.4.2' -or (Get-ChildItem -LiteralPath $mods -Filter 'cosmic-cannon-titan-boost*.jar')) { continue }
+		if ($v -lt [version]'3.4.2' -or (Test-Path -LiteralPath (Join-Path $mods $boost))) { continue }
 		$b = Join-Path $store $boost
 		if ((Length $b) -eq 0 -or (Hash $b) -ne $boostSum) { if (Test-Path -LiteralPath $b) { Remove-Item -LiteralPath $b }; Fetch "$from/main/$boost" $b }
-		if ((Length $b) -gt 0 -and (Hash $b) -eq $boostSum) { Copy-Item -LiteralPath $b -Destination (Join-Path $mods $boost); Write-Host '  and put the booster into mods' }
-		else { Write-Host '  the booster did not download, Titanchik will think slower' }
+		if ((Length $b) -gt 0 -and (Hash $b) -eq $boostSum) {
+			# the booster of the betas (1.0.0) asks for a mod of 3.4.2 or newer, and release 1.0.0 is a lower number: the game would not start
+			# with it. The booster 1.0.1 fits the betas and the releases, so an older one makes way for it
+			foreach ($old in Get-ChildItem -LiteralPath $mods -Filter 'cosmic-cannon-titan-boost*.jar') { Remove-Item -LiteralPath $old.FullName }
+			Copy-Item -LiteralPath $b -Destination (Join-Path $mods $boost); Write-Host '  and put the booster into mods'
+		}
+		else {
+			Write-Host '  the booster did not download, Titanchik will think slower'
+			if ($v.Major -ge 1000) { foreach ($old in Get-ChildItem -LiteralPath $mods -Filter 'cosmic-cannon-titan-boost*.jar') { Write-Host "  IMPORTANT: an old booster lies in mods, $($old.Name). The game will not start with it and this mod: delete it or run the command again." } }
+		}
 	}
 	Write-Host ''
 	if ($n) { Write-Host 'Done! Start the game again, press U and ask Titanchik anything.' }

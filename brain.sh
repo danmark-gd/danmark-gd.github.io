@@ -8,17 +8,17 @@
 # Что делает: скачивает мозг кусками с github.com/danmark-gd/titan-brain, проверяет контрольную сумму, кладёт его в
 # ~/.cosmiccannon/brains и подключает к каждой сборке, где есть мод Cosmic Cannon; ускоритель кладёт в mods. Если мозг уже
 # лежит в папке игры или в этой папке, берёт его и не скачивает.
-# Ничего не удаляет, пароля не просит, ничего больше не меняет. Оборвалось: запусти ещё раз, продолжит с того же места.
+# Ничего не удаляет (кроме старого ускорителя: его заменяет новым), пароля не просит, ничего больше не меняет. Оборвалось: запусти ещё раз, продолжит с того же места.
 #
 # Titanchik's brain for the Cosmic Cannon mod: downloads it from github.com/danmark-gd/titan-brain, checks its SHA-256, keeps it
-# in ~/.cosmiccannon/brains and connects it to every Minecraft folder that has the mod. It deletes nothing and needs no password.
+# in ~/.cosmiccannon/brains and connects it to every Minecraft folder that has the mod. It deletes nothing (but an older booster, which the new one replaces) and needs no password.
 
 main() {
 	set -eu
 	FROM="${COSMIC_FROM:-https://raw.githubusercontent.com/danmark-gd/titan-brain}"
 	PART=83886080
-	BOOST=cosmic-cannon-titan-boost-1.0.0.jar
-	BOOST_SUM=4c0fb0d1cbfdd61d71c8836d5f41defb2fe069500df1cada7fb771e31a1800ea
+	BOOST=cosmic-cannon-titan-boost-1.0.1.jar
+	BOOST_SUM=d5071a53b6352d2761b532f80c30f8bb54011e9ebfc5b04b2c825bfd0c6c6882
 	case "${LANG:-}${LC_ALL:-}" in *ru_* | *ru-*) RU=1 ;; *) RU=0 ;; esac
 	if [ "$(uname -s)" = Darwin ] && [ "$RU" = 0 ]; then
 		case "$(defaults read -g AppleLocale 2>/dev/null || true)" in ru*) RU=1 ;; esac
@@ -187,21 +187,31 @@ folders() {
 	return 0
 }
 
-# the newest Cosmic Cannon in a game's mods folder, as 3.4.2: from the file names, or (renamed) from what the jars say of themselves
+# the newest Cosmic Cannon in a game's mods folder, as 3.4.2: from the file names, or (renamed) from what the jars say of themselves.
+# 1.0.0 (31.12.2026) is the first release that is no beta, and its numbers start again below the betas': a file without "beta"
+# after its number is a release, given here as r1.0.0, and a release is newer than every beta
 mod_version() {
-	v=$(for j in "$1"/mods/*.jar; do basename "$j"; done | sed -n 's/^[Cc]osmic[-_ ]*[Cc]annon[-_ ]\([0-9][0-9]*[._][0-9][0-9]*[._][0-9][0-9]*\).*/\1/p' \
-		| tr _ . | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)
+	v=$(for j in "$1"/mods/*.jar; do basename "$j"; done \
+		| sed -n 's/^[Cc]osmic[-_ ]*[Cc]annon[-_ ]\([0-9][0-9]*[._][0-9][0-9]*[._][0-9][0-9]*\)\(.*\)$/\1 \2/p' \
+		| awk '{ n = $1; gsub("_", ".", n); print (tolower($0) ~ /beta/ ? "0." : "1.") n }' \
+		| sort -t. -k1,1n -k2,2n -k3,3n -k4,4n | tail -1)
+	case "$v" in 1.*) v="r${v#1.}" ;; 0.*) v="${v#0.}" ;; esac
 	if [ -z "$v" ] && command -v unzip > /dev/null 2>&1; then
 		for j in "$1"/mods/*.jar; do
 			t=$(unzip -p "$j" fabric.mod.json 2> /dev/null | tr -d ' \n\r\t')
-			case "$t" in *'"id":"cosmiccannon"'*) v=$(printf '%s' "$t" | sed -n 's/.*"version":"\([0-9][0-9.]*\).*/\1/p') ;; esac
+			case "$t" in *'"id":"cosmiccannon"'*)
+				x=$(printf '%s' "$t" | sed -n 's/.*"version":"\([^"]*\)".*/\1/p')            # 1.0.0+26.4, or 3.9.3-beta+26.4
+				v=$(printf '%s' "$x" | sed -n 's/^\([0-9][0-9.]*\).*/\1/p')
+				case "$x" in *[Bb]eta*) ;; *) [ -n "$v" ] && v="r$v" ;; esac ;;
+			esac
 		done
 	fi
 	[ -n "$v" ] && echo "$v"
 }
 
-# $1 at least $2
+# $1 at least $2 ($1 as mod_version gives it)
 newer() {
+	case "$1" in r*) return 0 ;; esac
 	[ "$(printf '%s\n%s\n' "$1" "$2" | sort -t. -k1,1n -k2,2n -k3,3n | tail -1)" = "$1" ]
 }
 
@@ -212,8 +222,8 @@ connect() {
 		return 0
 	fi
 	if ! newer "$v" "$need"; then
-		say "Сборка «$(basename "${1}")»: мод ${v} старый, этому мозгу нужен ${need} или новее. Обнови мод и запусти команду ещё раз." \
-			"\"$(basename "${1}")\": the mod ${v} is too old, this brain needs ${need} or newer. Update the mod and run the command again."
+		say "Сборка «$(basename "${1}")»: мод ${v#r} старый, этому мозгу нужен ${need} или новее. Обнови мод и запусти команду ещё раз." \
+			"\"$(basename "${1}")\": the mod ${v#r} is too old, this brain needs ${need} or newer. Update the mod and run the command again."
 		return 0
 	fi
 	to="$1/config/cosmiccannon/titanchik/brains"
@@ -236,19 +246,27 @@ connect() {
 		done
 	fi
 	n=$((n + 1))
-	say "Подключил к сборке «$(basename "${1}")» (мод ${v})." "Connected to \"$(basename "${1}")\" (mod ${v})."
+	say "Подключил к сборке «$(basename "${1}")» (мод ${v#r})." "Connected to \"$(basename "${1}")\" (mod ${v#r})."
 	newer "$v" 3.4.2 || return 0
-	for j in "$1"/mods/cosmic-cannon-titan-boost*.jar; do [ -f "$j" ] && return 0; done
+	[ -f "$1/mods/$BOOST" ] && return 0
 	b="$store/$BOOST"
 	if [ ! -f "$b" ]; then
 		curl -fsL --retry 5 --connect-timeout 20 -o "$b.tmp" "$FROM/main/$BOOST" || true
 		if [ -f "$b.tmp" ] && [ "$(sha "$b.tmp")" = "$BOOST_SUM" ]; then mv "$b.tmp" "$b"; else rm -f "$b.tmp"; fi
 	fi
 	if [ -f "$b" ]; then
+		# the booster of the betas (1.0.0) asks for a mod of 3.4.2 or newer, and release 1.0.0 is a lower number: the game would not
+		# start with it. The booster 1.0.1 fits the betas and the releases, so an older one makes way for it
+		for j in "$1"/mods/cosmic-cannon-titan-boost*.jar; do [ -f "$j" ] && rm -f "$j"; done
 		cp "$b" "$1/mods/$BOOST"
 		say "  и положил ускоритель в mods" "  and put the booster into mods"
 	else
 		say "  ускоритель скачать не вышло, Титанчик будет думать медленнее" "  the booster did not download, Titanchik will think slower"
+		for j in "$1"/mods/cosmic-cannon-titan-boost*.jar; do
+			[ -f "$j" ] || continue
+			case "$v" in r*) say "  ВАЖНО: в mods лежит старый ускоритель $(basename "$j"). С модом ${v#r} игра с ним не запустится: удали его или запусти команду ещё раз." \
+				"  IMPORTANT: an old booster lies in mods, $(basename "$j"). The game will not start with it and the mod ${v#r}: delete it or run the command again." ;; esac
+		done
 	fi
 }
 
