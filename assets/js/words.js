@@ -98,7 +98,7 @@ export const WORDS = {
   'titan.none': W('Не знаю такого. Спроси про руды, рецепты, биомы или титанов Cosmic Cannon.', 'I do not know that. Ask about the ores, recipes, biomes or titans of Cosmic Cannon.', 'Bunu bilmiyorum. Cosmic Cannon\'un cevherleri, tarifleri, biyomları ya da titanları hakkında sor.'),
   'titan.fact': W('Вот что в моей книге:', 'Here is what my book says:', 'Kitabımda şunlar yazıyor:'),
   'titan.how': W('Как он устроен', 'How he works', 'Nasıl çalışır'),
-  'titan.chips': W('как дела?|расскажи шутку|мне скучно|где искать лунный камень?|как сделать сани?|расскажи сказку|что нового?', 'how are you?|tell me a joke|i am bored|where is moonstone?|how do i make a sledge?|tell me a story|what is new?', 'bir üs kurmak istiyorum|ay taşı nerede?|titan nasıl evcilleştirilir?|yenilikler neler?|bir şaka anlat|:)'),
+  'titan.chips': W('как дела?|расскажи шутку|загадай число|камень, ножницы, бумага|где искать лунный камень?|как сделать сани?|расскажи сказку|что нового?', 'how are you?|tell me a joke|think of a number|rock paper scissors|where is moonstone?|how do i make a sledge?|tell me a story|what is new?', 'bir üs kurmak istiyorum|ay taşı nerede?|titan nasıl evcilleştirilir?|yenilikler neler?|bir şaka anlat|:)'),
   'titan.chatter.start': W('Ты меня почти уговорил… и теперь я буду говорить. Всегда. Удали чат, если устанешь.', 'You almost talked me into it… and now I will talk. Forever. Delete the chat if you get tired.', 'Neredeyse ikna ettin… ve şimdi konuşacağım. Sonsuza kadar. Yorulursan sohbeti sil.'),
 
   // workshop

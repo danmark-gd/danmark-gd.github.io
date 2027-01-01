@@ -206,6 +206,8 @@ export class Titanchik {
     }
     const hisJoke = this.hisJoke(question, last ? last[1] : null);
     if (hisJoke) asks = Math.min(asks, 0.1);
+    const game = this.games(question, lang, history);                        // (1.0.3) counted, not guessed: TitanGames
+    if (game) return { question, lang, facts: [], kind: 'CHAT', honest: game };
     const play = this.riddle(question, lang, history, asks);
     if (play) return { question, lang, facts: [], kind: 'CHAT', honest: play };
     const count = this.care(question, lang) || this.count(question, lang) || this.grownUps(question, lang);
@@ -249,6 +251,111 @@ export class Titanchik {
     if (lang === 'ru') return `Расчёт: режим «${this.text('TitanMath.NAMES_RU')[i]}», радиус ${radius}. Один выстрел стоит ${num(one)} энергии${shots > 1 ? `, ${many(shots, 'выстрел', 'выстрела', 'выстрелов')} — ${num(all)}` : ''}. Это ${many(pieces(S.core), 'звёздное ядро', 'звёздных ядра', 'звёздных ядер')}, или ${many(pieces(S.matrix), 'матрица реактора', 'матрицы реактора', 'матриц реактора')}, или ${pieces(S.dust)} звёздной пыли (у пушки без улучшений). Нужен уровень пушки не ниже ${tier}.`;
     if (lang === 'de') return `Rechnung: Modus ${id}, Radius ${radius}. Ein Schuss kostet ${num(one)} Energie${shots > 1 ? `, ${shots} Schüsse ${num(all)}` : ''}. Das sind ${some(pieces(S.core), ' Sternenkern', ' Sternenkerne')} oder ${some(pieces(S.matrix), ' Reaktormatrix', ' Reaktormatrizen')} (Kanone ohne Verbesserung). Kanone mindestens Stufe ${tier}.`;
     return `Sum: mode ${id.replaceAll('_', ' ')}, radius ${radius}. One shot costs ${num(one)} energy${shots > 1 ? `, ${shots} shots ${num(all)}` : ''}. That is ${some(pieces(S.core), ' star core', ' star cores')}, or ${some(pieces(S.matrix), ' reactor matrix', ' reactor matrices')}, or ${pieces(S.dust)} stardust (a cannon without upgrades). The cannon must be tier ${tier} or higher.`;
+  }
+
+  // ------------------------------------------------------------------ games played by counting (TitanGames of the mod, 1.0.3)
+  /** His own little dice, the same as in the mod (31 bits). */
+  rnd(n) {
+    if (this.seed === undefined) this.seed = Date.now() & 0x7fffffff;
+    this.seed = (Math.imul(this.seed, 1103515245) + 12345) & 0x7fffffff;
+    return (this.seed >> 8) % n;
+  }
+
+  /** What he says in a game, or null: his own last line says everything that is needed to go on (the note, the try, the range, the score). */
+  games(question, lang, history) {
+    if (!this.t.static['TitanGames.OPEN']) return null;
+    const G = n => this.text('TitanGames.' + n), is = (n, s) => this.is('TitanGames.' + n, s), ex = (n, s) => this.R('TitanGames.' + n).exec(s);
+    const q = question.trim().replace(/^(?:титанчик|titanchik)[,!\s]+/iu, ''), his = history.length ? history[history.length - 1][1] : '';
+    if (!q || q.length > 90) return null;
+    const n = q.split(/\s+/).length;
+    const fmt = (t, ...a) => { let i = 0; return t.replace(/%[ds]/g, () => a[i++]); };
+    // the language a game goes on in is that of his own last line ("50" and "ja" have none of their own): TitanGames.tongue
+    let l = li(lang), game = !!ex('NOTE', his) || !!ex('HIS_TRY', his) && !!ex('GUESS', his) || !!ex('SCORE', his);
+    for (let i = 0; i < 3 && !game; i++) {
+      const w = G('WON')[i], g = G('GOT_IT')[i], c = G('CANNOT_BE')[i];
+      game = his.endsWith(w.slice(w.lastIndexOf('%s') + 3)) || his.endsWith(g.slice(g.indexOf(')') + 2)) || his.endsWith(c.slice(c.indexOf(')') + 2))
+        || i < 2 && (his.includes(G('TRUE_ASK')[i].slice(0, G('TRUE_ASK')[i].indexOf('%s'))) || his.endsWith(G('ONE_MORE')[i]));
+    }
+    if (game) l = is('CYRILLIC', his) ? 0 : is('GERMAN', his) ? 2 : 1;
+    const secret = k => (k * 7919 + k % 13 * 1031 + Math.floor(k / 7) * 37) % 100 + 1;
+    const s = (() => {
+      // he has thought of a number and the player guesses
+      const note = ex('NOTE', his);
+      if (note) {
+        const k = +note[1], num = secret(k), t = ex('TRIES', his);
+        let tries = t ? +t[1] : 0;
+        if (is('HINT', q)) return fmt(G('A_HINT')[l], k, G('HINTS')[l][num % 2], G('HINTS')[l][num > 50 ? 2 : 3], tries);
+        if (is('GIVE_UP', q)) return fmt(G('GAVE_UP')[l], num);
+        const all = q.match(/\d+/g);
+        if (!all) return n <= 3 && is('IN_WORDS', q) ? fmt(G('FIGURES')[l], k, tries) : null;
+        if (all.length > 1 || n > 4) return null;
+        const x = all[0].length > 4 ? 9999 : +all[0];
+        if (x < 1 || x > 100) return fmt(G('OUTSIDE')[l], k, x, tries);
+        tries++;
+        if (x === num) return fmt(G('WON')[l], num, tries, G('PRAISE')[l][tries <= 4 ? 0 : tries <= 7 ? 1 : 2]);
+        return fmt(G(x < num ? 'IS_HIGHER' : 'IS_LOWER')[l], tries, k, x);
+      }
+      // the player has thought of a number and he guesses, halving what is left
+      const t = ex('HIS_TRY', his), r = ex('RANGE', his), g = ex('GUESS', his);
+      if (t && r && g && n <= 5) {
+        const tries = +t[1], x = +g[1], up = is('HIGHER', q), down = is('LOWER', q);
+        let lo = +r[1], hi = +r[2];
+        if (up && down) return null;
+        if (!up && !down) {
+          if (is('YES', q)) return fmt(G('GOT_IT')[l], tries);
+          return is('NO', q) ? fmt(G('WHICH_WAY')[l], tries, lo, hi, x) : null;
+        }
+        if (up) lo = x + 1;
+        else hi = x - 1;
+        if (lo > hi) return fmt(G('CANNOT_BE')[l], up ? x : hi, up ? lo : x);
+        return fmt(G(lo === hi ? 'MUST_BE' : 'NEXT')[l], tries + 1, lo, hi, Math.floor((lo + hi) / 2));
+      }
+      // rock, scissors, paper: his move is thrown after the player's is read, and not by it
+      const sc = ex('SCORE', his);
+      if (sc && n <= 3) {
+        this.moves ||= this.t.static['TitanGames.MOVE'].map(m => compile(m));
+        let mine = -1;
+        for (let i = 0; i < 3; i++) if (this.moves[i].test(q)) mine = mine < 0 ? i : 9;
+        if (mine >= 0 && mine <= 2) {
+          const you = +sc[1], me = +sc[2], he = this.rnd(3);
+          if (he === mine) return fmt(G('DRAW')[l], G('THING')[l][he], you, me);
+          const win = (mine + 1) % 3 === he;
+          return fmt(G(win ? 'YOU_WIN' : 'I_WIN')[l], G('THING')[l][he], G('WHY')[l][win ? mine : he], win ? you + 1 : you, win ? me : me + 1);
+        }
+      }
+      // true or made up
+      if (l <= 1 && n <= 4) {
+        const all = G('TRUTHS')[l], ask = G('TRUE_ASK')[l].slice(0, G('TRUE_ASK')[l].indexOf('%s'));
+        for (let i = 0; i < all.length; i++) {
+          if (his.includes(ask + all[i][0])) {
+            const no = is('SAYS_FALSE', q), yes = !no && is('SAYS_TRUE', q);
+            if (!no && !yes) return null;
+            const isTrue = all[i][1] === '1', right = yes === isTrue;
+            return G(right ? 'WAS_RIGHT' : 'WAS_WRONG')[l][this.rnd(3)] + ' ' + (right ? '' : G('IT_IS')[l][isTrue ? 1 : 0] + ' ') + all[i][2] + ' ' + G('ONE_MORE')[l];
+          }
+          if (his.endsWith(all[i][2] + ' ' + G('ONE_MORE')[l]) && is('AGAIN', q)) {
+            const next = this.rnd(all.length - 1);
+            return fmt(G('TRUE_ASK')[l], all[next >= i ? next + 1 : next][0]);
+          }
+        }
+      }
+      return null;
+    })();
+    if (s) return s;
+    if (is('IN_GERMAN', q)) l = 2;
+    // a new game
+    const won = G('WON')[l], got = G('GOT_IT')[l], cannot = G('CANNOT_BE')[l], again = is('AGAIN', q) && n <= 3;
+    if (is('MINE', q) || again && (his.endsWith(won.slice(won.lastIndexOf('%s') + 3)) || his.endsWith(got.slice(got.indexOf(')') + 2)))) return fmt(G('OPEN')[l], 100 + this.rnd(900));
+    if (is('YOURS', q) || again && his.endsWith(cannot.slice(cannot.indexOf(')') + 2))) return G('ASK')[l];
+    if (is('RPS', q)) return G('RPS_OPEN')[l];
+    if (is('DICE', q)) {
+      if (!is('TWO', q)) { const line = G('ONE_DIE')[l][this.rnd(G('ONE_DIE')[l].length)]; return fmt(line, 1 + this.rnd(6)); }
+      const a = 1 + this.rnd(6), b = 1 + this.rnd(6);
+      return fmt(G('TWO_DICE')[l], a, b, a + b);
+    }
+    if (is('COIN', q)) return G('SIDE')[l][this.rnd(2)];
+    if (l < 2 && is('TRUE_OR', q)) return fmt(G('TRUE_ASK')[l], G('TRUTHS')[l][this.rnd(G('TRUTHS')[l].length)][0]);
+    return null;
   }
 
   // ------------------------------------------------------------------ riddles, jokes, small talk (TitanPlay)
