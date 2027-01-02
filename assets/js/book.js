@@ -101,7 +101,7 @@ export class Book {
 
   /** 2.15.1: the advice fact a big request gets first (retrieve.py intent()). */
   intent(question) {
-    const ws = words(question);
+    const ws = [...words(question), ...(question.match(/[0-9]+(?:\.[0-9]+)+/g) || []).map(v => 'v' + v)];      // 1.1.0: "v1.1.0" beside 1, 1 and 0
     for (const [subject, groups] of this.intents) {
       let ok = true;
       for (const g of groups) {

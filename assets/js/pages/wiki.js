@@ -3,6 +3,11 @@ import { $, $$, el, t, L, lang, data, thing, slot, favs, remember, achieve, stor
 
 const KINDS = ['weapon', 'tool', 'armor', 'food', 'material', 'block', 'egg'];
 const major = v => (v ? v.split('.').slice(0, 2).join('.') : '');
+// The releases begin again at 1.0.0 after the betas, so a number alone does not say what is newer; the history's order does.
+async function newness() {
+  const rel = (await data('history')).releases;
+  return v => (v ? Math.max(rel.lastIndexOf(v), ...(v.split('.').length < 3 ? rel.map((r, i) => (major(r) === v ? i : -1)) : [-1])) : -1);
+}
 
 function since(v) { return v ? el('span.badge.moon', t('since', { v })) : null; }
 function itemTile(it) {
@@ -24,7 +29,8 @@ export async function catalog(view, kind) {
   for (const it of all) counts[it.kind] = (counts[it.kind] || 0) + 1;
   const chips = el('div.chips', { role: 'group' });
   const mk = (k, label, n) => el('button.chip', { 'aria-pressed': String(state.kind === k), onclick: () => { state.kind = k; draw(); } }, label, el('small', n));
-  const vers = [...new Set(all.map(it => major(it.since)).filter(Boolean))].sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+  const age = await newness();
+  const vers = [...new Set(all.map(it => major(it.since)).filter(Boolean))].sort((a, b) => age(b) - age(a));
   const sel = el('select', { 'aria-label': t('filter.version'), onchange: e => { state.ver = e.target.value; draw(); } },
     el('option', { value: 'all' }, t('filter.version') + ': ' + t('all').toLowerCase()), vers.map(v => el('option', { value: v }, v)));
   const q = el('input', { type: 'search', placeholder: t('filter.find'), 'aria-label': t('filter.find'), oninput: e => { state.q = e.target.value.toLowerCase(); draw(); } });
@@ -72,7 +78,8 @@ export async function weapons(view) {
     en: 'Every weapon of Cosmic Cannon: swords, hammers, blasters, bows, grenades and throwables, with what the game itself says about them.',
     tr: 'Cosmic Cannon\'un tüm silahları: kılıçlar, çekiçler, blasterlar, yaylar, bombalar ve fırlatılanlar; oyunun kendi açıklamalarıyla.' }[lang()]);
   const list = Object.values(d.items).filter(it => it.kind === 'weapon');
-  list.sort((a, b) => (b.since || '0').localeCompare(a.since || '0', undefined, { numeric: true }) || L(a.name).localeCompare(L(b.name)));
+  const age = await newness();
+  list.sort((a, b) => age(b.since) - age(a.since) || L(a.name).localeCompare(L(b.name)));
   const box = el('div', { style: { display: 'grid', gap: '6px' } });
   for (const it of list) {
     box.append(el('a', { href: `#/item/${it.id}`, style: { display: 'grid', gridTemplateColumns: '64px 1fr', gap: '14px', alignItems: 'center',
