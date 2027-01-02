@@ -555,13 +555,21 @@ export class Titanchik {
     const LONG = this.text('TitanSimple.LONG'), parse = f => this.whole('TitanSimple.RECIPE', f);
     let begin = any(this.text('TitanSimple.BEGIN')[li(lang)]);
     if (this.is('TitanSimple.CRAFT', question)) {
-      const asked = new Set(this.book.stems(question, lang)), list = facts.map(parse).filter(Boolean).map(m => {
-        const name = this.book.stems(m[1], lang === 'ru' ? 'ru' : 'en');
-        let k = name.length ? name.filter(w => [...asked].some(a => Book.same(a, w))).length / name.length : 0;
+      const asked = new Set(this.book.stems(question, lang)), stems = t => this.book.stems(t, lang === 'ru' ? 'ru' : 'en'),
+        named = name => name.filter(w => [...asked].some(a => Book.same(a, w) && Math.abs(a.length - w.length) <= 3)).length,
+        rule = this.book.intent(question), shelf = this.book.shelves[lang === 'ru' ? 'ru' : 'en'].facts, ruled = rule ? facts.filter(f => parse(f) && shelf.some(x => x.subject === rule && x.text === f)) : [];
+      if (ruled.length) return begin + ruled.slice(0, 2).map(f => this.recipe(parse(f))).join('\n\n');
+      const list = facts.map(parse).filter(Boolean).map(m => {
+        const name = stems(m[1]), hit = named(name);
+        let k = name.length ? hit / name.length : 0;
         if (this.is('TitanSimple.FOR_LOOKS', m[1]) && !this.is('TitanSimple.FOR_LOOKS', question)) k *= 0.5;
-        return [m, k];
-      }), best = Math.max(0, ...list.map(x => x[1]));
-      if (list.length && best > 0.4) return begin + list.filter(x => x[1] >= best - 0.01).slice(0, 2).map(x => this.recipe(x[0])).join('\n\n');
+        return [m, k, hit];
+      }), best = Math.max(0, ...list.map(x => x[1])), most = Math.max(0, ...list.filter(x => x[1] >= best - 0.01).map(x => x[2]));
+      const own = best < 0.99 && facts.slice(0, 2).some(f => {
+        const c = f.indexOf(': '), name = c < 1 || c > 60 || f[0] === '[' || parse(f) ? [] : stems(f.slice(0, c));
+        return name.length && named(name) === name.length;
+      });
+      if (!own && list.length && best > 0.4) return begin + list.filter(x => x[1] >= best - 0.01 && x[2] >= most).slice(0, 2).map(x => this.recipe(x[0])).join('\n\n');
     }
     if (this.is('TitanSimple.COMMANDS', question) && this.topic(question, lang).length < 2)
       return this.book.shelves[lang === 'ru' ? 'ru' : 'en'].facts.filter(f => f.kind === 'command').map(f => f.text.replace(this.R('TitanSimple.COMMAND'), '')).join('\n');

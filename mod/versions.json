@@ -1,15 +1,15 @@
 {
  "mod": "cosmiccannon",
  "name": "Cosmic Cannon",
- "latest": "1.0.3",
- "date": "2027-01-01",
+ "latest": "1.0.4",
+ "date": "2027-01-02",
  "files": [
   {
    "mc": "26.4",
-   "file": "cosmic-cannon-1.0.3+26.4.jar",
-   "size": 34946725,
-   "sha256": "5a426033f94b42131f69d769df23486a522e3356bcf557ef6f4bb1e3a29fe283",
-   "version": "1.0.3+26.4",
+   "file": "cosmic-cannon-1.0.4+26.4.jar",
+   "size": 35079734,
+   "sha256": "e1a84cfd245421a9c10187c8a4f0fd816de0f5b35cd4789ff50d03c8cb83a878",
+   "version": "1.0.4+26.4",
    "depends": {
     "fabricloader": ">=0.19.3",
     "fabric-api": ">=0.169.3",
@@ -19,10 +19,10 @@
   },
   {
    "mc": "26.3",
-   "file": "cosmic-cannon-1.0.3+26.3.jar",
-   "size": 34945611,
-   "sha256": "340f80bfd3dfffbb0e79ed23d3f9677de0e891ca08d55b7d3268c082779395a9",
-   "version": "1.0.3+26.3",
+   "file": "cosmic-cannon-1.0.4+26.3.jar",
+   "size": 35078644,
+   "sha256": "2fe8b0e8dfc23649d8e1bb041d66da84c1b79d16b5b042026632afba7b7dcfd9",
+   "version": "1.0.4+26.3",
    "depends": {
     "fabricloader": ">=0.19.3",
     "fabric-api": "*",
